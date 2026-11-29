@@ -2,7 +2,7 @@
 
 A Lethal Company mod (made for v81) that leaves the bodies of earlier crews, and what they were carrying, inside the moons' buildings. You're not the first crew sent here, and you won't be the last.
 
-**Not released yet.** See [what hasn't been tested](#not-tested-yet).
+On [Thunderstore](https://thunderstore.io/c/lethal-company/p/9_7_8/CrewExpendable/). See [what hasn't been tested](#not-tested-yet).
 
 ## What it adds
 
@@ -38,22 +38,23 @@ Almost everything can be changed, and the host's settings count for everyone:
 - **MoreCompany:** bodies can wear its cosmetics.
 - **Suit Tailor** (0.2.1 or later): bodies can wear its presets and the host's saved suits. Everyone is sent the suit's design, including its name. You can turn off saved suits.
 - **Company R&D** (0.5.2 or later): its carried gear can be found too. By default, that's only gear you've unlocked.
-- **UsualScrap, Boom_Scraps, Wesley's enemy variants, SCP500B, TerrasScrap, PremiumScraps, ReindogAndFriends and Bozoros:** some of their weapons and tools can be found, as listed in `ExtraItems`. Nearly all are as rare as the shotgun. Store items from any mod can be found too, if you use them while carrying them.
+- **Boom_Scraps, Wesley's enemy variants, SCP500B, TerrasScrap, PremiumScraps, ReindogAndFriends and Bozoros:** some of their weapons and tools can be found, as listed in `ExtraItems`. UsualScrap's are listed too, but most weren't in the game's item list in testing, and are skipped. Nearly all are as rare as the shotgun. Store items from any mod can be found too, if you use them while carrying them.
 - **Mirage:** by default, Mirage decides how raised bodies look and sound, and no body is raised if that would go over its limit on mimics. The settings under Mirage can change this.
+- **GeneralImprovements:** bodies and found gear are kept out of its scrap total, so they don't lower the grade.
 - **Remnants** (made for 1.4.4): the settings under Remnants choose whose bodies and gear to use, in any mix. Remnants' bodies can also have letters and be raised. These settings can't turn off Remnants' gear if its own `Use legacy spawning` is on.
 
 Everyone playing needs this mod, and should have the same version.
 
 ## Not tested yet
 
-So far it has only been tested automatically with one player on v81, mostly on Titan. Not tested:
+So far it has only been tested automatically with one player on v81, mostly on Titan, and with one modpack (171 plugins) on Experimentation. Not tested:
 
 - playing with other people
 - selling a body at the counter (only a pretend sale)
 - quitting and reloading a whole save, and losing the whole crew
 - raising bodies in the ship
-- modded moons, a big modpack, and other mods that change mimics
-- items from `ExtraItems` other than the shotgun, shells and knife (they were chosen by reading the mods' files)
+- modded moons, and other mods that change mimics
+- what the items from other mods in `ExtraItems` do. 23 of the 30 could be placed. Boom_Scraps' heavy guns could also be picked up and used without errors (LethalThings' Rocket Launcher was used in place of theirs), but nobody has checked that they work properly
 - how Mirage's voices sound on raised bodies
 - landing normally with each mix of Remnants settings, and the end-of-day total with Remnants
 
@@ -64,7 +65,7 @@ Building needs the game, a mod manager profile with BepInEx and LethalLib, and M
 - `dotnet build -c Release src/CrewExpendable` builds the mod. It doesn't copy it into a profile.
 - `dotnet run --project tools/table-test` checks the draws, letters and Remnants choices without the game.
 - `python -I tools/check_lore.py` checks the text in `lore.json` against the game's own files, without changing them. It needs `pip install UnityPy`, and the game installed.
-- `sh tools/selftest.sh [profile] [mods|mirage|remnants|rnd|plain] [moon]` starts the game, hosts a LAN game on a throwaway save, runs its checks and quits. It copies the mod into that profile, so use one made for testing. Mirage can record from your microphone while the game is open.
+- `sh tools/selftest.sh [profile] [mods|mirage|remnants|rnd|pack|plain] [moon]` starts the game, hosts a LAN game on a throwaway save, runs its checks and quits. It copies the mod into that profile, so use one made for testing. Mirage can record from your microphone while the game is open.
 
 ## Licence
 
