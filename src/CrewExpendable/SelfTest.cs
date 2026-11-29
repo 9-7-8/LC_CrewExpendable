@@ -306,6 +306,7 @@ namespace CrewExpendable
             p.TeleportPlayer(b.transform.position + new Vector3(0.9f, 0f, 0f));
             yield return new WaitForSecondsRealtime(1.5f);
             var cam = p.gameplayCamera.transform;
+            int found = RoundManager.Instance.valueOfFoundScrapItems, collected = RoundManager.Instance.scrapCollectedInLevel;
             yield return Grab(b);
             Check("a body can be picked up", () => p.currentlyHeldObjectServer == b ? null : $"holding {p.currentlyHeldObjectServer?.itemProperties?.itemName ?? "nothing"}");
             if (p.currentlyHeldObjectServer != b) yield break;
@@ -317,6 +318,11 @@ namespace CrewExpendable
             yield return new WaitForSecondsRealtime(0.5f);
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, "held-first-person.png"));
             yield return new WaitForSecondsRealtime(1f);
+            Check("totals: picking a body up doesn't count as finding scrap", () => b.scrapValue > 0 && RoundManager.Instance.valueOfFoundScrapItems == found ? null : $"{found} -> {RoundManager.Instance.valueOfFoundScrapItems}, body worth {b.scrapValue}");
+            p.SetItemInElevator(true, true, b); // what the game does when it's carried aboard
+            int aboard = RoundManager.Instance.scrapCollectedInLevel;
+            p.SetItemInElevator(false, false, b);
+            Check("totals: bringing a body aboard doesn't count as collecting scrap", () => aboard == collected && RoundManager.Instance.scrapCollectedInLevel == collected ? null : $"{collected} -> {aboard} -> {RoundManager.Instance.scrapCollectedInLevel}");
             p.DiscardHeldObject();
             yield return new WaitForSecondsRealtime(6f);
             cam.rotation = Quaternion.LookRotation(b.Middle - cam.position);
@@ -569,6 +575,8 @@ namespace CrewExpendable
             var by = no.GetComponent<MaskedPlayerEnemy>();
             yield return new WaitForSecondsRealtime(2.5f);
             Hold(by, spot);
+            foreach (var v in rm.allEnemyVents) if (Mirage.SameKind(v.enemyType, type)) v.occupied = false;
+            Note($"Mirage: the mimic's own type is {(by.enemyType == type ? "the same as" : "not")} the moon's; its own limit is {by.enemyType.MaxCount}");
             int living = rm.SpawnedEnemies.OfType<MaskedPlayerEnemy>().Count(x => x != null && !x.isEnemyDead);
             Note($"Mirage: {living} living before raising, limit {type.MaxCount}");
             Check("Mirage: its limit leaves room for exactly one more", () => living + 1 == type.MaxCount ? null : $"{living} living, limit {type.MaxCount}");
@@ -595,15 +603,26 @@ namespace CrewExpendable
             Check("Mirage: doesn't use up the moon's monster limit", () => Mathf.Approximately(rm.currentEnemyPower, before) && m.removedPowerLevel ? null : $"{before} -> {rm.currentEnemyPower}");
             yield return Picture(m, "raised-mirage.png");
 
+            var vent = rm.allEnemyVents[0];
+            var had = (vent.occupied, vent.enemyType, type.numberSpawned);
+            c.WarningChance.Value = 1f; c.Lore.Value = false; Words.Promised = null;
+            c.NotDangerous.Value = string.Join("; ", enemies.Where(e => e?.enemyType != null && e.enemyType != type).Select(e => e.enemyType.enemyName));
+            vent.occupied = true; vent.enemyType = type; type.numberSpawned = 1;
+            key = 0; said = Words.WriteNote(true, true, false, ref key);
+            (vent.occupied, vent.enemyType, type.numberSpawned) = had;
+            c.NotDangerous.Value = banned; c.Lore.Value = lore; c.WarningChance.Value = warn;
+            Check("Mirage: a letter never says a mimic isn't out yet when one is", () => said.Contains("mask") ? said : null);
+
             // at the limit, then one dies
             spot = rm.GetNavMeshPosition(two.Middle, default, 5f);
             player.TeleportPlayer(two.Middle + new Vector3(1.5f, 0f, 1.5f));
             Hold(by, spot);
             yield return new WaitForSecondsRealtime(6f);
-            Check("Mirage: no more are raised at its limit", () => Raise.Count == 1 && two != null ? null : $"{Raise.Count} raised");
+            Check("Mirage: no more are raised at its limit", () => Raise.Count == 1 && two != null ? null : $"{Raise.Count} raised, limit {Mirage.Limit(by.enemyType)}");
+            int until = Raise.Count;
             m.KillEnemyOnOwnerClient();
-            yield return Until(() => Raise.Count > 1, 10f);
-            Check("Mirage: once one dies, another can be raised", () => m.isEnemyDead && Raise.Count == 2 ? null : $"dead {m.isEnemyDead}, {Raise.Count} raised");
+            yield return Until(() => Raise.Count > until, 10f);
+            Check("Mirage: once one dies, another can be raised", () => m.isEnemyDead && until == 1 && Raise.Count == 2 ? null : $"dead {m.isEnemyDead}, {Raise.Count} raised");
             c.RaiseChance.Value = 0f;
         }
 
@@ -632,20 +651,29 @@ namespace CrewExpendable
             if (by.agent != null) by.agent.enabled = false;
             by.transform.position = spot;
 
-            int max = type.MaxCount;
+            // like Mirage: its own copy of the type, with the limit, goes in the moon's list; mimics keep the original
+            var list = rm.currentLevel.Enemies;
+            var were = list.ToList();
+            var copy = Object.Instantiate(type);
+            list.RemoveAll(e => Mirage.SameKind(e?.enemyType, type));
+            list.Add(new SpawnableEnemyWithRarity(copy, 1));
+            var vents = rm.allEnemyVents.Select(v => (v, v.occupied)).ToList();
+            foreach (var v in rm.allEnemyVents) if (Mirage.SameKind(v.enemyType, type)) v.occupied = false;
             int living = rm.SpawnedEnemies.OfType<MaskedPlayerEnemy>().Count(x => x != null && !x.isEnemyDead);
             Mirage.Pretend = true;
             Raise.NewLanding();
-            type.MaxCount = living;
+            copy.MaxCount = living;
             c.RaiseMax.Value = 3; c.RaiseChance.Value = 1f; c.RaiseDelay.Value = 1f;
             yield return new WaitForSecondsRealtime(5f);
             Check("with Mirage: none raised at its limit", () => Raise.Count == 0 ? null : $"{Raise.Count} raised");
-            type.MaxCount = living + 1;
+            copy.MaxCount = living + 1;
             yield return Until(() => Raise.Count > 0, 10f);
             yield return new WaitForSecondsRealtime(3f);
             Check("with Mirage: raised up to its limit, and no further", () => Raise.Count == 1 ? null : $"{Raise.Count} raised");
             c.RaiseChance.Value = 0f;
-            type.MaxCount = max;
+            list.Clear(); list.AddRange(were);
+            foreach (var (v, occupied) in vents) v.occupied = occupied;
+            Object.Destroy(copy);
 
             var m = Object.FindObjectsOfType<RaisedLook>().Select(r => r.GetComponent<MaskedPlayerEnemy>()).FirstOrDefault(x => x != null && !x.isEnemyDead);
             if (m != null)

@@ -112,7 +112,7 @@ namespace CrewExpendable
             var vents = (rm.allEnemyVents ?? new EnemyVent[0]).Where(v => v != null).ToList();
             var safe = GearTable.Names(Plugin.C.NotDangerous.Value);
             bool Dangerous(EnemyType e) => e != null && !safe.Contains(GearTable.Norm(e.enemyName));
-            bool NotOut(EnemyType e) => !rm.SpawnedEnemies.Any(s => s != null && s.enemyType == e)
+            bool NotOut(EnemyType e) => !rm.SpawnedEnemies.Any(s => s != null && Mirage.SameKind(s.enemyType, e))
                 && (rm.firstTimeSpawningEnemies || e.numberSpawned <= vents.Count(v => v.occupied && v.enemyType == e));
 
             var waiting = vents.Where(v => v.occupied && Dangerous(v.enemyType) && NotOut(v.enemyType)).OrderBy(v => v.spawnTime).FirstOrDefault();

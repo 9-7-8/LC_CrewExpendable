@@ -10,6 +10,29 @@ using Object = UnityEngine.Object;
 
 namespace CrewExpendable
 {
+    /// <summary>Keeps bodies and found gear out of the day's scrap numbers (what's been found, which the game uses to decide
+    /// on extra monsters, and what's been collected, which sets the grade). They keep their value, and can be sold.
+    /// Everyone's game keeps its own numbers, so everyone marks them.</summary>
+    internal static class Uncounted
+    {
+        static readonly HashSet<GrabbableObject> items = new HashSet<GrabbableObject>();
+
+        public static void Mark(GrabbableObject g)
+        {
+            if (g == null) return;
+            items.RemoveWhere(i => i == null);
+            items.Add(g);
+            g.scrapPersistedThroughRounds = true; // what the game calls scrap that was already counted on an earlier day
+        }
+
+        [HarmonyPatch(typeof(GrabbableObject), "EquipItem")]
+        internal static class EquipPatch
+        {
+            // the game adds an item's value to what's been found the first time it's held
+            static void Prefix(GrabbableObject __instance) { if (items.Contains(__instance)) __instance.hasBeenHeld = true; }
+        }
+    }
+
     /// <summary>Host: puts the bodies and their gear in the building. Nothing here uses the moon's scrap list, its random
     /// numbers or its totals, and any moon with an interior works.</summary>
     internal static class Spawner
@@ -208,6 +231,7 @@ namespace CrewExpendable
                 {
                     int value = Math.Max(1, (int)(rng.Next(item.minValue, Math.Max(item.minValue, item.maxValue) + 1) * RoundManager.Instance.scrapValueMultiplier));
                     g.SetScrapValue(value);
+                    Uncounted.Mark(g);
                     Net.SendValue(g, value);
                 }
                 if (item.requiresBattery)

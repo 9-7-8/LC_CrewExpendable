@@ -135,7 +135,7 @@ namespace CrewExpendable
         /// <summary>Host: this body has settled.</summary>
         public static void SendLook(CrewBody b) => ToOthers(MLook, Message(b));
 
-        /// <summary>Host: what a piece of scrap is worth. Not the game's SyncScrapValuesClientRpc: that resets the moon's totals.</summary>
+        /// <summary>Host: what a piece of found gear that's scrap is worth (and it isn't counted). Not the game's SyncScrapValuesClientRpc: that resets the moon's totals.</summary>
         public static void SendValue(GrabbableObject g, int value) => ToOthers(MValue, new Msg { Id = g.NetworkObjectId, Value = value });
 
         static System.Collections.IEnumerator SetValue(ulong id, int value)
@@ -145,7 +145,7 @@ namespace CrewExpendable
                 if (NM?.SpawnManager != null && NM.SpawnManager.SpawnedObjects.TryGetValue(id, out var no) && no != null)
                 {
                     var g = no.GetComponent<GrabbableObject>();
-                    if (g != null) g.SetScrapValue(value);
+                    if (g != null) { g.SetScrapValue(value); Uncounted.Mark(g); }
                     yield break;
                 }
                 yield return null;

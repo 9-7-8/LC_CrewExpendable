@@ -123,6 +123,7 @@ namespace CrewExpendable
         public override void Start()
         {
             base.Start();
+            Uncounted.Mark(this);
             if (!Net.IsHost) return;
             if (seed < 0) seed = Random.Range(0, Seeds);
             Look = Looks.Choose(seed);

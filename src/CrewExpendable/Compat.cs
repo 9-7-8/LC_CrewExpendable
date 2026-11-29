@@ -60,6 +60,20 @@ namespace CrewExpendable
     {
         /// <summary>For the self-test: act as if it's installed.</summary>
         internal static bool Pretend;
+        /// <summary>Is this the same kind of monster? Mirage puts its own copy of the mimic's type (with its own limit) in
+        /// each moon's list, but mimics themselves keep the original, so the types can't be compared directly.</summary>
+        public static bool SameKind(EnemyType a, EnemyType b) =>
+            a != null && b != null && (a == b || a.enemyPrefab != null && a.enemyPrefab == b.enemyPrefab);
+
+        /// <summary>The most mimics Mirage allows: from the type in the moons' lists, not the one mimics have.</summary>
+        public static int Limit(EnemyType mimic)
+        {
+            var here = StartOfRound.Instance.currentLevel;
+            var entry = new[] { here }.Concat(StartOfRound.Instance.levels).Where(l => l?.Enemies != null)
+                .SelectMany(l => l.Enemies).FirstOrDefault(e => SameKind(e?.enemyType, mimic));
+            return (entry?.enemyType ?? mimic).MaxCount;
+        }
+
         public static bool Installed => Pretend || Chainloader.PluginInfos.ContainsKey("qwbarch.Mirage");
     }
 

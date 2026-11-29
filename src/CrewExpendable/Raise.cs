@@ -59,12 +59,16 @@ namespace CrewExpendable
             }
         }
 
-        /// <summary>Mirage sets the most mimics there can be (as the mimic's own MaxCount); with it, raised bodies can't go over that.</summary>
+        /// <summary>Mirage sets the most mimics there can be. With it, nothing is raised if that would go over (counting any waiting in
+        /// vents). Mimics the game spawns later are up to Mirage, so they can still come after one is raised.</summary>
         static bool Room(int onTheWay)
         {
             if (!Mirage.Installed) return true;
             var living = RoundManager.Instance.SpawnedEnemies.OfType<MaskedPlayerEnemy>().Where(m => m != null && !m.isEnemyDead).ToList();
-            return living.Count == 0 || living.Count + onTheWay < living[0].enemyType.MaxCount;
+            if (living.Count == 0) return true;
+            var type = living[0].enemyType;
+            int waiting = (RoundManager.Instance.allEnemyVents ?? new EnemyVent[0]).Count(v => v != null && v.occupied && Mirage.SameKind(v.enemyType, type));
+            return living.Count + waiting + onTheWay < Mirage.Limit(type);
         }
 
         static bool Able(MaskedPlayerEnemy m) => m != null && m.IsSpawned && !m.isEnemyDead && !m.inKillAnimation && m.stunNormalizedTimer <= 0f
