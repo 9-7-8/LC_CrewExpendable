@@ -1,5 +1,11 @@
 # Crew Expendable
 
+![Lethal Company: tested on v81](https://img.shields.io/badge/Lethal%20Company-tested%20on%20v81-b3261e?style=flat-square&labelColor=1d1f24)
+[![needs: BepInEx 5](https://img.shields.io/badge/needs-BepInEx%205-b3261e?style=flat-square&labelColor=1d1f24)](https://thunderstore.io/c/lethal-company/p/BepInEx/BepInExPack/)
+[![needs: LethalLib](https://img.shields.io/badge/needs-LethalLib-b3261e?style=flat-square&labelColor=1d1f24)](https://thunderstore.io/c/lethal-company/p/Evaisa/LethalLib/)
+![who needs it: everyone](https://img.shields.io/badge/who%20needs%20it-everyone-b3261e?style=flat-square&labelColor=1d1f24)
+[![licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-b3261e?style=flat-square&labelColor=1d1f24)](https://github.com/9-7-8/LC_CrewExpendable/blob/HEAD/LICENSE)
+
 **You're not the first crew sent here.** Find the **dead bodies of earlier crews** inside the moons' buildings, along with their gear and the letters they left behind. Bring them home, or leave them for the mimics.
 
 ## What you'll find
@@ -62,3 +68,7 @@ This is a first release. It's been tested automatically on v81 with **one player
 ## Licence
 
 GPL-3.0. The source code is [on GitHub](https://github.com/9-7-8/LC_CrewExpendable). No code from Mirage, Remnants or MoreCompany is included. This is an unofficial fan mod, not connected to the game's developer. Most of it was made with Claude, an AI.
+
+## Making a video?
+
+**We'd love to see our mods in YouTube videos!** If you use one, please [open an issue on GitHub](https://github.com/9-7-8/LC_CrewExpendable/issues/new) and leave us a comment with the link, so we can watch it.
