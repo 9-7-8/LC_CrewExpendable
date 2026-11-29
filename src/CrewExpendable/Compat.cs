@@ -1,0 +1,126 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using BepInEx.Bootstrap;
+using HarmonyLib;
+using MoreCompany;
+using MoreCompany.Cosmetics;
+using UnityEngine;
+
+namespace CrewExpendable
+{
+    /// <summary>Suit Tailor's designs, if it's installed (0.2.1 or later, which lets other mods use them). Found by name, so
+    /// it isn't needed.</summary>
+    internal static class Tailor
+    {
+        const string Id = "nine78.suittailor";
+        static bool looked;
+        static Func<bool, string[]> designs;
+        static Func<Renderer, string, bool> paint;
+        public static string SuitName { get; private set; }
+        public static bool Available { get { Find(); return paint != null; } }
+
+        static void Find()
+        {
+            if (looked) return;
+            looked = true;
+            if (!Chainloader.PluginInfos.TryGetValue(Id, out var info)) return;
+            try
+            {
+                var api = info.Instance.GetType().Assembly.GetType("SuitTailor.Api");
+                if (api == null) { Plugin.Log.LogInfo($"Suit Tailor {info.Metadata.Version} is too old to share its suits; bodies need 0.2.1 or later for them"); return; }
+                designs = (Func<bool, string[]>)AccessTools.Method(api, "GetDesigns").CreateDelegate(typeof(Func<bool, string[]>));
+                SuitName = (string)AccessTools.Field(api, "SuitName").GetRawConstantValue();
+                paint = (Func<Renderer, string, bool>)AccessTools.Method(api, "Paint").CreateDelegate(typeof(Func<Renderer, string, bool>));
+                Plugin.Log.LogInfo($"Using Suit Tailor {info.Metadata.Version}'s suits on bodies");
+            }
+            catch (Exception e) { designs = null; paint = null; Plugin.Log.LogWarning($"Couldn't use Suit Tailor's suits: {e.Message}"); }
+        }
+
+        /// <summary>The host's presets, and their saved suits if those are on.</summary>
+        public static string[] Designs(bool saved)
+        {
+            if (!Available) return new string[0];
+            try { return designs(saved) ?? new string[0]; }
+            catch (Exception e) { Plugin.Log.LogWarning($"Couldn't get Suit Tailor's suits: {e.Message}"); return new string[0]; }
+        }
+
+        public static bool Paint(Renderer r, string code)
+        {
+            if (!Available || string.IsNullOrEmpty(code)) return false;
+            try { return paint(r, code); }
+            catch (Exception e) { Plugin.Log.LogWarning($"Couldn't paint a Suit Tailor suit: {e.Message}"); return false; }
+        }
+    }
+
+    /// <summary>MoreCompany's cosmetics, if it's installed. Everything that mentions its types is in Inner, which only
+    /// loads when it's there.</summary>
+    internal static class Cosmetics
+    {
+        public static bool Available => Chainloader.PluginInfos.ContainsKey("me.swipez.melonloader.morecompany");
+
+        /// <summary>Host: cosmetics for one body, at most one for each part of it.</summary>
+        public static List<string> Choose(System.Random rng, int max)
+        {
+            if (!Available || max <= 0) return new List<string>();
+            try { return Inner.Choose(rng, max); }
+            catch (Exception e) { Plugin.Log.LogWarning($"Couldn't choose MoreCompany cosmetics: {e.Message}"); return new List<string>(); }
+        }
+
+        /// <summary>Everyone: put them on. Any this player doesn't have are left out.</summary>
+        public static void Wear(GameObject body, List<string> ids)
+        {
+            if (!Available || ids == null || ids.Count == 0) return;
+            try { Inner.Wear(body, ids); }
+            catch (Exception e) { Plugin.Log.LogWarning($"Couldn't put MoreCompany cosmetics on a body: {e.Message}"); }
+        }
+
+        /// <summary>For the self-test: how many cosmetics there are, and how many this body is wearing (and showing).</summary>
+        public static int Count() => Available ? Inner.Count() : 0;
+        public static int Worn(GameObject body, bool showing) => Available && body != null ? Inner.Worn(body, showing) : 0;
+
+        static class Inner
+        {
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            public static int Count() => CosmeticRegistry.cosmeticInstances.Count;
+
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            public static int Worn(GameObject body, bool showing)
+            {
+                var app = body.GetComponentInChildren<CosmeticApplication>(true);
+                return app == null ? 0 : app.spawnedCosmetics.Count(c => c != null && (!showing || c.gameObject.activeInHierarchy));
+            }
+
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            public static List<string> Choose(System.Random rng, int max)
+            {
+                var off = new HashSet<string>((MainClass.disabledCosmetics?.Value ?? "").Split(',').Select(s => s.Trim()).Where(s => s != ""));
+                var byPart = CosmeticRegistry.cosmeticInstances.Where(c => c.Value != null && !off.Contains(c.Key))
+                    .GroupBy(c => c.Value.cosmeticType).OrderBy(g => (int)g.Key)
+                    .Select(g => g.Select(c => c.Key).OrderBy(k => k, StringComparer.Ordinal).ToList()).ToList();
+                var ids = new List<string>();
+                for (int n = 1 + rng.Next(max); n > 0 && byPart.Count > 0; n--)
+                {
+                    int part = rng.Next(byPart.Count);
+                    ids.Add(byPart[part][rng.Next(byPart[part].Count)]);
+                    byPart.RemoveAt(part);
+                }
+                return ids;
+            }
+
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            public static void Wear(GameObject body, List<string> ids)
+            {
+                // the same steps MoreCompany uses for a player's body, including its size change. Its own setting for
+                // cosmetics on dead bodies still decides whether they show.
+                var app = body.GetComponent<CosmeticApplication>() ?? body.AddComponent<CosmeticApplication>();
+                app.parentType = ParentType.DeadBody;
+                app.ClearCosmetics();
+                foreach (var id in ids) if (CosmeticRegistry.cosmeticInstances.ContainsKey(id)) app.ApplyCosmetic(id, false);
+                foreach (var c in app.spawnedCosmetics) if (c != null) c.transform.localScale *= CosmeticRegistry.COSMETIC_PLAYER_SCALE_MULT;
+                app.UpdateAllCosmeticVisibilities(false);
+            }
+        }
+    }
+}

@@ -12,15 +12,24 @@ namespace CrewExpendable
             var rng = new System.Random(seed);
             var c = Plugin.C;
             var look = new BodyLook { Seed = seed };
-            double flies = rng.NextDouble(), heavy = rng.NextDouble(), suit = rng.NextDouble(), kind = rng.NextDouble();
+            double flies = rng.NextDouble(), heavy = rng.NextDouble(), suit = rng.NextDouble(), kind = rng.NextDouble(), tailor = rng.NextDouble(), design = rng.NextDouble(), cosmetics = rng.NextDouble();
             look.Flies = flies >= c.FliesChance.Value ? 0 : heavy < c.HeavyFliesChance.Value ? 2 : 1;
 
             var banned = GearTable.Names(c.BannedSuits.Value);
+            // the Tailored Suit shows each player's own design, so a body wears a design instead
+            if (Tailor.Available) banned.Add(GearTable.Norm(Tailor.SuitName));
             var suits = (StartOfRound.Instance.unlockablesList?.unlockables ?? new System.Collections.Generic.List<UnlockableItem>())
                 .Where(u => u != null && u.suitMaterial != null && !banned.Contains(GearTable.Norm(u.unlockableName))
                     && (c.LockedSuits.Value || u.alreadyUnlocked || u.hasBeenUnlockedByPlayer))
                 .Select(u => u.unlockableName).Distinct().OrderBy(n => n, System.StringComparer.Ordinal).ToList();
             if (suits.Count > 0) look.Suit = suits[(int)(suit * suits.Count)];
+
+            if (tailor < c.TailorChance.Value)
+            {
+                var designs = Tailor.Designs(c.SavedSuits.Value);
+                if (designs.Length > 0) look.Tailor = designs[(int)(design * designs.Length)];
+            }
+            if (cosmetics < c.CosmeticsChance.Value) look.Cosmetics = Cosmetics.Choose(rng, c.MaxCosmetics.Value);
 
             var kinds = StartOfRound.Instance.playerRagdolls;
             // the kinds that show a suit: the others (such as a skeleton in pieces) can't look like one of you
@@ -35,7 +44,7 @@ namespace CrewExpendable
             kind != null && !kind.name.Contains("Mask") && kind.GetComponentInChildren<SkinnedMeshRenderer>(true) != null
             && kind.GetComponentsInChildren<Rigidbody>(true).Length >= 8;
 
-        /// <summary>Puts the suit on, on the kinds of body that show the player's own suit (the burnt one, for example, doesn't).</summary>
+        /// <summary>Puts the suit (or Suit Tailor design) on, on the kinds of body that show the player's own suit (the burnt one, for example, doesn't).</summary>
         public static void Dress(GameObject model, BodyLook look)
         {
             var kinds = StartOfRound.Instance.playerRagdolls;
@@ -43,8 +52,9 @@ namespace CrewExpendable
             if (info != null && !info.setMaterialToPlayerSuit) return;
             var suit = StartOfRound.Instance.unlockablesList.unlockables.FirstOrDefault(u => u != null && u.suitMaterial != null && u.unlockableName == look.Suit);
             var skin = model.GetComponentInChildren<SkinnedMeshRenderer>(true);
-            if (suit == null || skin == null) return; // a suit this player doesn't have: the usual one
-            skin.sharedMaterial = suit.suitMaterial;
+            if (skin == null) return;
+            if (suit != null) skin.sharedMaterial = suit.suitMaterial; // otherwise (a suit this player doesn't have) the usual one
+            Tailor.Paint(skin, look.Tailor); // if it can't be painted here, the suit above stays
         }
 
         /// <summary>The game's own fly effects, from the item that has them.</summary>

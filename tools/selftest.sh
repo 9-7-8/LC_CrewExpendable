@@ -2,8 +2,9 @@
 # Runs Crew Expendable's in-game self-test: starts Lethal Company through Steam with a test profile and
 # --ce-selftest, waits for the mod to write its results and quit, then prints them.
 # Never runs while the game is already open (someone may be playing).
-# Usage: sh tools/selftest.sh [profile]   (default CE-SelfTest: only Crew Expendable and LethalLib, so other mods can't skew it)
+# Usage: sh tools/selftest.sh [profile] [mods]   (default CE-SelfTest: only Crew Expendable and LethalLib, so other mods can't skew it)
 PROFILE="${1:-CE-SelfTest}"
+EXTRA=""; [ "$2" = "mods" ] && EXTRA="--ce-withmods"   # expects MoreCompany and Suit Tailor in the profile
 BASE="$APPDATA/Thunderstore Mod Manager/DataFolder/LethalCompany/profiles/$PROFILE"
 RESULTS="$BASE/BepInEx/CrewExpendable-selftest.txt"
 STEAM="/c/Program Files (x86)/Steam/steam.exe"
@@ -18,7 +19,7 @@ mkdir -p "$BASE/BepInEx/plugins/CrewExpendable"
 cp "$REPO/src/CrewExpendable/bin/Release/netstandard2.1/CrewExpendable.dll" "$BASE/BepInEx/plugins/CrewExpendable/"
 PRELOADER="$(cygpath -w "$BASE/BepInEx/core/BepInEx.Preloader.dll")"
 echo "Starting Lethal Company ($PROFILE) for the self-test..."
-"$STEAM" -applaunch 1966720 --doorstop-enabled true --doorstop-target-assembly "$PRELOADER" --ce-selftest >/dev/null 2>&1 </dev/null &   # if this starts Steam itself, Steam must not hold our output open
+"$STEAM" -applaunch 1966720 --doorstop-enabled true --doorstop-target-assembly "$PRELOADER" --ce-selftest $EXTRA >/dev/null 2>&1 </dev/null &   # if this starts Steam itself, Steam must not hold our output open
 
 # wait for the game to start, then for the results (the mod gives up and quits by itself after 10 minutes)
 for i in $(seq 1 60); do running && break; sleep 2; done

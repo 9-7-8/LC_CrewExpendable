@@ -9,6 +9,8 @@ namespace CrewExpendable
     /// The host decides everything and tells the other players.</summary>
     [BepInPlugin(Guid, Name, Version)]
     [BepInDependency("evaisa.lethallib")]
+    [BepInDependency("me.swipez.melonloader.morecompany", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("nine78.suittailor", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "nine78.crewexpendable", Name = "Crew Expendable", Version = "0.1.0";
@@ -36,11 +38,11 @@ namespace CrewExpendable
     /// <summary>Only the host's settings count.</summary>
     internal class Cfg
     {
-        public ConfigEntry<int> MaxBodies, SmallInterior, LargeInterior, MinValue, MaxValue, MaxCopies;
+        public ConfigEntry<int> MaxBodies, SmallInterior, LargeInterior, MinValue, MaxValue, MaxCopies, MaxCosmetics;
         public ConfigEntry<float> SizeCurve, Spread, Spacing, MinFromMain, MinFromFire, NearMain, FarMain, NearFire, FarFire;
-        public ConfigEntry<float> FliesChance, HeavyFliesChance;
+        public ConfigEntry<float> FliesChance, HeavyFliesChance, TailorChance, CosmeticsChance;
         public ConfigEntry<float> One, Two, Three, Four, FarBonus, TicketScale, MaxCharge, FarCharge;
-        public ConfigEntry<bool> LockedSuits, Variants;
+        public ConfigEntry<bool> LockedSuits, Variants, SavedSuits;
         public ConfigEntry<string> BannedSuits, List, Extra, Prices;
         public ConfigEntry<ListMode> Mode;
 
@@ -68,6 +70,10 @@ namespace CrewExpendable
             const string L = "Looks";
             LockedSuits = c.Bind(L, "LockedSuits", true, "Bodies can wear suits you haven't unlocked.");
             BannedSuits = c.Bind(L, "BannedSuits", "", "Suits bodies never wear, by name, separated by semicolons.");
+            TailorChance = F(L, "SuitTailorChance", 0.4f, 0f, 1f, "With Suit Tailor (0.2.1 or later), the chance a body wears one of its suits instead of one from the game or a suit mod.");
+            SavedSuits = c.Bind(L, "SavedSuits", true, "Suit Tailor suits can include the host's saved ones, not just presets. Players' games are sent the suit's name too.");
+            CosmeticsChance = F(L, "CosmeticsChance", 0.6f, 0f, 1f, "With MoreCompany, the chance a body wears cosmetics. MoreCompany's own setting for cosmetics on dead bodies still counts.");
+            MaxCosmetics = I(L, "MaxCosmetics", 3, 1, 7, "The most cosmetics on one body.");
             Variants = c.Bind(L, "CausesOfDeath", true, "Bodies can look burnt, electrocuted, scratched and so on (the game's own kinds of body). If false, they're always whole.");
             FliesChance = F(L, "FliesChance", 0.5f, 0f, 1f, "The chance that a body has attracted flies. The rest are fresh.");
             HeavyFliesChance = F(L, "HeavyFliesChance", 0.35f, 0f, 1f, "The chance that a body with flies has a lot of them.");

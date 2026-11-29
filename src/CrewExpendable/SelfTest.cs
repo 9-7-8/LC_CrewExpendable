@@ -111,6 +111,15 @@ namespace CrewExpendable
                 return on.Count == 0 ? null : string.Join(", ", on);
             });
 
+            Note($"MoreCompany: {(Cosmetics.Available ? Cosmetics.Count() + " cosmetics" : "not installed")}; Suit Tailor: {(Tailor.Available ? Tailor.Designs(false).Length + " presets, " + (Tailor.Designs(true).Length - Tailor.Designs(false).Length) + " saved" : "not usable")}");
+            bool expectMods = Environment.GetCommandLineArgs().Contains("--ce-withmods");
+            if (expectMods)
+            {
+                Check("MoreCompany is here, with cosmetics", () => Cosmetics.Available && Cosmetics.Count() > 0 ? null : "no");
+                Check("Suit Tailor's suits can be used", () => Tailor.Available && Tailor.Designs(false).Length > 100 ? null : $"{Tailor.Designs(false).Length} presets");
+            }
+            else Check("works without MoreCompany and Suit Tailor", () => !Cosmetics.Available && !Tailor.Available && Cosmetics.Choose(new System.Random(1), 3).Count == 0 ? null : "one of them is installed");
+
             // land, making sure there are plenty to look at
             int small = Plugin.C.SmallInterior.Value, large = Plugin.C.LargeInterior.Value; float spread = Plugin.C.Spread.Value;
             Plugin.C.SmallInterior.Value = 0; Plugin.C.LargeInterior.Value = 1; Plugin.C.Spread.Value = 0f;
@@ -150,6 +159,18 @@ namespace CrewExpendable
                 Note($"other scrap inside adds up to {scrap}");
                 return rm.totalScrapValueInLevel <= scrap + 1f ? null : $"total {rm.totalScrapValueInLevel}, other scrap {scrap}";
             });
+            if (expectMods)
+            {
+                var dressed = bodies.Where(b => b.Look?.Cosmetics?.Count > 0).ToList();
+                Check("cosmetics: some bodies wear them, some don't", () => dressed.Count > 0 && dressed.Count < bodies.Count ? null : $"{dressed.Count} of {bodies.Count}");
+                Check("cosmetics: every one chosen is on, and showing", () => Bad(dressed, b => { int on = Cosmetics.Worn(b.gameObject, false), shown = Cosmetics.Worn(b.gameObject, true); return on == b.Look.Cosmetics.Count && shown == on ? null : $"{b.Look.Cosmetics.Count} chosen, {on} on, {shown} showing"; }));
+                var tailored = bodies.Where(b => b.Look?.Tailor != null && Wears(b)).ToList();
+                Check("Suit Tailor: some bodies wear a design, some don't", () => tailored.Count > 0 && bodies.Any(b => b.Look?.Tailor == null) ? null : $"{tailored.Count} of {bodies.Count}");
+                Check("Suit Tailor: every one is painted, and different designs look different", () => Bad(tailored, b => Skin(b).sharedMaterial?.name?.StartsWith("SuitTailor") == true ? null : $"wears {Skin(b).sharedMaterial?.name}")
+                    ?? (tailored.Select(b => b.Look.Tailor).Distinct().Count() > 1 && tailored.Select(b => Skin(b).sharedMaterial).Distinct().Count() == 1 ? "all the same material" : null));
+            }
+            Check("nobody wears the plain Tailored Suit", () => Bad(bodies, b => b.Look?.Suit == "Tailored Suit" ? "does" : null));
+            Note("cosmetics and designs: " + string.Join("; ", bodies.Select((b, i) => $"#{i} {(b.Look?.Tailor != null ? "design" : "suit")}, {b.Look?.Cosmetics?.Count ?? 0} cosmetics")));
             Note("looks: " + string.Join("; ", bodies.Select(b => $"kind {b.Look?.Kind} in {b.Look?.Suit}, flies {b.Look?.Flies}")));
             Check("flies: only on the bodies that should have them", () => Bad(bodies, b => (b.Look.Flies > 0) == b.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Flies") ? null : $"flies {b.Look.Flies}"));
 
@@ -171,10 +192,14 @@ namespace CrewExpendable
             {
                 if (first == null) return "no body";
                 var again = Looks.Choose(first.GetItemDataToSave());
-                return again.Suit == first.Look.Suit && again.Kind == first.Look.Kind && again.Flies == first.Look.Flies ? null : "it changed";
+                return again.Suit == first.Look.Suit && again.Kind == first.Look.Kind && again.Flies == first.Look.Flies && again.Tailor == first.Look.Tailor && (again.Cosmetics ?? new List<string>()).SequenceEqual(first.Look.Cosmetics ?? new List<string>()) ? null : "it changed";
             });
             Check("no Crew Expendable errors in the log", () => errors.Count == 0 ? null : $"{errors.Count}; first: {errors[0]}");
         }
+
+        static SkinnedMeshRenderer Skin(CrewBody b) => b.GetComponentInChildren<SkinnedMeshRenderer>();
+        /// <summary>Is it a kind of body that shows its suit?</summary>
+        static bool Wears(CrewBody b) => StartOfRound.Instance.playerRagdolls[b.Look.Kind].GetComponent<DeadBodyInfo>()?.setMaterialToPlayerSuit == true;
 
         static string Bad(List<CrewBody> bodies, Func<CrewBody, string> test)
         {
@@ -216,7 +241,7 @@ namespace CrewExpendable
                 var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
                 tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); tex.Apply();
                 RenderTexture.active = was;
-                File.WriteAllBytes(Path.Combine(dir, $"{i:00}-kind{b.Look?.Kind}-flies{b.Look?.Flies}.png"), tex.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(dir, $"{i:00}-kind{b.Look?.Kind}-flies{b.Look?.Flies}{(b.Look?.Tailor != null ? "-design" : "")}-cosmetics{b.Look?.Cosmetics?.Count ?? 0}.png"), tex.EncodeToPNG());
                 Object.Destroy(tex);
                 saved++;
             }
