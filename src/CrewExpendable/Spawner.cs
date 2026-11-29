@@ -211,27 +211,48 @@ namespace CrewExpendable
         /// gear, and ExtraItems.</summary>
         public static GearTable Table()
         {
+            var items = new List<(string, float)>();
+            Chosen.Clear();
+            foreach (var (item, price) in Found())
+            {
+                var key = GearTable.Norm(item.itemName);
+                if (key == "" || Chosen.ContainsKey(key)) continue; // another item with this name came first
+                Chosen[key] = item;
+                items.Add((item.itemName, price));
+            }
+            var table = new GearTable(items, Plugin.C.TicketScale.Value);
+            Plugin.Log.LogInfo($"Gear table ({table.Rows.Count} items, {table.Total} tickets): " + string.Join(", ", table.Rows.Select(r => $"{r.Name} ${r.Price:0} = {r.Tickets}")));
+            return table;
+        }
+
+        /// <summary>Which item each name in the table is. Mods can use the same name (Lategame Upgrades has a Bomb that isn't
+        /// gear), so the one that's placed has to be the one that was priced.</summary>
+        internal static readonly Dictionary<string, Item> Chosen = new Dictionary<string, Item>();
+
+        /// <summary>Everything that can be found, with its price. If several have the same name, the first is used: the
+        /// store's, then ones that do something when used, then ones with a price or value.</summary>
+        static IEnumerable<(Item item, float price)> Found()
+        {
             var c = Plugin.C;
             var all = StartOfRound.Instance.allItemsList.itemsList;
             var prices = GearTable.ReadPrices(c.Prices.Value);
+            var missing = GearTable.ReadPrices(c.MissingPrices.Value);
             var list = GearTable.Names(c.List.Value);
             var extra = GearTable.Names(c.Extra.Value);
-            var items = new List<(string, float)>();
             var store = Object.FindObjectOfType<Terminal>()?.buyableItemsList ?? new Item[0];
             var rnd = CompanyRnDMod.Gear();
-            foreach (var i in store.Where(i => i != null && UsedWhileCarried(i)).Concat(all.Where(i => i != null && (rnd.ContainsKey(i.itemName) || extra.Contains(GearTable.Norm(i.itemName))))))
+            foreach (var i in store.Where(i => i != null && UsedWhileCarried(i)).Concat(all.Where(i => i != null && (rnd.ContainsKey(i.itemName) || extra.Contains(GearTable.Norm(i.itemName))))
+                .OrderByDescending(UsedWhileCarried).ThenByDescending(i => i.creditsWorth > 0 || i.maxValue > 0)))
             {
                 var key = GearTable.Norm(i.itemName);
-                if (i.spawnPrefab == null || i == CrewBody.Item || i == CrewNote.Item || list.Contains(key) != (c.Mode.Value == ListMode.Whitelist)) continue;
+                if (Chosen.ContainsKey(key) || i.spawnPrefab == null || i == CrewBody.Item || i == CrewNote.Item || list.Contains(key) != (c.Mode.Value == ListMode.Whitelist)) continue;
                 // the normal price, not today's sale; otherwise 100 times the average of what it sells for (the game scales values down)
                 float price = prices.TryGetValue(key, out var p) ? p : rnd.TryGetValue(i.itemName, out var r) && r > 0 ? r : i.creditsWorth > 0 ? i.creditsWorth
                     : (i.minValue + i.maxValue) / 2f * RoundManager.Instance.scrapValueMultiplier * 100f;
-                if (price <= 0f) { Plugin.Log.LogWarning($"{i.itemName} has no price or value, so it can't be found. Add one to Prices, like {i.itemName}=60"); continue; }
-                items.Add((i.itemName, price));
+                if (price <= 0f && missing.TryGetValue(key, out var m)) price = m;
+                if (price <= 0f) { Plugin.Log.LogWarning($"{i.itemName} has no price or value, so it can't be found. Add one to MissingPrices, like {i.itemName}=60"); continue; }
+                yield return (i, price);
             }
-            var table = new GearTable(items, c.TicketScale.Value);
-            Plugin.Log.LogInfo($"Gear table ({table.Rows.Count} items, {table.Total} tickets): " + string.Join(", ", table.Rows.Select(r => $"{r.Name} ${r.Price:0} = {r.Tickets}")));
-            return table;
         }
 
         /// <summary>Does it do something when you use it? (Its own code handles being used, so decorations don't count.)</summary>
@@ -257,9 +278,7 @@ namespace CrewExpendable
         static bool SpawnGear(System.Random rng, string name, Spot s)
         {
             var c = Plugin.C;
-            var item = (Object.FindObjectOfType<Terminal>()?.buyableItemsList ?? new Item[0]).Concat(StartOfRound.Instance.allItemsList.itemsList)
-                .FirstOrDefault(i => i != null && i.itemName == name && i.spawnPrefab != null);
-            if (item == null) return false;
+            if (!Chosen.TryGetValue(GearTable.Norm(name), out var item) || item == null || item.spawnPrefab == null) return false;
             var at = Beside(rng, s.At);
             try
             {

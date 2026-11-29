@@ -65,7 +65,7 @@ namespace CrewExpendable
         public ConfigEntry<bool> Letters, Lore, LoreCanon, LoreGap, LoreTheory;
         public ConfigEntry<string> NotDangerous;
         public ConfigEntry<bool> LockedSuits, Variants, SavedSuits;
-        public ConfigEntry<string> BannedSuits, List, Extra, Prices;
+        public ConfigEntry<string> BannedSuits, List, Extra, Prices, MissingPrices;
         public ConfigEntry<ListMode> Mode;
 
         public readonly ConfigFile Config;
@@ -120,9 +120,10 @@ namespace CrewExpendable
             FarCharge = F(G, "FarChargeShare", 0.25f, 0f, 1f, "At the furthest point from the main entrance, the most charge is this share of MaxCharge. 1 = distance doesn't matter.");
             Mode = c.Bind(G, "ListMode", ListMode.Blacklist, "Blacklist: the items in List never appear. Whitelist: only the items in List can.");
             List = c.Bind(G, "List", "", "Item names separated by semicolons, used by ListMode. Spaces, capitals and punctuation don't matter.");
-            Extra = c.Bind(G, "ExtraItems", "Shotgun; Ammo; Kitchen knife", "Items that count as gear though the store doesn't sell them, separated by semicolons. Ammo is the shotgun's shells.");
+            Extra = c.Bind(G, "ExtraItems", "Shotgun; Ammo; Kitchen knife; Fire Axe; Sledgehammer; Crowbar; Antique Sword; Sizable Scissors; Regal Scepter; Hand Hammer; Screw Wrench; Frying Pan; Empaleuse; Spooky shotgun; SCP-500; Padlock; Lighter; Scroll of Town Portal; Comically Large Spoon; Galvanized square steel; Bomb; Swag Baby; Hamster; Candy cane; Umbrella; Cane; Mailbox; Gumball Machine; ChainGun; Flame Thrower; Grenade Launcher; Nailgun; Rocket Launcher", "Items that count as gear though the store doesn't sell them, separated by semicolons. Ammo is the shotgun's shells. The rest come from other mods (UsualScrap, Boom_Scraps, Wesleys_Ememy_Variants, SCP500B, TerrasScrap, PremiumScraps, ReindogAndFriends and Bozoros); any you don't have are skipped. If two mods use the same name, only one of the items can be found.");
             RnDGear = c.Bind(G, "CompanyRnDGear", CrewExpendable.RnDGear.Unlocked, "With Company R&D (0.5.2 or later), which of its carried gear can be found. Unlocked: what CRD STORE sells now. All: gear you haven't unlocked yet too. Its price in CRD STORE is used for the draw, and also for the shotgun if it's included. List and Prices still count.");
-            Prices = c.Bind(G, "Prices", "Ammo=60", "Prices to use for the draw instead of the real ones, such as  Ammo=60; Jetpack=1500.  Anything without a store price uses 100 times what it usually sells for, unless it's listed here.");
+            Prices = c.Bind(G, "Prices", "", "Prices to use for the draw instead of the real ones, such as  Shovel=50; Jetpack=1500.  Anything without a store price uses 100 times what it usually sells for, unless it's listed here.");
+            MissingPrices = c.Bind(G, "MissingPrices", "Ammo=60; ChainGun=2000; Flame Thrower=2000; Grenade Launcher=2000; Nailgun=2000; Rocket Launcher=2000", "Prices for items with no store price and no value, in the same form. Not used for anything that has either.");
 
             const string M = "Mimics";
             Raise = c.Bind(M, "RaiseBodies", true, "Mimics (Masked) that find a body can raise it as another mimic, which looks like the body did. Only bodies this mod added, never players'. With Mirage installed, see the settings under Mirage too.");

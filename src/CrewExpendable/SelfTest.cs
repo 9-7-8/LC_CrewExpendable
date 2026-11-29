@@ -105,6 +105,28 @@ namespace CrewExpendable
                 var missing = new[] { "shovel", "flashlight", "walkietalkie", "jetpack", "zapgun", "shotgun", "ammo", "kitchenknife" }.Where(n => !names.Contains(n)).ToList();
                 return missing.Count > 0 ? "missing " + string.Join(", ", missing) : names.Contains("body") ? "bodies count as gear" : null;
             });
+            Check("gear table: every name has one item to place, and it's the store's if the store sells it", () =>
+            {
+                var sold = Object.FindObjectOfType<Terminal>().buyableItemsList.Where(i => i != null).ToList();
+                return table.Rows.Select(r =>
+                {
+                    if (!Spawner.Chosen.TryGetValue(GearTable.Norm(r.Name), out var item) || item == null) return r.Name + " has none";
+                    var same = sold.Where(i => i.itemName == r.Name).ToList();
+                    return same.Count > 0 && !same.Contains(item) ? r.Name + " isn't the store's" : null;
+                }).FirstOrDefault(x => x != null);
+            });
+            Check("gear table: with the same name, a usable item is chosen over one that isn't", () =>
+            {
+                // like Lategame Upgrades' Bomb: not usable, and first in the list, but with a price set so it could be chosen
+                var all = sor.allItemsList.itemsList;
+                var usable = all.First(i => i != null && i.itemName == "Shotgun");
+                var fake = Object.Instantiate(usable);
+                fake.spawnPrefab = CrewNote.Item.spawnPrefab.transform.Find("Sheet").gameObject; // nothing that can be used
+                fake.creditsWorth = 5;
+                all.Insert(0, fake);
+                try { Spawner.Table(); return Spawner.Chosen["shotgun"] == usable ? null : "the fake one was chosen"; }
+                finally { all.Remove(fake); Object.Destroy(fake); table = Spawner.Table(); }
+            });
             Check("bodies are in no moon's scrap list", () =>
             {
                 var on = sor.levels.Where(l => l?.spawnableScrap != null && l.spawnableScrap.Any(s => s?.spawnableItem == CrewBody.Item)).Select(l => l.PlanetName).ToList();
@@ -708,6 +730,7 @@ namespace CrewExpendable
             c.RnDGear.Value = RnDGear.None;
             Check("Company R&D: None leaves it all out", () => Spawner.Table().Rows.Any(r => r.Name == "Scare Horn" || r.Name == "Arc Rifle") ? "some is still there" : null);
             c.RnDGear.Value = RnDGear.Unlocked;
+            Spawner.Table(); // so it knows which items to place
 
             var at = RoundManager.Instance.insideAINodes[0].transform.position;
             var had = new HashSet<GrabbableObject>(Object.FindObjectsOfType<GrabbableObject>());

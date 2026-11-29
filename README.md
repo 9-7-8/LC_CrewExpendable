@@ -7,7 +7,7 @@ A Lethal Company mod (made for v81) that leaves the bodies of earlier crews, and
 ## What it adds
 
 - **Bodies.** Up to 16 on a moon, with more in bigger buildings and on riskier moons. They can wear any suit, locked or not, so one might pass for a crewmate. Some are fresh, and some have already attracted flies. How they died can hint at which monsters live there. Carry them back and sell them like other scrap.
-- **Their gear.** Up to 4 items by each body, from the store (modded items too), plus the shotgun, shells and kitchen knife. Expensive items are rarer. Batteries have 20% charge at most. The further a body is from the main entrance, the more gear it's likely to have, and the less charge. Bodies and gear are separate from the moon's scrap, and don't count in its totals.
+- **Their gear.** Up to 4 items by each body, from the store (modded items too), plus the shotgun, shells, kitchen knife and some weapons and tools from other mods. Expensive items are rarer. Batteries have 20% charge at most. The further a body is from the main entrance, the more gear it's likely to have, and the less charge. Bodies and gear are separate from the moon's scrap, and don't count in its totals.
 - **Found letters.** Half the bodies have one nearby. Pick it up and click to read it. It says where the most valuable scrap is, or warns about a dangerous monster that hasn't come out yet. Letters you've read are kept on the ship's terminal (type `LETTERS`) and stay with your save.
 - **Family letters.** Sell one of these bodies to the Company, and after the receipt their family or a friend writes to thank you. These letters never appear any other way.
 - **Mimics.** A mimic that finds a body can raise it, even in your ship while it's landed. You have a few seconds to pick the body up, or to kill or stun the mimic. At most 3 are raised per landing.
@@ -29,7 +29,7 @@ Almost everything can be changed, and the host's settings count for everyone:
 | Moons | How many bodies each moon gets, and the most it can have. Moons are added when you open a save, including modded ones |
 | Mirage, Remnants | Which parts of each mod to use |
 
-**How gear is chosen:** each item gets 1000 / price tickets, rounded down, with a minimum of 1. Items the store doesn't sell use 100 times their average sale value. You can set any item's price, and change the 1000. Shells have no price or value in the game, so they count as $60.
+**How gear is chosen:** each item gets 1000 / price tickets, rounded down, with a minimum of 1. Items the store doesn't sell use 100 times their average sale value. You can set any item's price, and change the 1000. `MissingPrices` covers items with neither: shells count as $60, and Boom_Scraps' heavy guns as $2000.
 
 ## With other mods
 
@@ -38,6 +38,7 @@ Almost everything can be changed, and the host's settings count for everyone:
 - **MoreCompany:** bodies can wear its cosmetics.
 - **Suit Tailor** (0.2.1 or later): bodies can wear its presets and the host's saved suits. Everyone is sent the suit's design, including its name. You can turn off saved suits.
 - **Company R&D** (0.5.2 or later): its carried gear can be found too. By default, that's only gear you've unlocked.
+- **UsualScrap, Boom_Scraps, Wesley's enemy variants, SCP500B, TerrasScrap, PremiumScraps, ReindogAndFriends and Bozoros:** some of their weapons and tools can be found, as listed in `ExtraItems`. Nearly all are as rare as the shotgun. Store items from any mod can be found too, if you use them while carrying them.
 - **Mirage:** by default, Mirage decides how raised bodies look and sound, and no body is raised if that would go over its limit on mimics. The settings under Mirage can change this.
 - **Remnants** (made for 1.4.4): the settings under Remnants choose whose bodies and gear to use, in any mix. Remnants' bodies can also have letters and be raised. These settings can't turn off Remnants' gear if its own `Use legacy spawning` is on.
 
@@ -52,7 +53,7 @@ So far it has only been tested automatically with one player on v81, mostly on T
 - quitting and reloading a whole save, and losing the whole crew
 - raising bodies in the ship
 - modded moons, a big modpack, and other mods that change mimics
-- Company R&D's gear
+- items from `ExtraItems` other than the shotgun, shells and knife (they were chosen by reading the mods' files)
 - how Mirage's voices sound on raised bodies
 - landing normally with each mix of Remnants settings, and the end-of-day total with Remnants
 
