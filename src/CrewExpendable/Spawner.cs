@@ -37,8 +37,9 @@ namespace CrewExpendable
             var rm = RoundManager.Instance;
             var rng = new System.Random(StartOfRound.Instance.randomMapSeed ^ 0x43524557);
             var nodes = (rm.insideAINodes ?? new GameObject[0]).Where(n => n != null).Select(n => n.transform.position).ToList();
-            int want = GearTable.Bodies(rng, nodes.Count, c.SmallInterior.Value, c.LargeInterior.Value, c.MaxBodies.Value, c.SizeCurve.Value, c.Spread.Value);
-            Plugin.Log.LogInfo($"{StartOfRound.Instance.currentLevel?.PlanetName}: interior size {nodes.Count}, {want} bodies wanted");
+            int floor = Floor(nodes.Count);
+            int want = GearTable.Bodies(rng, floor, c.SmallInterior.Value, c.LargeInterior.Value, c.MaxBodies.Value, c.SizeCurve.Value, c.Spread.Value);
+            Plugin.Log.LogInfo($"{StartOfRound.Instance.currentLevel?.PlanetName}: {floor} m2 of floor inside, {want} bodies wanted");
             if (want == 0 || nodes.Count == 0) return;
 
             var spots = Spots(nodes);
@@ -67,6 +68,20 @@ namespace CrewExpendable
         }
 
         // ---------------- where ----------------
+        /// <summary>How much floor there is to walk on inside (m2). Interiors are far below the moon's surface.</summary>
+        internal static int Floor(int nodes)
+        {
+            var t = NavMesh.CalculateTriangulation();
+            double floor = 0;
+            for (int i = 0; i + 2 < t.indices.Length; i += 3)
+            {
+                Vector3 a = t.vertices[t.indices[i]], b = t.vertices[t.indices[i + 1]], c = t.vertices[t.indices[i + 2]];
+                if (a.y < -80f && b.y < -80f && c.y < -80f) floor += Vector3.Cross(b - a, c - a).magnitude / 2f;
+            }
+            // a modded interior somewhere else: estimate it (there were 16 to 30 m2 for each point monsters walk between)
+            return floor >= 100 ? (int)floor : nodes * 18;
+        }
+
         /// <summary>Every place a body could be: walkable from the main entrance, with how far it is from each kind of exit.</summary>
         static List<Spot> Spots(List<Vector3> nodes)
         {

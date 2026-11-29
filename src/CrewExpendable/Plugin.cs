@@ -53,8 +53,8 @@ namespace CrewExpendable
 
             const string B = "Bodies";
             MaxBodies = I(B, "MaxBodies", 16, 0, 64, "The most bodies on one moon, in the largest interiors. 0 = none.");
-            SmallInterior = I(B, "SmallInterior", 20, 0, 5000, "Interiors this size or smaller get about 0 bodies. Size = how many points monsters walk between; the log shows it on each landing.");
-            LargeInterior = I(B, "LargeInterior", 200, 1, 5000, "Interiors this size or larger get about MaxBodies.");
+            SmallInterior = I(B, "SmallInterior", 1500, 0, 100000, "Interiors with this much floor (m2) or less get about 0 bodies. The log shows each interior's floor when you land. Measured in v81: Experimentation 2700, Vow 4900, March 5400, Rend 5600, Titan 6800-8200.");
+            LargeInterior = I(B, "LargeInterior", 8000, 1, 100000, "Interiors with this much floor (m2) or more get about MaxBodies.");
             SizeCurve = F(B, "SizeCurve", 1f, 0.1f, 5f, "How the number grows between those sizes. 1 = evenly, above 1 = fewer in medium interiors, below 1 = more.");
             Spread = F(B, "Spread", 0.25f, 0f, 1f, "How random the number is, as a share of MaxBodies. 0 = always the same for the same size.");
             Spacing = F(B, "Spacing", 4f, 0f, 50f, "Bodies are at least this far apart (m).");

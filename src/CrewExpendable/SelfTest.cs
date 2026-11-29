@@ -169,6 +169,7 @@ namespace CrewExpendable
                 var dressed = bodies.Where(b => b.Look?.Cosmetics?.Count > 0).ToList();
                 Check("cosmetics: some bodies wear them, some don't", () => dressed.Count > 0 && dressed.Count < bodies.Count ? null : $"{dressed.Count} of {bodies.Count}");
                 Check("cosmetics: every one chosen is on, and showing", () => Bad(dressed, b => { int on = Cosmetics.Worn(b.gameObject, false), shown = Cosmetics.Worn(b.gameObject, true); return on == b.Look.Cosmetics.Count && shown == on ? null : $"{b.Look.Cosmetics.Count} chosen, {on} on, {shown} showing"; }));
+                Check("cosmetics: no hats on bodies without a head", () => Bad(bodies.Where(b => Looks.Headless(sor.playerRagdolls[b.Look.Kind])).ToList(), b => Cosmetics.Hats(b.gameObject) == 0 ? null : "has a hat") is string s && s != "no bodies to check" ? s : null);
                 var tailored = bodies.Where(b => b.Look?.Tailor != null && Wears(b)).ToList();
                 Check("Suit Tailor: some bodies wear a design, some don't", () => tailored.Count > 0 && bodies.Any(b => b.Look?.Tailor == null) ? null : $"{tailored.Count} of {bodies.Count}");
                 Check("Suit Tailor: every one is painted, and different designs look different", () => Bad(tailored, b => Skin(b).sharedMaterial?.name?.StartsWith("SuitTailor") == true ? null : $"wears {Skin(b).sharedMaterial?.name}")
@@ -240,14 +241,8 @@ namespace CrewExpendable
         {
             var rm = RoundManager.Instance;
             var rooms = rm.dungeonGenerator?.Generator?.CurrentDungeon?.AllTiles?.Count ?? -1;
-            var t = UnityEngine.AI.NavMesh.CalculateTriangulation();
-            double floor = 0;
-            for (int i = 0; i + 2 < t.indices.Length; i += 3)
-            {
-                Vector3 a = t.vertices[t.indices[i]], b = t.vertices[t.indices[i + 1]], c = t.vertices[t.indices[i + 2]];
-                if (a.y < -80f && b.y < -80f && c.y < -80f) floor += Vector3.Cross(b - a, c - a).magnitude / 2f; // interiors are far below the moon
-            }
-            return $"{StartOfRound.Instance.currentLevel.sceneName} (size multiplier {StartOfRound.Instance.currentLevel.factorySizeMultiplier:0.##}, interior type {rm.currentDungeonType}): {rm.insideAINodes?.Length} points, {rooms} rooms, {floor:0} m2 of floor";
+            int floor = Spawner.Floor(rm.insideAINodes?.Length ?? 0);
+            return $"{StartOfRound.Instance.currentLevel.sceneName} (size multiplier {StartOfRound.Instance.currentLevel.factorySizeMultiplier:0.##}, interior type {rm.currentDungeonType}): {rm.insideAINodes?.Length} points, {rooms} rooms, {floor} m2 of floor";
         }
 
         static string Bad(List<CrewBody> bodies, Func<CrewBody, string> test)
@@ -316,10 +311,19 @@ namespace CrewExpendable
             if (p.currentlyHeldObjectServer != b) yield break;
             yield return new WaitForSecondsRealtime(2f);
             Note($"held: its middle is {Vector3.Distance(b.Middle, cam.position):0.00} m from your eyes, {cam.InverseTransformPoint(b.Middle):F2} in view (right, up, ahead)");
+            Check("a carried body hangs limp", () => b.HangingLimp ? null : "it's stiff");
+            Check("a carried body stays in your hands", () => Vector3.Distance(b.Middle, b.transform.position) < 1f ? null : $"{Vector3.Distance(b.Middle, b.transform.position):0.0} m away");
+            p.allHelmetLights[0].enabled = true; // to see by
+            yield return new WaitForSecondsRealtime(0.5f);
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, "held-first-person.png"));
             yield return new WaitForSecondsRealtime(1f);
             p.DiscardHeldObject();
-            yield return new WaitForSecondsRealtime(2.5f);
+            yield return new WaitForSecondsRealtime(6f);
+            cam.rotation = Quaternion.LookRotation(b.Middle - cam.position);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "put-down.png"));
+            yield return new WaitForSecondsRealtime(1f);
+            p.allHelmetLights[0].enabled = false;
+            Check("a body that's been put down settles and freezes", () => b.HangingLimp || b.GetComponentsInChildren<Rigidbody>().Length == 0 || b.GetComponentsInChildren<Rigidbody>().Any(r => !r.isKinematic) ? "still moving, or not with its item" : null);
             Check("a body can be put down, and stays with what you pick up", () =>
             {
                 if (b.isHeld) return "still held";

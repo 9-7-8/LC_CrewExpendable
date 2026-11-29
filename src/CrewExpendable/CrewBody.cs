@@ -25,7 +25,8 @@ namespace CrewExpendable
     /// copies a game body's model and joints, but not DeadBodyInfo, so the game never takes it for a real player's.
     ///
     /// The host lets it fall and settle, freezes it, and sends everyone exactly how it landed. Frozen bodies don't move or
-    /// collide, so they can't shake or end up different for different players.</summary>
+    /// collide, so they can't shake or end up different for different players. While one is carried it hangs limp by one part, as
+    /// the game's own do (only on each player's screen). When it's put down it settles and freezes again.</summary>
     internal class CrewBody : PhysicsProp
     {
         public const string ItemName = "Body";
@@ -36,6 +37,8 @@ namespace CrewExpendable
         int seed = -1;              // saved with the ship; the host works the look out from it again
         GameObject model;
         Transform[] parts;
+        Rigidbody holdBy;           // the part it's carried by
+        bool limp, dropping;
         float askAgain;
 
         // ---------------- the item ----------------
@@ -91,6 +94,10 @@ namespace CrewExpendable
             var real = StartOfRound.Instance?.ragdollGrabbableObjectPrefab?.GetComponent<GrabbableObject>()?.itemProperties;
             if (real == null) return;
             Item.itemIcon = real.itemIcon; Item.grabSFX = real.grabSFX; Item.dropSFX = real.dropSFX; Item.pocketSFX = real.pocketSFX;
+            // carried just like the real ones
+            Item.positionOffset = real.positionOffset; Item.rotationOffset = real.rotationOffset; Item.weight = real.weight;
+            Item.twoHanded = real.twoHanded; Item.twoHandedAnimation = real.twoHandedAnimation;
+            Item.grabAnim = real.grabAnim; Item.grabAnimationTime = real.grabAnimationTime;
         }
 
         /// <summary>Host: make a body.</summary>
@@ -150,6 +157,106 @@ namespace CrewExpendable
                 Net.SendLook(this);
                 yield break;
             }
+            if (isHeld || limp) // picked up before it settled: it settles when it's put down
+            {
+                Look.Pose = ReadPose();
+                Net.SendLook(this);
+                yield break;
+            }
+            Rest();
+        }
+
+        // ---------------- carrying ----------------
+        public override void LateUpdate()
+        {
+            base.LateUpdate(); // puts the item in the player's hands
+            if (model == null || holdBy == null) return;
+            if (isHeld)
+            {
+                if (!limp) GoLimp();
+                MatchHolder();
+                holdBy.position = transform.position; holdBy.rotation = transform.rotation;
+                holdBy.transform.SetPositionAndRotation(transform.position, transform.rotation);
+            }
+            else if (limp && !dropping) StartCoroutine(Drop());
+        }
+
+        void GoLimp()
+        {
+            limp = true;
+            MatchHolder();
+            // bring the whole body along, so nothing stretches
+            model.transform.position += transform.position - holdBy.transform.position;
+            foreach (var r in model.GetComponentsInChildren<Rigidbody>(true))
+            {
+                r.isKinematic = r == holdBy;
+                if (r.isKinematic) continue;
+                r.velocity = r.angularVelocity = Vector3.zero;
+                r.maxDepenetrationVelocity = 0.3f;
+                r.WakeUp();
+            }
+            foreach (var c in model.GetComponentsInChildren<Collider>(true)) c.enabled = true;
+        }
+
+        /// <summary>While it's limp it isn't inside its item (moving the item would throw it about), but it still travels
+        /// with the ship.</summary>
+        void MatchHolder()
+        {
+            var want = playerHeldBy != null && playerHeldBy.isInElevator ? StartOfRound.Instance.elevatorTransform : null;
+            if (model.transform.parent != want) model.transform.SetParent(want, true);
+        }
+
+        /// <summary>Put down: it falls on each player's screen, then the host sends everyone where it came to rest.</summary>
+        IEnumerator Drop()
+        {
+            dropping = true;
+            bool onCounter = OnCounter();
+            if (model.transform.parent != transform.parent) model.transform.SetParent(transform.parent, true);
+            if (!onCounter)
+            {
+                holdBy.isKinematic = false;
+                var bodies = model.GetComponentsInChildren<Rigidbody>();
+                for (float t = 0f; t < 4f && model != null && !isHeld; t += Time.deltaTime)
+                {
+                    if (t > 1f && bodies.All(b => b == null || b.velocity.sqrMagnitude < 0.0004f)) break;
+                    yield return null;
+                }
+            }
+            dropping = false;
+            if (this == null || model == null) yield break;
+            if (isHeld) { limp = false; yield break; } // picked up again: LateUpdate takes hold of it
+            limp = false;
+            model.transform.SetParent(transform, true);
+            Freeze();
+            if (!Net.IsHost) yield break; // the host's pose is on its way
+            if (onCounter || OnCounter()) LieFlat(); // it mustn't roll off the counter
+            else Rest();
+        }
+
+        /// <summary>On the Company's counter, waiting to be sold.</summary>
+        bool OnCounter()
+        {
+            var desk = transform.parent != null ? FindObjectOfType<DepositItemsDesk>() : null;
+            return desk != null && desk.deskObjectsContainer != null && transform.IsChildOf(desk.deskObjectsContainer.transform);
+        }
+
+        void LieFlat()
+        {
+            if (!Build(physics: false)) return;
+            Look.Pose = ReadPose();
+            Net.SendLook(this);
+        }
+
+        public override void OnDestroy()
+        {
+            if (model != null) Destroy(model); // it isn't inside the item while it's limp
+            base.OnDestroy();
+        }
+
+        // ---------------- where it lies ----------------
+        /// <summary>Host: it has stopped moving. Freeze it and tell everyone.</summary>
+        void Rest()
+        {
             Freeze();
             MoveToBody();
             // fell out of the map, or somewhere odd: start again from the plain pose
@@ -162,22 +269,36 @@ namespace CrewExpendable
             Net.SendLook(this);
         }
 
+        /// <summary>For the self-test: is it hanging from your hands?</summary>
+        internal bool HangingLimp => limp && holdBy != null && holdBy.isKinematic && parts.Any(p => p != null && p != holdBy.transform && !p.GetComponent<Rigidbody>().isKinematic);
+
         /// <summary>Other players: the host's look and pose arrived.</summary>
         public void Show(BodyLook look, float[] at)
         {
             if (at != null && at.Length == 3 && !isHeld) PlaceAt(new Vector3(at[0], at[1], at[2]));
+            bool same = model != null && Look != null && Look.Seed == look.Seed && Look.Kind == look.Kind;
             Look = look;
-            if (Build(physics: false)) ApplyPose(look.Pose);
+            if (same && (isHeld || limp)) return; // being carried, or falling here: the pose comes when it's put down
+            if (same)
+            {
+                model.transform.SetParent(transform, true);
+                Freeze();
+                ApplyPose(look.Pose);
+            }
+            else if (Build(physics: false)) ApplyPose(look.Pose);
         }
 
         /// <summary>Makes the model: a game body without anything that ties it to a player.</summary>
         bool Build(bool physics)
         {
             if (model != null) Destroy(model);
-            model = null; parts = null;
+            model = null; parts = null; holdBy = null; limp = false;
             var kinds = StartOfRound.Instance?.playerRagdolls;
             if (kinds == null || kinds.Count == 0) { Plugin.Log.LogWarning("The game has no player bodies to copy"); return false; }
             var src = kinds[Mathf.Clamp(Look.Kind, 0, kinds.Count - 1)] ?? kinds[0];
+
+            var info = src.GetComponent<DeadBodyInfo>();
+            string holdName = info?.bodyParts != null && info.bodyParts.Length > 5 && info.bodyParts[5] != null ? info.bodyParts[5].name : "spine.002";
 
             // copied inside something switched off, so DeadBodyInfo never starts
             var off = new GameObject("CrewExpendable.Off"); off.SetActive(false);
@@ -197,6 +318,8 @@ namespace CrewExpendable
             Cosmetics.Wear(model, Look.Cosmetics);
 
             parts = model.GetComponentsInChildren<Rigidbody>(true).Select(r => r.transform).ToArray();
+            var all = model.GetComponentsInChildren<Rigidbody>(true);
+            holdBy = all.FirstOrDefault(r => r.name == holdName) ?? all.FirstOrDefault();
             foreach (var r in model.GetComponentsInChildren<Rigidbody>(true)) r.isKinematic = !physics;
             if (!physics) foreach (var c in model.GetComponentsInChildren<Collider>(true)) c.enabled = false;
             else

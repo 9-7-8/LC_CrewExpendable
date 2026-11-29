@@ -61,10 +61,10 @@ namespace CrewExpendable
         public static bool Available => Chainloader.PluginInfos.ContainsKey("me.swipez.melonloader.morecompany");
 
         /// <summary>Host: cosmetics for one body, at most one for each part of it.</summary>
-        public static List<string> Choose(System.Random rng, int max)
+        public static List<string> Choose(System.Random rng, int max, bool hats = true)
         {
             if (!Available || max <= 0) return new List<string>();
-            try { return Inner.Choose(rng, max); }
+            try { return Inner.Choose(rng, max, hats); }
             catch (Exception e) { Plugin.Log.LogWarning($"Couldn't choose MoreCompany cosmetics: {e.Message}"); return new List<string>(); }
         }
 
@@ -78,12 +78,17 @@ namespace CrewExpendable
 
         /// <summary>For the self-test: how many cosmetics there are, and how many this body is wearing (and showing).</summary>
         public static int Count() => Available ? Inner.Count() : 0;
+        public static int Hats(GameObject body) => Available && body != null ? Inner.Hats(body) : 0;
         public static int Worn(GameObject body, bool showing) => Available && body != null ? Inner.Worn(body, showing) : 0;
 
         static class Inner
         {
             [MethodImpl(MethodImplOptions.NoInlining)]
             public static int Count() => CosmeticRegistry.cosmeticInstances.Count;
+
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            public static int Hats(GameObject body) =>
+                body.GetComponentInChildren<CosmeticApplication>(true)?.spawnedCosmetics.Count(c => c != null && c.cosmeticType == CosmeticType.HAT) ?? 0;
 
             [MethodImpl(MethodImplOptions.NoInlining)]
             public static int Worn(GameObject body, bool showing)
@@ -93,10 +98,10 @@ namespace CrewExpendable
             }
 
             [MethodImpl(MethodImplOptions.NoInlining)]
-            public static List<string> Choose(System.Random rng, int max)
+            public static List<string> Choose(System.Random rng, int max, bool hats)
             {
                 var off = new HashSet<string>((MainClass.disabledCosmetics?.Value ?? "").Split(',').Select(s => s.Trim()).Where(s => s != ""));
-                var byPart = CosmeticRegistry.cosmeticInstances.Where(c => c.Value != null && !off.Contains(c.Key))
+                var byPart = CosmeticRegistry.cosmeticInstances.Where(c => c.Value != null && !off.Contains(c.Key) && (hats || c.Value.cosmeticType != CosmeticType.HAT))
                     .GroupBy(c => c.Value.cosmeticType).OrderBy(g => (int)g.Key)
                     .Select(g => g.Select(c => c.Key).OrderBy(k => k, StringComparer.Ordinal).ToList()).ToList();
                 var ids = new List<string>();

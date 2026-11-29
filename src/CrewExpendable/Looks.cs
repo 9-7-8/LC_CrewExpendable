@@ -29,15 +29,19 @@ namespace CrewExpendable
                 var designs = Tailor.Designs(c.SavedSuits.Value);
                 if (designs.Length > 0) look.Tailor = designs[(int)(design * designs.Length)];
             }
-            if (cosmetics < c.CosmeticsChance.Value) look.Cosmetics = Cosmetics.Choose(rng, c.MaxCosmetics.Value);
 
             var kinds = StartOfRound.Instance.playerRagdolls;
             // the kinds that show a suit: the others (such as a skeleton in pieces) can't look like one of you
             var usable = Enumerable.Range(0, kinds.Count).Where(i => i == 0 || (c.Variants.Value && Whole(kinds[i]))).ToList();
             // half are the plain body, so the others stay a surprise
             look.Kind = usable.Count < 2 || kind < 0.5 ? 0 : usable[1 + (int)((kind - 0.5) * 2 * (usable.Count - 1))];
+            if (cosmetics < c.CosmeticsChance.Value) look.Cosmetics = Cosmetics.Choose(rng, c.MaxCosmetics.Value, !Headless(kinds[look.Kind]));
             return look;
         }
+
+        /// <summary>No head where a head should be, so a hat would float.</summary>
+        public static bool Headless(GameObject kind) =>
+            kind != null && (kind.name.Contains("Head") || kind.name.Contains("Spring") || kind.GetComponent<DeadBodyInfo>()?.detachedHead == true);
 
         /// <summary>Has the same joints as the plain body, and isn't already wearing a mask (that would give away a mimic).</summary>
         static bool Whole(GameObject kind) =>

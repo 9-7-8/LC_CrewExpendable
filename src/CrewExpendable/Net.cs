@@ -47,7 +47,7 @@ namespace CrewExpendable
         static Msg Message(CrewBody b) => new Msg
         {
             Id = b.NetworkObjectId, Look = b.Look, Value = b.scrapValue,
-            At = b.isHeld || b.isInShipRoom ? null : new[] { b.targetFloorPosition.x, b.targetFloorPosition.y, b.targetFloorPosition.z },
+            At = b.isHeld ? null : new[] { b.targetFloorPosition.x, b.targetFloorPosition.y, b.targetFloorPosition.z },
         };
 
         static Msg Read(FastBufferReader r)
