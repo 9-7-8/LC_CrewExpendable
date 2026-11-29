@@ -126,6 +126,8 @@ namespace CrewExpendable
             {
                 var e = level.Enemies[i];
                 if (e?.enemyType == null || e.rarity <= 0 || !Dangerous(e.enemyType) || !NotOut(e.enemyType)) continue;
+                // Mirage decides how often mimics spawn, so a letter never picks one (it can still warn about one already in a vent)
+                if (Mirage.Installed && e.enemyType.enemyPrefab != null && e.enemyType.enemyPrefab.GetComponent<MaskedPlayerEnemy>() != null) continue;
                 if (rm.enemyRushIndex != -1 && rm.enemyRushIndex != i) continue; // a day with only one kind
                 if (!rm.InsideEnemyCannotBeSpawned(i, rm.currentEnemyPower)) could.Add(e);
             }

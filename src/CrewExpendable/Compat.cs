@@ -54,6 +54,15 @@ namespace CrewExpendable
         }
     }
 
+    /// <summary>With Mirage installed, its mimic code comes first: raised bodies get the look, voice and player it chooses,
+    /// count towards its limit on mimics, and letters never change how often mimics spawn. Nothing here calls or patches it.</summary>
+    internal static class Mirage
+    {
+        /// <summary>For the self-test: act as if it's installed.</summary>
+        internal static bool Pretend;
+        public static bool Installed => Pretend || Chainloader.PluginInfos.ContainsKey("qwbarch.Mirage");
+    }
+
     /// <summary>MoreCompany's cosmetics, if it's installed. Everything that mentions its types is in Inner, which only
     /// loads when it's there.</summary>
     internal static class Cosmetics

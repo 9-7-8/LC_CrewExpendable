@@ -305,11 +305,7 @@ namespace CrewExpendable
             p.TeleportPlayer(b.transform.position + new Vector3(0.9f, 0f, 0f));
             yield return new WaitForSecondsRealtime(1.5f);
             var cam = p.gameplayCamera.transform;
-            var was = cam.rotation;
-            cam.rotation = Quaternion.LookRotation(b.transform.TransformPoint(b.GetComponent<BoxCollider>().center) - cam.position);
-            p.BeginGrabObject();
-            cam.rotation = was;
-            yield return Until(() => p.currentlyHeldObjectServer == b, 5f);
+            yield return Grab(b);
             Check("a body can be picked up", () => p.currentlyHeldObjectServer == b ? null : $"holding {p.currentlyHeldObjectServer?.itemProperties?.itemName ?? "nothing"}");
             if (p.currentlyHeldObjectServer != b) yield break;
             yield return new WaitForSecondsRealtime(2f);
@@ -350,11 +346,7 @@ namespace CrewExpendable
             var note = notes[0];
             p.TeleportPlayer(note.transform.position + new Vector3(0.6f, 0f, 0f));
             yield return new WaitForSecondsRealtime(1.5f);
-            var cam = p.gameplayCamera.transform; var was = cam.rotation;
-            cam.rotation = Quaternion.LookRotation(note.transform.TransformPoint(note.GetComponent<BoxCollider>().center) - cam.position);
-            p.BeginGrabObject();
-            cam.rotation = was;
-            yield return Until(() => p.currentlyHeldObjectServer == note, 5f);
+            yield return Grab(note);
             Check("a note can be picked up", () => p.currentlyHeldObjectServer == note ? null : "it wasn't");
             if (p.currentlyHeldObjectServer == note)
             {
@@ -412,6 +404,28 @@ namespace CrewExpendable
                 bool ok = rm.AssignRandomEnemyToVent(vent, rm.timeScript.currentDayTime + 5000f);
                 Check("the next monster picked is the one the note warned about", () => ok && vent.enemyType == promised && Words.Promised == null ? null : $"picked {(ok ? vent.enemyType?.enemyName : "nothing")}");
             }
+        }
+
+        /// <summary>Looks at an item and picks it up with the game's own grab. Other items are moved out of the way of the
+        /// game's check for a moment, so one lying in front isn't picked up instead.</summary>
+        static IEnumerator Grab(GrabbableObject g)
+        {
+            var p = StartOfRound.Instance.localPlayerController;
+            if (p.currentlyHeldObjectServer != null && p.currentlyHeldObjectServer != g)
+            {
+                p.DiscardHeldObject();
+                yield return new WaitForSecondsRealtime(1.5f);
+            }
+            var off = Object.FindObjectsOfType<GrabbableObject>().Where(o => o != g)
+                .SelectMany(o => o.GetComponentsInChildren<Collider>()).Where(c => c.enabled).ToList();
+            foreach (var c in off) c.enabled = false;
+            var cam = p.gameplayCamera.transform;
+            var was = cam.rotation;
+            cam.rotation = Quaternion.LookRotation(g.transform.TransformPoint(g.GetComponent<BoxCollider>().center) - cam.position);
+            p.BeginGrabObject();
+            cam.rotation = was;
+            foreach (var c in off) if (c != null) c.enabled = true;
+            yield return Until(() => p.currentlyHeldObjectServer == g, 5f);
         }
 
         /// <summary>What the terminal answers when this is typed.</summary>
@@ -479,13 +493,13 @@ namespace CrewExpendable
             Check("raising: it looks like the body did", right);
             Check("raising: it can be seen, and knows it's inside", () => !m.enemyEnabled || !m.rendererLOD0.enabled ? "invisible" : m.isOutside ? "thinks it's outside" : null);
 
-            // what Mirage does to a mimic
+            // another mod changing its look (this run doesn't have Mirage, which would come first)
             m.mimickingPlayer = player;
             m.SetSuit(0);
             m.SetEnemyOutside(false);
             m.SetVisibilityOfMaskedEnemy();
             yield return new WaitForSecondsRealtime(1f);
-            Check("raising: it keeps its look after a copy of what Mirage does", right);
+            Check("raising: without Mirage, it keeps its look if something changes it", right);
             var mirage = m.GetComponents<Component>().Where(x => x != null && (x.GetType().Namespace ?? "").StartsWith("Mirage")).Select(x => x.GetType().Name).ToList();
             Note("Mirage on the raised body: " + (mirage.Count == 0 ? "not installed" : string.Join(", ", mirage)));
 
@@ -497,6 +511,56 @@ namespace CrewExpendable
             yield return new WaitForSecondsRealtime(2f);
             Check("raising: it can be killed, and that doesn't change the moon's limit", () => m.isEnemyDead && Mathf.Approximately(rm.currentEnemyPower, was) ? null : $"dead {m.isEnemyDead}, {was} -> {rm.currentEnemyPower}");
             if (first != null && first.IsSpawned) first.NetworkObject.Despawn(true);
+            rm.SpawnedEnemies.RemoveAll(e => e == null);
+            yield return MirageFirst(type);
+        }
+
+        /// <summary>Acts as if Mirage is installed: its limit on mimics counts, and nothing it sets on one is changed.</summary>
+        static IEnumerator MirageFirst(EnemyType type)
+        {
+            var c = Plugin.C; var rm = RoundManager.Instance; var player = StartOfRound.Instance.localPlayerController;
+            var body = Object.FindObjectsOfType<CrewBody>().FirstOrDefault(Raise.CanRise);
+            Check("with Mirage: another body to raise", () => body != null ? null : "none");
+            if (body == null) yield break;
+            var spot = rm.GetNavMeshPosition(body.Middle, default, 5f);
+            player.TeleportPlayer(body.Middle + new Vector3(1.5f, 0f, 1.5f));
+            NetworkObjectReference made = rm.SpawnEnemyGameObject(spot, 0f, -1, type);
+            made.TryGet(out var no);
+            var by = no.GetComponent<MaskedPlayerEnemy>();
+            yield return new WaitForSecondsRealtime(1.5f);
+            by.enabled = false;
+            if (by.agent != null) by.agent.enabled = false;
+            by.transform.position = spot;
+
+            int max = type.MaxCount;
+            int living = rm.SpawnedEnemies.OfType<MaskedPlayerEnemy>().Count(x => x != null && !x.isEnemyDead);
+            Mirage.Pretend = true;
+            Raise.NewLanding();
+            type.MaxCount = living;
+            c.RaiseMax.Value = 3; c.RaiseChance.Value = 1f; c.RaiseDelay.Value = 1f;
+            yield return new WaitForSecondsRealtime(5f);
+            Check("with Mirage: none raised at its limit", () => Raise.Count == 0 ? null : $"{Raise.Count} raised");
+            type.MaxCount = living + 1;
+            yield return Until(() => Raise.Count > 0, 10f);
+            yield return new WaitForSecondsRealtime(3f);
+            Check("with Mirage: raised up to its limit, and no further", () => Raise.Count == 1 ? null : $"{Raise.Count} raised");
+            c.RaiseChance.Value = 0f;
+            type.MaxCount = max;
+
+            var m = Object.FindObjectsOfType<RaisedLook>().Select(r => r.GetComponent<MaskedPlayerEnemy>()).FirstOrDefault(x => x != null && !x.isEnemyDead);
+            if (m != null)
+            {
+                m.mimickingPlayer = player; // as Mirage does
+                m.SetSuit(0);
+                var suit = m.rendererLOD0.sharedMaterial;
+                yield return new WaitForSecondsRealtime(1.5f);
+                Check("with Mirage: the player and suit it chose are left alone", () => m.mimickingPlayer != player ? "the player was changed" : m.rendererLOD0.sharedMaterial != suit ? "the suit was changed"
+                    : Cosmetics.Worn(m.gameObject, false) > 0 ? "it was given cosmetics" : m.GetComponent<RaisedLook>().Look != null ? "it has the body's look" : null);
+                m.NetworkObject.Despawn(true);
+            }
+            Mirage.Pretend = false;
+            if (by != null && by.IsSpawned) by.NetworkObject.Despawn(true);
+            yield return null;
             rm.SpawnedEnemies.RemoveAll(e => e == null);
         }
 

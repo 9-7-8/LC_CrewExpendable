@@ -39,6 +39,7 @@ namespace CrewExpendable
         static void Look()
         {
             if (Count + rising.Count >= Plugin.C.RaiseMax.Value) return;
+            if (!Room(rising.Count)) return;
             var mimics = RoundManager.Instance.SpawnedEnemies.OfType<MaskedPlayerEnemy>().Where(Able).ToList();
             if (mimics.Count == 0) return;
             foreach (var body in UnityEngine.Object.FindObjectsOfType<CrewBody>())
@@ -52,10 +53,18 @@ namespace CrewExpendable
                     if (Random.value >= Plugin.C.RaiseChance.Value) continue;
                     rising.Add(body.NetworkObjectId);
                     StartOfRound.Instance.StartCoroutine(Rise(m, body, body.NetworkObjectId));
-                    if (Count + rising.Count >= Plugin.C.RaiseMax.Value) return;
+                    if (Count + rising.Count >= Plugin.C.RaiseMax.Value || !Room(rising.Count)) return;
                     break;
                 }
             }
+        }
+
+        /// <summary>Mirage sets the most mimics there can be (as the mimic's own MaxCount); with it, raised bodies can't go over that.</summary>
+        static bool Room(int onTheWay)
+        {
+            if (!Mirage.Installed) return true;
+            var living = RoundManager.Instance.SpawnedEnemies.OfType<MaskedPlayerEnemy>().Where(m => m != null && !m.isEnemyDead).ToList();
+            return living.Count == 0 || living.Count + onTheWay < living[0].enemyType.MaxCount;
         }
 
         static bool Able(MaskedPlayerEnemy m) => m != null && m.IsSpawned && !m.isEnemyDead && !m.inKillAnimation && m.stunNormalizedTimer <= 0f
@@ -78,7 +87,7 @@ namespace CrewExpendable
             yield return new WaitForSeconds(Plugin.C.RaiseDelay.Value);
             if (landing != Spawner.Landing) yield break; // NewLanding has already cleared it
             rising.Remove(id);
-            if (!Landed || Count >= Plugin.C.RaiseMax.Value || !Able(by) || !CanRise(body)) yield break;
+            if (!Landed || Count >= Plugin.C.RaiseMax.Value || !Room(0) || !Able(by) || !CanRise(body)) yield break;
             try { Now(by, body); }
             catch (Exception e) { Plugin.Log.LogError($"Couldn't raise a body: {e}"); }
         }
@@ -94,11 +103,12 @@ namespace CrewExpendable
             var look = body.Look.WithoutPose();
             bool outside = by.isOutside;
             Plugin.Log.LogInfo($"A mimic raised a body ({Count} of at most {Plugin.C.RaiseMax.Value} this landing)");
-            Net.SendRaised(no.NetworkObjectId, look, outside, Plugin.C.KeepLook.Value);
+            Net.SendRaised(no.NetworkObjectId, look, outside, !Mirage.Installed);
             body.NetworkObject.Despawn(true);
         }
 
-        /// <summary>Everyone: give the new mimic the body's look, once it's here and has started.</summary>
+        /// <summary>Everyone: give the new mimic the body's look, once it's here and has started. With Mirage (keep is false
+        /// when the host has it), nothing about the mimic itself is touched.</summary>
         public static IEnumerator Apply(ulong id, BodyLook look, bool outside, bool keep)
         {
             MaskedPlayerEnemy m = null;
@@ -108,23 +118,23 @@ namespace CrewExpendable
                 if (m == null) yield return null;
             }
             if (m == null) { Plugin.Log.LogWarning("A raised body never appeared here"); yield break; }
-            yield return null; // its own Start (and Mirage's, which comes first) has run
+            yield return null; // its own Start has run
             yield return null;
             if (m == null) yield break;
-            m.allowSpawningWithoutPlayer = true;
             m.removedPowerLevel = true; // it never counted towards the moon's limits, so its death mustn't either (as for the game's own)
+            var raised = m.gameObject.AddComponent<RaisedLook>(); // also marks it as raised
+            if (!keep || Mirage.Installed) yield break;
+            m.allowSpawningWithoutPlayer = true;
             m.SetEnemyOutside(outside);
-            var raised = m.gameObject.AddComponent<RaisedLook>();
-            raised.Look = look; raised.Keep = keep;
+            raised.Look = look;
         }
     }
 
-    /// <summary>Keeps a raised body looking like itself. Mirage gives every mimic a player's look, which can arrive later;
-    /// this puts the body's back. Mirage keeps its own record of whose voice to use, so it isn't affected.</summary>
+    /// <summary>Marks a raised body. Without Mirage it also keeps it looking like itself, if something else changes it.
+    /// With Mirage it has no Look, and does nothing.</summary>
     internal class RaisedLook : MonoBehaviour
     {
         public BodyLook Look;
-        public bool Keep = true; // the host's setting: if false, the look is only put on once, and Mirage's can replace it
         MaskedPlayerEnemy mimic;
         readonly Material[] mine = new Material[3];
         float next;
@@ -148,7 +158,6 @@ namespace CrewExpendable
                 mine[i] = skins[i].sharedMaterial;
             }
             Cosmetics.WearMimic(mimic, Look.Cosmetics);
-            if (!Keep) enabled = false;
         }
 
         /// <summary>For the self-test.</summary>
