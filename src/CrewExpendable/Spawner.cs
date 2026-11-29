@@ -42,6 +42,7 @@ namespace CrewExpendable
             if (want == 0 || nodes.Count == 0) return;
 
             var spots = Spots(nodes);
+            Charges.Clear();
             var table = Table();
             var copies = new Dictionary<string, int>();
             var chances = new[] { c.One.Value, c.Two.Value, c.Three.Value, c.Four.Value };
@@ -193,11 +194,15 @@ namespace CrewExpendable
         }
 
         /// <summary>Once the item has started up (which can set its battery), give it its charge, on every player's game.</summary>
+        /// <summary>For the self-test: the charge each item was given.</summary>
+        internal static readonly Dictionary<GrabbableObject, float> Charges = new Dictionary<GrabbableObject, float>();
+
         static IEnumerator SetCharge(GrabbableObject g, float charge)
         {
             yield return new WaitForSeconds(1f);
             if (g == null || !g.IsSpawned || g.isHeld) yield break;
             g.insertedBattery = new Battery(charge <= 0.01f, charge);
+            Charges[g] = charge;
             g.SyncBatteryServerRpc(Mathf.RoundToInt(charge * 100f));
         }
     }

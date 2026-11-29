@@ -142,6 +142,7 @@ namespace CrewExpendable
             }
             if (model == null) yield break;
             Freeze();
+            MoveToBody();
             // fell out of the map, or somewhere odd: start again from the plain pose
             if ((parts[0].position - transform.position).sqrMagnitude > 9f)
             {
@@ -153,8 +154,9 @@ namespace CrewExpendable
         }
 
         /// <summary>Other players: the host's look and pose arrived.</summary>
-        public void Show(BodyLook look)
+        public void Show(BodyLook look, float[] at)
         {
+            if (at != null && at.Length == 3 && !isHeld) PlaceAt(new Vector3(at[0], at[1], at[2]));
             Look = look;
             if (Build(physics: false)) ApplyPose(look.Pose);
         }
@@ -201,6 +203,33 @@ namespace CrewExpendable
             if (!physics) { model.transform.localPosition = Vector3.up * 0.15f; model.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f); }
             Looks.AddFlies(model, parts, Look.Flies);
             return true;
+        }
+
+        /// <summary>The middle of the body, between its chest and hips.</summary>
+        internal Vector3 Middle => parts == null || parts.Length == 0 ? transform.position
+            : parts.Length > 1 ? (parts[0].position + parts[1].position) / 2f : parts[0].position;
+
+        /// <summary>Host: it fell away from its item, so put the item (what you look at to pick it up) under it.</summary>
+        void MoveToBody()
+        {
+            if (isHeld) return;
+            var mid = Middle;
+            if ((mid - transform.position).sqrMagnitude > 36f) return; // fell out of the map: dealt with next
+            var at = model.transform.position; var turn = model.transform.rotation;
+            var pose = parts.Select(p => (p.position, p.rotation)).ToArray();
+            var floor = Physics.Raycast(mid + Vector3.up * 0.2f, Vector3.down, out var hit, 2f, StartOfRound.Instance.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore)
+                ? hit.point : new Vector3(mid.x, transform.position.y, mid.z);
+            PlaceAt(transform.parent != null ? transform.parent.InverseTransformPoint(floor) : floor);
+            // the body itself stays exactly where it is
+            model.transform.SetPositionAndRotation(at, turn);
+            for (int i = 0; i < parts.Length; i++) parts[i].SetPositionAndRotation(pose[i].position, pose[i].rotation);
+        }
+
+        /// <summary>Puts the item here (inside its parent), as if it had already landed.</summary>
+        internal void PlaceAt(Vector3 local)
+        {
+            transform.localPosition = startFallingPosition = targetFloorPosition = local;
+            fallTime = 1f; hasHitGround = true; reachedFloorTarget = true;
         }
 
         void Freeze()

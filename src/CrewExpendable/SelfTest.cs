@@ -123,7 +123,11 @@ namespace CrewExpendable
             // land, making sure there are plenty to look at
             int small = Plugin.C.SmallInterior.Value, large = Plugin.C.LargeInterior.Value; float spread = Plugin.C.Spread.Value;
             Plugin.C.SmallInterior.Value = 0; Plugin.C.LargeInterior.Value = 1; Plugin.C.Spread.Value = 0f;
-            int moon = Array.FindIndex(sor.levels, l => l.sceneName == "Level1Experimentation");
+            var moonArg = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--ce-moon="));
+            string scene = moonArg != null ? moonArg.Substring(10) : "Level1Experimentation";
+            int moon = Array.FindIndex(sor.levels, l => l.sceneName == scene);
+            if (moon < 0) { Check("find the moon", () => "no " + scene + "; there are " + string.Join(", ", sor.levels.Select(l => l.sceneName))); yield break; }
+            Note("moons and size multipliers: " + string.Join(", ", sor.levels.Select(l => $"{l.sceneName} {l.factorySizeMultiplier:0.##}")));
             if (sor.currentLevelID != moon)
             {
                 sor.ChangeLevelServerRpc(moon, Object.FindObjectOfType<Terminal>().groupCredits);
@@ -132,7 +136,7 @@ namespace CrewExpendable
             sor.StartGameServerRpc();
             yield return Until(() => sor.shipHasLanded && RoundManager.Instance.dungeonCompletedGenerating, 150f);
             Plugin.C.SmallInterior.Value = small; Plugin.C.LargeInterior.Value = large; Plugin.C.Spread.Value = spread;
-            Check("land on Experimentation", () => sor.shipHasLanded ? null : "didn't land");
+            Check("land on " + scene, () => sor.shipHasLanded ? null : "didn't land");
             if (!sor.shipHasLanded) yield break;
             yield return new WaitForSecondsRealtime(18f); // bodies settle, and the game sends its scrap values
 
@@ -146,7 +150,8 @@ namespace CrewExpendable
                 var skin = b.GetComponentInChildren<SkinnedMeshRenderer>();
                 if (skin == null || !skin.enabled) return "invisible";
                 float off = Vector3.Distance(skin.bounds.center, b.transform.position);
-                return off > 2.5f ? $"{off:0.0} m from its item" : null;
+                float middle = Vector3.Distance(new Vector3(b.Middle.x, 0f, b.Middle.z), new Vector3(b.transform.position.x, 0f, b.transform.position.z));
+                return off > 2.5f ? $"{off:0.0} m from its item" : middle > 0.3f ? $"its middle is {middle:0.00} m from where you pick it up" : null;
             }));
             Check("bodies: frozen, and nothing ties them to a player", () => Bad(bodies, b => b.GetComponentInChildren<DeadBodyInfo>(true) != null ? "has DeadBodyInfo"
                 : b.GetComponentsInChildren<Rigidbody>().Any(r => !r.isKinematic) ? "still moving"
@@ -184,7 +189,16 @@ namespace CrewExpendable
                 return bad.Count == 0 ? null : string.Join(", ", bad);
             });
 
+            Note("charges given: " + string.Join(", ", Spawner.Charges.Where(c => c.Key != null).Select(c => $"{c.Key.itemProperties.itemName} {c.Value:P1}, has {c.Key.insertedBattery?.charge:P1}")));
+            Check("gear: has the charge it was given", () =>
+            {
+                var bad = Spawner.Charges.Where(c => c.Key != null && !c.Key.isBeingUsed && Mathf.Abs((c.Key.insertedBattery?.charge ?? -1f) - c.Value) > 0.011f).Select(c => $"{c.Key.itemProperties.itemName} {c.Value:P1} -> {c.Key.insertedBattery?.charge:P1}").ToList();
+                return bad.Count == 0 ? null : string.Join(", ", bad);
+            });
+            Check("flies: really flying", () => Bad(bodies.Where(b => b.Look.Flies > 0).ToList(), b => b.GetComponentsInChildren<ParticleSystem>().Any(p => p.isPlaying) ? null : "not playing"));
+
             yield return Pictures(bodies.Take(12).ToList());
+            yield return Carry(bodies.FirstOrDefault(b => b.Look.Kind == 0) ?? bodies[0]);
 
             // the same body, after being saved and loaded
             var first = bodies.FirstOrDefault();
@@ -231,9 +245,9 @@ namespace CrewExpendable
                 if (b == null) continue;
                 // the player goes along (off to the side), so the game shows that part of the building
                 p.isInsideFactory = true; p.isInElevator = false; p.isInHangarShipRoom = false;
-                p.TeleportPlayer(b.transform.position + b.transform.right * 1.5f);
-                var target = b.transform.position + Vector3.up * 0.2f;
-                camGo.transform.position = target + new Vector3(0.9f, 1.7f, 0.9f);
+                var target = b.Middle;
+                camGo.transform.position = target + new Vector3(1.1f, 1.9f, 1.1f);
+                p.TeleportPlayer(b.transform.position + new Vector3(1.6f, 0f, 1.6f)); // behind the camera
                 camGo.transform.rotation = Quaternion.LookRotation(target - camGo.transform.position);
                 yield return new WaitForSecondsRealtime(1.5f);
                 yield return new WaitForEndOfFrame();
@@ -248,6 +262,35 @@ namespace CrewExpendable
             cam.targetTexture = null;
             Object.Destroy(camGo); Object.Destroy(rt);
             Check("a picture of each body", () => saved == bodies.Count && saved > 0 ? null : $"{saved} of {bodies.Count}");
+        }
+
+        /// <summary>Picks a body up with the game's own grab, takes pictures from the player's view, and puts it down again.</summary>
+        static IEnumerator Carry(CrewBody b)
+        {
+            var dir = Path.Combine(Dir, "CrewExpendable-looks");
+            var p = StartOfRound.Instance.localPlayerController;
+            p.TeleportPlayer(b.transform.position + new Vector3(0.9f, 0f, 0f));
+            yield return new WaitForSecondsRealtime(1.5f);
+            var cam = p.gameplayCamera.transform;
+            var was = cam.rotation;
+            cam.rotation = Quaternion.LookRotation(b.transform.TransformPoint(b.GetComponent<BoxCollider>().center) - cam.position);
+            p.BeginGrabObject();
+            cam.rotation = was;
+            yield return Until(() => p.currentlyHeldObjectServer == b, 5f);
+            Check("a body can be picked up", () => p.currentlyHeldObjectServer == b ? null : $"holding {p.currentlyHeldObjectServer?.itemProperties?.itemName ?? "nothing"}");
+            if (p.currentlyHeldObjectServer != b) yield break;
+            yield return new WaitForSecondsRealtime(2f);
+            Note($"held: its middle is {Vector3.Distance(b.Middle, cam.position):0.00} m from your eyes, {cam.InverseTransformPoint(b.Middle):F2} in view (right, up, ahead)");
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "held-first-person.png"));
+            yield return new WaitForSecondsRealtime(1f);
+            p.DiscardHeldObject();
+            yield return new WaitForSecondsRealtime(2.5f);
+            Check("a body can be put down, and stays with what you pick up", () =>
+            {
+                if (b.isHeld) return "still held";
+                float off = Vector3.Distance(b.Middle, b.transform.position);
+                return off > 1f ? $"it's {off:0.0} m away" : b.Look.Pose == null ? "lost its pose" : null;
+            });
         }
 
         static void Finish()

@@ -10,7 +10,7 @@ namespace CrewExpendable
     /// gets an answer, so someone who joins late sees them too.</summary>
     internal static class Net
     {
-        class Msg { public ulong Id; public BodyLook Look; public int Value; }
+        class Msg { public ulong Id; public BodyLook Look; public int Value; public float[] At; /* where the item is now, inside its parent; null while held */ }
         const string MAsk = "CrewExpendable.Ask", MLook = "CrewExpendable.Look", MValue = "CrewExpendable.Value";
 
         static NetworkManager NM => NetworkManager.Singleton;
@@ -33,7 +33,7 @@ namespace CrewExpendable
                 if (IsHost || who != NetworkManager.ServerClientId) return;
                 var m = Read(r); var b = m == null ? null : Find(m.Id);
                 if (b == null || m.Look == null) return; // not here yet: it asks once it is
-                b.Show(m.Look);
+                b.Show(m.Look, m.At);
                 b.SetScrapValue(m.Value);
             });
             cm.RegisterNamedMessageHandler(MValue, (who, r) =>
@@ -44,7 +44,11 @@ namespace CrewExpendable
             });
         }
 
-        static Msg Message(CrewBody b) => new Msg { Id = b.NetworkObjectId, Look = b.Look, Value = b.scrapValue };
+        static Msg Message(CrewBody b) => new Msg
+        {
+            Id = b.NetworkObjectId, Look = b.Look, Value = b.scrapValue,
+            At = b.isHeld || b.isInShipRoom ? null : new[] { b.targetFloorPosition.x, b.targetFloorPosition.y, b.targetFloorPosition.z },
+        };
 
         static Msg Read(FastBufferReader r)
         {
