@@ -1,0 +1,46 @@
+// dotnet run --project tools/table-test : checks the mod's own draw code (GearTable.cs) outside the game
+using System;
+using System.Linq;
+using CrewExpendable;
+
+int failed = 0;
+void Check(string what, bool ok, string got = "") { Console.WriteLine($"{(ok ? "PASS" : "FAIL")}  {what}  {got}"); if (!ok) failed++; }
+
+// the example in the design: 100 / price, rounded down, at least 1, in alphabetical order
+var ex = new GearTable(new[] { ("Walkie Talkie", 10f), ("Shotgun", 100f), ("Airhorn", 5f), ("Shovel", 15f) }, 100f);
+var exText = string.Join(", ", ex.Rows.Select(r => $"{r.Name} {r.Tickets}"));
+Check("example table", exText == "Airhorn 20, Shotgun 1, Shovel 6, Walkie Talkie 10", exText);
+Check("never below 1 ticket", GearTable.TicketsFor(90000f, 1000f) == 1);
+Check("tiny prices can't overflow", GearTable.TicketsFor(0.0001f, 1000000f) == 1000000);
+Check("no price, no row; same name once", new GearTable(new[] { ("Ammo", 0f), ("Shovel", 30f), ("shovel ", 40f) }, 1000f).Rows.Count == 1);
+Check("an empty table draws nothing", new GearTable(new (string, float)[0], 1000f).Draw(new Random(1)) == null);
+
+const int N = 400000;
+var rng = new Random(978);
+var counts = Enumerable.Range(0, N).Select(_ => ex.Draw(rng)).GroupBy(n => n).ToDictionary(g => g.Key, g => g.Count() / (double)N);
+Check("draws match the tickets", ex.Rows.All(r => Math.Abs(counts[r.Name] - r.Tickets / (double)ex.Total) < 0.005), string.Join(", ", counts.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value:P1}")));
+Check("items at their limit are never drawn", Enumerable.Range(0, 20000).All(_ => ex.Draw(rng, n => n != "Airhorn") != "Airhorn"));
+
+var ch = new[] { 0.25f, 0.125f, 0.0625f, 0.03125f };
+double[] Share(float far) { var c = new int[5]; for (int i = 0; i < N; i++) c[GearTable.Pieces(rng, ch, far, 0.5f)]++; return c.Select(x => x / (double)N).ToArray(); }
+string P(double[] s) => string.Join(" / ", s.Select(x => x.ToString("P1")));
+var mid = Share(0.5f); var near = Share(0f); var farS = Share(1f);
+Check("middle: 53.1 / 25 / 12.5 / 6.25 / 3.1%", Math.Abs(mid[0] - 0.53125) < 0.005 && Enumerable.Range(0, 4).All(i => Math.Abs(mid[i + 1] - ch[i]) < 0.005), P(mid));
+Check("entrance: half the chances", Enumerable.Range(0, 4).All(i => Math.Abs(near[i + 1] - ch[i] * 0.5) < 0.005), P(near));
+Check("furthest: 1.5 times the chances", Enumerable.Range(0, 4).All(i => Math.Abs(farS[i + 1] - ch[i] * 1.5) < 0.005), P(farS));
+Check("chances over 100% still work", Enumerable.Range(0, 5000).All(_ => GearTable.Pieces(rng, new[] { 1f, 1f, 1f, 1f }, 1f, 1f) is >= 1 and <= 4));
+
+var c0 = Enumerable.Range(0, 50000).Select(_ => GearTable.Charge(rng, 0.2f, 0.25f, 0f)).ToList();
+var c1 = Enumerable.Range(0, 50000).Select(_ => GearTable.Charge(rng, 0.2f, 0.25f, 1f)).ToList();
+Check("charge: 0-20% at the entrance, 0-5% at the furthest point", c0.Min() >= 0 && c0.Max() <= 0.2f && c0.Max() > 0.19f && c1.Max() <= 0.0501f && c1.Average() < c0.Average(), $"{c0.Max():P1}, {c1.Max():P1}");
+
+int[] B(int size) => Enumerable.Range(0, 20000).Select(_ => GearTable.Bodies(rng, size, 20, 200, 16, 1f, 0.25f)).ToArray();
+Check("bodies: always 0-16, and more in bigger interiors", new[] { 0, 20, 60, 110, 160, 200, 999 }.Select(B).All(b => b.Min() >= 0 && b.Max() <= 16)
+    && B(20).Average() < B(60).Average() && B(60).Average() < B(110).Average() && B(110).Average() < B(200).Average(), string.Join(", ", new[] { 20, 60, 110, 200 }.Select(x => $"{x}: {B(x).Average():0.0}")));
+Check("bodies: a maximum of 0 means none", GearTable.Bodies(rng, 999, 20, 200, 0, 1f, 1f) == 0);
+
+var pr = GearTable.ReadPrices("Ammo=60; Jet-pack = 1500 ;bad;Zap=x;Neg=-5;;A=B=7");
+Check("reads prices", pr.Count == 3 && pr["ammo"] == 60f && pr["jetpack"] == 1500f && pr["ab"] == 7f, string.Join(", ", pr.Select(k => $"{k.Key}={k.Value}")));
+Check("reads lists", GearTable.Names(" Zap gun; ;PRO-flashlight").SetEquals(new[] { "zapgun", "proflashlight" }));
+Console.WriteLine(failed == 0 ? "ALL PASSED" : $"{failed} FAILED");
+return failed;

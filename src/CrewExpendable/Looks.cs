@@ -1,0 +1,72 @@
+using System.Linq;
+using UnityEngine;
+
+namespace CrewExpendable
+{
+    /// <summary>Choosing what a body looks like (host) and putting it on (everyone).</summary>
+    internal static class Looks
+    {
+        /// <summary>Host: the same seed always gives the same look, as long as the mods and settings stay the same.</summary>
+        public static BodyLook Choose(int seed)
+        {
+            var rng = new System.Random(seed);
+            var c = Plugin.C;
+            var look = new BodyLook { Seed = seed };
+            double flies = rng.NextDouble(), heavy = rng.NextDouble(), suit = rng.NextDouble(), kind = rng.NextDouble();
+            look.Flies = flies >= c.FliesChance.Value ? 0 : heavy < c.HeavyFliesChance.Value ? 2 : 1;
+
+            var banned = GearTable.Names(c.BannedSuits.Value);
+            var suits = (StartOfRound.Instance.unlockablesList?.unlockables ?? new System.Collections.Generic.List<UnlockableItem>())
+                .Where(u => u != null && u.suitMaterial != null && !banned.Contains(GearTable.Norm(u.unlockableName))
+                    && (c.LockedSuits.Value || u.alreadyUnlocked || u.hasBeenUnlockedByPlayer))
+                .Select(u => u.unlockableName).Distinct().OrderBy(n => n, System.StringComparer.Ordinal).ToList();
+            if (suits.Count > 0) look.Suit = suits[(int)(suit * suits.Count)];
+
+            var kinds = StartOfRound.Instance.playerRagdolls;
+            // the kinds that show a suit: the others (such as a skeleton in pieces) can't look like one of you
+            var usable = Enumerable.Range(0, kinds.Count).Where(i => i == 0 || (c.Variants.Value && Whole(kinds[i]))).ToList();
+            // half are the plain body, so the others stay a surprise
+            look.Kind = usable.Count < 2 || kind < 0.5 ? 0 : usable[1 + (int)((kind - 0.5) * 2 * (usable.Count - 1))];
+            return look;
+        }
+
+        /// <summary>Has the same joints as the plain body, and isn't already wearing a mask (that would give away a mimic).</summary>
+        static bool Whole(GameObject kind) =>
+            kind != null && !kind.name.Contains("Mask") && kind.GetComponentInChildren<SkinnedMeshRenderer>(true) != null
+            && kind.GetComponentsInChildren<Rigidbody>(true).Length >= 8;
+
+        /// <summary>Puts the suit on, on the kinds of body that show the player's own suit (the burnt one, for example, doesn't).</summary>
+        public static void Dress(GameObject model, BodyLook look)
+        {
+            var kinds = StartOfRound.Instance.playerRagdolls;
+            var info = kinds[Mathf.Clamp(look.Kind, 0, kinds.Count - 1)]?.GetComponent<DeadBodyInfo>();
+            if (info != null && !info.setMaterialToPlayerSuit) return;
+            var suit = StartOfRound.Instance.unlockablesList.unlockables.FirstOrDefault(u => u != null && u.suitMaterial != null && u.unlockableName == look.Suit);
+            var skin = model.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            if (suit == null || skin == null) return; // a suit this player doesn't have: the usual one
+            skin.sharedMaterial = suit.suitMaterial;
+        }
+
+        /// <summary>The game's own fly effects, from the item that has them.</summary>
+        public static void AddFlies(GameObject model, Transform[] parts, int amount)
+        {
+            if (amount <= 0) return;
+            var src = StartOfRound.Instance.allItemsList.itemsList.Select(i => i?.spawnPrefab?.GetComponent<RandomFlyParticle>()).FirstOrDefault(f => f != null);
+            var prefab = src == null ? null : amount >= 2 && src.badFlyPrefab != null ? src.badFlyPrefab : src.flyPrefab;
+            if (prefab == null) { Plugin.Log.LogWarning("No fly effect found in this version of the game"); return; }
+            var on = parts != null && parts.Length > 0 ? parts[0] : model.transform;
+            var flies = Object.Instantiate(prefab, on.position, Quaternion.identity, on);
+            flies.name = "Flies";
+            var skin = model.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            foreach (var ps in flies.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                var shape = ps.shape;
+                // the heavier effect crawls over its item's mesh, so it needs the body's instead
+                if (skin != null && shape.shapeType == ParticleSystemShapeType.MeshRenderer)
+                { shape.shapeType = ParticleSystemShapeType.SkinnedMeshRenderer; shape.skinnedMeshRenderer = skin; }
+            }
+            var audio = flies.GetComponentInChildren<AudioSource>();
+            if (audio != null) { audio.pitch = Random.Range(0.9f, 1.5f); audio.volume = Random.Range(0.5f, 1f); audio.Play(); }
+        }
+    }
+}

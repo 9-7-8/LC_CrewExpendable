@@ -1,0 +1,104 @@
+using System;
+using Newtonsoft.Json;
+using Unity.Collections;
+using Unity.Netcode;
+
+namespace CrewExpendable
+{
+    /// <summary>Messages between the host and the other players. Bodies are normal networked items; this adds how each one
+    /// looks and lies, and what it and found gear are worth or have left. A player's game asks for a body's look until it
+    /// gets an answer, so someone who joins late sees them too.</summary>
+    internal static class Net
+    {
+        class Msg { public ulong Id; public BodyLook Look; public int Value; }
+        const string MAsk = "CrewExpendable.Ask", MLook = "CrewExpendable.Look", MValue = "CrewExpendable.Value";
+
+        static NetworkManager NM => NetworkManager.Singleton;
+        public static bool IsHost => NM != null && NM.IsServer;
+
+        public static void Init()
+        {
+            var cm = NM?.CustomMessagingManager;
+            if (cm == null) return;
+            foreach (var n in new[] { MAsk, MLook, MValue }) cm.UnregisterNamedMessageHandler(n);
+            cm.RegisterNamedMessageHandler(MAsk, (who, r) =>
+            {
+                if (!IsHost) return;
+                r.ReadValueSafe(out ulong id);
+                var b = Find(id);
+                if (b?.Look?.Pose != null) Send(MLook, Message(b), who); // otherwise it's still settling, and they'll ask again
+            });
+            cm.RegisterNamedMessageHandler(MLook, (who, r) =>
+            {
+                if (IsHost || who != NetworkManager.ServerClientId) return;
+                var m = Read(r); var b = m == null ? null : Find(m.Id);
+                if (b == null || m.Look == null) return; // not here yet: it asks once it is
+                b.Show(m.Look);
+                b.SetScrapValue(m.Value);
+            });
+            cm.RegisterNamedMessageHandler(MValue, (who, r) =>
+            {
+                if (IsHost || who != NetworkManager.ServerClientId) return;
+                var m = Read(r);
+                if (m != null) StartOfRound.Instance.StartCoroutine(SetValue(m.Id, m.Value));
+            });
+        }
+
+        static Msg Message(CrewBody b) => new Msg { Id = b.NetworkObjectId, Look = b.Look, Value = b.scrapValue };
+
+        static Msg Read(FastBufferReader r)
+        {
+            try { r.ReadValueSafe(out string s); return JsonConvert.DeserializeObject<Msg>(s); }
+            catch (Exception e) { Plugin.Log.LogWarning($"Couldn't read a message from the host: {e.Message}"); return null; }
+        }
+
+        static CrewBody Find(ulong id) =>
+            NM?.SpawnManager != null && NM.SpawnManager.SpawnedObjects.TryGetValue(id, out var no) && no != null ? no.GetComponent<CrewBody>() : null;
+
+        public static void Ask(ulong id)
+        {
+            if (NM?.CustomMessagingManager == null) return;
+            using (var w = new FastBufferWriter(16, Allocator.Temp))
+            {
+                w.WriteValueSafe(id);
+                NM.CustomMessagingManager.SendNamedMessage(MAsk, NetworkManager.ServerClientId, w, NetworkDelivery.ReliableSequenced);
+            }
+        }
+
+        /// <summary>Host: this body has settled.</summary>
+        public static void SendLook(CrewBody b) => ToOthers(MLook, Message(b));
+
+        /// <summary>Host: what a piece of scrap is worth. Not the game's SyncScrapValuesClientRpc: that resets the moon's totals.</summary>
+        public static void SendValue(GrabbableObject g, int value) => ToOthers(MValue, new Msg { Id = g.NetworkObjectId, Value = value });
+
+        static System.Collections.IEnumerator SetValue(ulong id, int value)
+        {
+            for (float end = UnityEngine.Time.time + 10f; UnityEngine.Time.time < end;)
+            {
+                if (NM?.SpawnManager != null && NM.SpawnManager.SpawnedObjects.TryGetValue(id, out var no) && no != null)
+                {
+                    var g = no.GetComponent<GrabbableObject>();
+                    if (g != null) g.SetScrapValue(value);
+                    yield break;
+                }
+                yield return null;
+            }
+        }
+
+        static void ToOthers(string name, Msg m)
+        {
+            if (!IsHost) return;
+            foreach (var c in NM.ConnectedClientsIds) if (c != NM.LocalClientId) Send(name, m, c);
+        }
+
+        static void Send(string name, Msg m, ulong to)
+        {
+            var s = JsonConvert.SerializeObject(m);
+            using (var w = new FastBufferWriter(FastBufferWriter.GetWriteSize(s) + 16, Allocator.Temp, 1 << 20))
+            {
+                w.WriteValueSafe(s);
+                NM.CustomMessagingManager.SendNamedMessage(name, to, w, NetworkDelivery.ReliableFragmentedSequenced);
+            }
+        }
+    }
+}

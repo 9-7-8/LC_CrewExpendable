@@ -1,0 +1,238 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Unity.Netcode;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace CrewExpendable
+{
+    /// <summary>Only runs when the game is started with --ce-selftest (tools/selftest.sh). It hosts a LAN game on a throwaway
+    /// save, lands on Experimentation, checks the bodies and gear, takes a picture of each body, writes
+    /// BepInEx/CrewExpendable-selftest.txt and quits. It can't judge how things look or test other players.</summary>
+    internal static class SelfTest
+    {
+        const string SaveName = "CESelfTest";
+        static readonly List<string> results = new List<string>(), errors = new List<string>();
+        static int passed, failed;
+        static bool done;
+
+        static string Dir => BepInEx.Paths.BepInExRootPath;
+        static string ResultsPath => Path.Combine(Dir, "CrewExpendable-selftest.txt");
+
+        public static void Start(MonoBehaviour runner)
+        {
+            if (!Environment.GetCommandLineArgs().Contains("--ce-selftest")) return;
+            Application.logMessageReceived += (msg, stack, type) =>
+            {
+                if ((type == LogType.Error || type == LogType.Exception) && errors.Count < 30 && (msg.Contains("Crew Expendable") || msg.Contains("CrewExpendable") || (stack ?? "").Contains("CrewExpendable.")))
+                    errors.Add(msg.Split('\n')[0] + " | " + (stack ?? "").Split('\n').FirstOrDefault(l => l.Contains("CrewExpendable."))?.Trim());
+            };
+            File.WriteAllText(ResultsPath, "RUNNING\n");
+            runner.StartCoroutine(Guard(Run()));
+            runner.StartCoroutine(Watchdog());
+        }
+
+        static IEnumerator Watchdog()
+        {
+            yield return new WaitForSecondsRealtime(600f);
+            if (!done) { Check("finishes within 10 minutes", () => "still running"); Finish(); }
+        }
+
+        /// <summary>Runs the steps (and any inside them), so an error ends the test with a result instead of hanging.</summary>
+        static IEnumerator Guard(IEnumerator first)
+        {
+            var stack = new Stack<IEnumerator>(); stack.Push(first);
+            while (stack.Count > 0 && !done)
+            {
+                object cur = null; bool more;
+                try { more = stack.Peek().MoveNext(); if (more) cur = stack.Peek().Current; }
+                catch (Exception e) { Check("no errors in the test itself", () => e.ToString().Replace("\r", "").Replace("\n", " | ")); break; }
+                if (!more) { stack.Pop(); continue; }
+                if (cur is IEnumerator inner) { stack.Push(inner); continue; }
+                yield return cur;
+            }
+            if (!done) Finish();
+        }
+
+        static void Check(string name, Func<string> test)
+        {
+            string problem;
+            try { problem = test(); } catch (Exception e) { problem = e.GetBaseException().GetType().Name + ": " + e.GetBaseException().Message; }
+            if (problem == null) passed++; else failed++;
+            results.Add((problem == null ? "PASS  " : "FAIL  ") + name + (problem == null ? "" : "  (" + problem + ")"));
+            Plugin.Log.LogInfo("[SELFTEST] " + results[results.Count - 1]);
+        }
+        static void Note(string s) { results.Add("NOTE  " + s); Plugin.Log.LogInfo("[SELFTEST] NOTE " + s); }
+
+        static IEnumerator Until(Func<bool> ok, float seconds)
+        {
+            for (float end = Time.realtimeSinceStartup + seconds; Time.realtimeSinceStartup < end && !ok();) yield return new WaitForSecondsRealtime(0.5f);
+        }
+
+        static void DeleteTestSave() { var f = Path.Combine(Application.persistentDataPath, SaveName); if (File.Exists(f)) File.Delete(f); }
+
+        static IEnumerator Run()
+        {
+            PreInitSceneScript pre = null;
+            yield return Until(() => (pre = Object.FindObjectOfType<PreInitSceneScript>()) != null, 60f);
+            if (pre == null) { Check("launch screen", () => "never appeared"); yield break; }
+            yield return new WaitForSecondsRealtime(2f);
+            pre.ChooseLaunchOption(false); // LAN
+            MenuManager menu = null;
+            yield return Until(() => (menu = Object.FindObjectOfType<MenuManager>()) != null && !menu.isInitScene && GameNetworkManager.Instance != null, 60f);
+            yield return new WaitForSecondsRealtime(3f);
+            DeleteTestSave();
+            GameNetworkManager.Instance.currentSaveFileName = SaveName;
+            GameNetworkManager.Instance.lobbyHostSettings = new HostSettings("CE self-test", false);
+            GameNetworkManager.Instance.StartHost();
+            yield return Until(() => StartOfRound.Instance?.localPlayerController != null && StartOfRound.Instance.inShipPhase && TimeOfDay.Instance != null, 90f);
+            var sor = StartOfRound.Instance;
+            Check("in the ship as host", () => sor?.localPlayerController != null && Net.IsHost ? null : "not in the ship");
+            if (sor?.localPlayerController == null) yield break;
+            yield return new WaitForSecondsRealtime(12f);
+            sor.allowLocalPlayerDeath = false;
+            Note("kinds of body: " + string.Join(", ", sor.playerRagdolls.Select((k, i) => $"{i} {k.name} (parts {k.GetComponentsInChildren<Rigidbody>(true).Length}, wears the suit {k.GetComponent<DeadBodyInfo>()?.setMaterialToPlayerSuit})")));
+
+            // the gear table, from the game's real store
+            var table = Spawner.Table();
+            Note($"gear ({table.Total} tickets): " + string.Join(", ", table.Rows.Select(r => $"{r.Name} ${r.Price:0}={r.Tickets}")));
+            Check("gear table: store gear, the extras, nothing else odd", () =>
+            {
+                var names = table.Rows.Select(r => GearTable.Norm(r.Name)).ToList();
+                var missing = new[] { "shovel", "flashlight", "walkietalkie", "jetpack", "zapgun", "shotgun", "ammo", "kitchenknife" }.Where(n => !names.Contains(n)).ToList();
+                return missing.Count > 0 ? "missing " + string.Join(", ", missing) : names.Contains("body") ? "bodies count as gear" : null;
+            });
+            Check("bodies are in no moon's scrap list", () =>
+            {
+                var on = sor.levels.Where(l => l?.spawnableScrap != null && l.spawnableScrap.Any(s => s?.spawnableItem == CrewBody.Item)).Select(l => l.PlanetName).ToList();
+                return on.Count == 0 ? null : string.Join(", ", on);
+            });
+
+            // land, making sure there are plenty to look at
+            int small = Plugin.C.SmallInterior.Value, large = Plugin.C.LargeInterior.Value; float spread = Plugin.C.Spread.Value;
+            Plugin.C.SmallInterior.Value = 0; Plugin.C.LargeInterior.Value = 1; Plugin.C.Spread.Value = 0f;
+            int moon = Array.FindIndex(sor.levels, l => l.sceneName == "Level1Experimentation");
+            if (sor.currentLevelID != moon)
+            {
+                sor.ChangeLevelServerRpc(moon, Object.FindObjectOfType<Terminal>().groupCredits);
+                yield return new WaitForSecondsRealtime(12f);
+            }
+            sor.StartGameServerRpc();
+            yield return Until(() => sor.shipHasLanded && RoundManager.Instance.dungeonCompletedGenerating, 150f);
+            Plugin.C.SmallInterior.Value = small; Plugin.C.LargeInterior.Value = large; Plugin.C.Spread.Value = spread;
+            Check("land on Experimentation", () => sor.shipHasLanded ? null : "didn't land");
+            if (!sor.shipHasLanded) yield break;
+            yield return new WaitForSecondsRealtime(18f); // bodies settle, and the game sends its scrap values
+
+            var rm = RoundManager.Instance;
+            var bodies = Object.FindObjectsOfType<CrewBody>().OrderBy(b => b.NetworkObjectId).ToList();
+            Note($"interior size {rm.insideAINodes.Length}, {bodies.Count} bodies, moon's scrap total {rm.totalScrapValueInLevel}");
+            Check("bodies: some, and no more than the maximum", () => bodies.Count >= 1 && bodies.Count <= Plugin.C.MaxBodies.Value ? null : $"{bodies.Count}");
+            Check("bodies: every one has settled, with a look and a pose", () => Bad(bodies, b => b.Look?.Pose == null || b.Look.Pose.Any(float.IsNaN) ? "no pose" : null));
+            Check("bodies: lying where they were put", () => Bad(bodies, b =>
+            {
+                var skin = b.GetComponentInChildren<SkinnedMeshRenderer>();
+                if (skin == null || !skin.enabled) return "invisible";
+                float off = Vector3.Distance(skin.bounds.center, b.transform.position);
+                return off > 2.5f ? $"{off:0.0} m from its item" : null;
+            }));
+            Check("bodies: frozen, and nothing ties them to a player", () => Bad(bodies, b => b.GetComponentInChildren<DeadBodyInfo>(true) != null ? "has DeadBodyInfo"
+                : b.GetComponentsInChildren<Rigidbody>().Any(r => !r.isKinematic) ? "still moving"
+                : b.GetComponentsInChildren<Transform>(true).Any(t => t.tag.StartsWith("PlayerRagdoll")) ? "tagged as a player's" : null));
+            Check("bodies: the game's searches find them, and they're worth something", () => Bad(bodies, b => b.hideFlags != HideFlags.None || b.gameObject.hideFlags != HideFlags.None ? "hidden" : b.scrapValue <= 0 ? "worth nothing" : null));
+            Check("no player counts as dead", () => sor.allPlayerScripts.Any(p => p.isPlayerDead || p.deadBody != null) ? "someone does" : null);
+            Check("bodies aren't in the moon's scrap total", () =>
+            {
+                float scrap = Object.FindObjectsOfType<GrabbableObject>().Where(g => g.itemProperties.isScrap && g.isInFactory && !(g is CrewBody)).Sum(g => g.scrapValue);
+                Note($"other scrap inside adds up to {scrap}");
+                return rm.totalScrapValueInLevel <= scrap + 1f ? null : $"total {rm.totalScrapValueInLevel}, other scrap {scrap}";
+            });
+            Note("looks: " + string.Join("; ", bodies.Select(b => $"kind {b.Look?.Kind} in {b.Look?.Suit}, flies {b.Look?.Flies}")));
+            Check("flies: only on the bodies that should have them", () => Bad(bodies, b => (b.Look.Flies > 0) == b.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Flies") ? null : $"flies {b.Look.Flies}"));
+
+            var tableNames = new HashSet<string>(table.Rows.Select(r => r.Name));
+            var gear = Object.FindObjectsOfType<GrabbableObject>().Where(g => !g.isInShipRoom && tableNames.Contains(g.itemProperties.itemName)
+                && bodies.Any(b => Vector3.Distance(b.transform.position, g.transform.position) < 4f)).ToList();
+            Note("gear by the bodies: " + (gear.Count == 0 ? "none this time" : string.Join(", ", gear.Select(g => g.itemProperties.itemName + (g.itemProperties.requiresBattery ? $" ({g.insertedBattery?.charge:P0})" : "")))));
+            Check("gear: battery never above the maximum", () =>
+            {
+                var bad = gear.Where(g => g.itemProperties.requiresBattery && (g.insertedBattery == null || g.insertedBattery.charge > Plugin.C.MaxCharge.Value + 0.011f)).Select(g => g.itemProperties.itemName).ToList();
+                return bad.Count == 0 ? null : string.Join(", ", bad);
+            });
+
+            yield return Pictures(bodies.Take(12).ToList());
+
+            // the same body, after being saved and loaded
+            var first = bodies.FirstOrDefault();
+            Check("a saved body keeps its look", () =>
+            {
+                if (first == null) return "no body";
+                var again = Looks.Choose(first.GetItemDataToSave());
+                return again.Suit == first.Look.Suit && again.Kind == first.Look.Kind && again.Flies == first.Look.Flies ? null : "it changed";
+            });
+            Check("no Crew Expendable errors in the log", () => errors.Count == 0 ? null : $"{errors.Count}; first: {errors[0]}");
+        }
+
+        static string Bad(List<CrewBody> bodies, Func<CrewBody, string> test)
+        {
+            if (bodies.Count == 0) return "no bodies to check";
+            var bad = bodies.Select((b, i) => (i, p: test(b))).Where(x => x.p != null).Select(x => $"#{x.i} {x.p}").ToList();
+            return bad.Count == 0 ? null : string.Join("; ", bad);
+        }
+
+        /// <summary>A lit picture of each body (BepInEx/CrewExpendable-looks), for a person to look at.</summary>
+        static IEnumerator Pictures(List<CrewBody> bodies)
+        {
+            var dir = Path.Combine(Dir, "CrewExpendable-looks");
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            Directory.CreateDirectory(dir);
+            var p = StartOfRound.Instance.localPlayerController;
+            var rt = new RenderTexture(800, 600, 24);
+            var camGo = new GameObject("CE.Camera");
+            var cam = camGo.AddComponent<Camera>();
+            cam.CopyFrom(p.gameplayCamera);
+            cam.targetTexture = rt; cam.fieldOfView = 60f; cam.enabled = true;
+            // a copy of the game's own light, so it works with its lighting
+            var lightGo = Object.Instantiate(p.allHelmetLights[0].gameObject, camGo.transform, false);
+            lightGo.transform.localPosition = Vector3.zero; lightGo.transform.localRotation = Quaternion.identity; lightGo.SetActive(true);
+            var light = lightGo.GetComponent<Light>(); light.enabled = true; light.range = 20f; light.spotAngle = 110f;
+            int saved = 0;
+            for (int i = 0; i < bodies.Count; i++)
+            {
+                var b = bodies[i];
+                if (b == null) continue;
+                // the player goes along (off to the side), so the game shows that part of the building
+                p.isInsideFactory = true; p.isInElevator = false; p.isInHangarShipRoom = false;
+                p.TeleportPlayer(b.transform.position + b.transform.right * 1.5f);
+                var target = b.transform.position + Vector3.up * 0.2f;
+                camGo.transform.position = target + new Vector3(0.9f, 1.7f, 0.9f);
+                camGo.transform.rotation = Quaternion.LookRotation(target - camGo.transform.position);
+                yield return new WaitForSecondsRealtime(1.5f);
+                yield return new WaitForEndOfFrame();
+                var was = RenderTexture.active; RenderTexture.active = rt;
+                var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); tex.Apply();
+                RenderTexture.active = was;
+                File.WriteAllBytes(Path.Combine(dir, $"{i:00}-kind{b.Look?.Kind}-flies{b.Look?.Flies}.png"), tex.EncodeToPNG());
+                Object.Destroy(tex);
+                saved++;
+            }
+            cam.targetTexture = null;
+            Object.Destroy(camGo); Object.Destroy(rt);
+            Check("a picture of each body", () => saved == bodies.Count && saved > 0 ? null : $"{saved} of {bodies.Count}");
+        }
+
+        static void Finish()
+        {
+            if (done) return;
+            done = true;
+            try { DeleteTestSave(); } catch (Exception e) { results.Add("NOTE  couldn't delete the test save: " + e.Message); }
+            results.Insert(0, (failed == 0 && passed > 0 ? "ALL PASSED" : $"{failed} FAILED") + $": {passed} passed, {failed} failed  ({DateTime.Now:yyyy-MM-dd HH:mm:ss}, {Plugin.Name} {Plugin.Version})");
+            File.WriteAllLines(ResultsPath, results);
+            Application.Quit();
+        }
+    }
+}

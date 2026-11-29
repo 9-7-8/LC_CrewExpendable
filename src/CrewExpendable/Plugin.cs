@@ -1,0 +1,91 @@
+using BepInEx;
+using BepInEx.Configuration;
+using BepInEx.Logging;
+using HarmonyLib;
+
+namespace CrewExpendable
+{
+    /// <summary>Crew Expendable: the bodies of earlier crews, and what they were carrying, on the moons.
+    /// The host decides everything and tells the other players.</summary>
+    [BepInPlugin(Guid, Name, Version)]
+    [BepInDependency("evaisa.lethallib")]
+    public class Plugin : BaseUnityPlugin
+    {
+        public const string Guid = "nine78.crewexpendable", Name = "Crew Expendable", Version = "0.1.0";
+        internal static ManualLogSource Log;
+        internal static Cfg C;
+
+        void Awake()
+        {
+            Log = Logger;
+            C = new Cfg(Config);
+            CrewBody.Register();
+            new Harmony(Guid).PatchAll(typeof(Plugin).Assembly);
+            var runner = new UnityEngine.GameObject("CrewExpendable.Runner");
+            DontDestroyOnLoad(runner);
+            runner.hideFlags = UnityEngine.HideFlags.HideAndDontSave;
+            SelfTest.Start(runner.AddComponent<Runner>()); // only with --ce-selftest
+            Log.LogInfo($"{Name} {Version} loaded");
+        }
+    }
+
+    internal class Runner : UnityEngine.MonoBehaviour { }
+
+    internal enum ListMode { Blacklist, Whitelist }
+
+    /// <summary>Only the host's settings count.</summary>
+    internal class Cfg
+    {
+        public ConfigEntry<int> MaxBodies, SmallInterior, LargeInterior, MinValue, MaxValue, MaxCopies;
+        public ConfigEntry<float> SizeCurve, Spread, Spacing, MinFromMain, MinFromFire, NearMain, FarMain, NearFire, FarFire;
+        public ConfigEntry<float> FliesChance, HeavyFliesChance;
+        public ConfigEntry<float> One, Two, Three, Four, FarBonus, TicketScale, MaxCharge, FarCharge;
+        public ConfigEntry<bool> LockedSuits, Variants;
+        public ConfigEntry<string> BannedSuits, List, Extra, Prices;
+        public ConfigEntry<ListMode> Mode;
+
+        public Cfg(ConfigFile c)
+        {
+            ConfigEntry<float> F(string s, string k, float v, float lo, float hi, string d) => c.Bind(s, k, v, new ConfigDescription(d, new AcceptableValueRange<float>(lo, hi)));
+            ConfigEntry<int> I(string s, string k, int v, int lo, int hi, string d) => c.Bind(s, k, v, new ConfigDescription(d, new AcceptableValueRange<int>(lo, hi)));
+
+            const string B = "Bodies";
+            MaxBodies = I(B, "MaxBodies", 16, 0, 64, "The most bodies on one moon, in the largest interiors. 0 = none.");
+            SmallInterior = I(B, "SmallInterior", 20, 0, 5000, "Interiors this size or smaller get about 0 bodies. Size = how many points monsters walk between; the log shows it on each landing.");
+            LargeInterior = I(B, "LargeInterior", 200, 1, 5000, "Interiors this size or larger get about MaxBodies.");
+            SizeCurve = F(B, "SizeCurve", 1f, 0.1f, 5f, "How the number grows between those sizes. 1 = evenly, above 1 = fewer in medium interiors, below 1 = more.");
+            Spread = F(B, "Spread", 0.25f, 0f, 1f, "How random the number is, as a share of MaxBodies. 0 = always the same for the same size.");
+            Spacing = F(B, "Spacing", 4f, 0f, 50f, "Bodies are at least this far apart (m).");
+            MinFromMain = F(B, "MinFromMainEntrance", 10f, 0f, 500f, "Bodies are at least this far from the main entrance (m, walking).");
+            MinFromFire = F(B, "MinFromFireExits", 5f, 0f, 500f, "Bodies are at least this far from any fire exit (m, walking).");
+            NearMain = F(B, "WeightNearMainEntrance", 1f, 0f, 100f, "How likely spots nearest the main entrance are, compared with WeightFarFromMainEntrance. Spots in between are in between.");
+            FarMain = F(B, "WeightFarFromMainEntrance", 1f, 0f, 100f, "How likely spots furthest from the main entrance are.");
+            NearFire = F(B, "WeightNearFireExits", 1f, 0f, 100f, "How likely spots nearest a fire exit are (multiplied with the main entrance's weight).");
+            FarFire = F(B, "WeightFarFromFireExits", 1f, 0f, 100f, "How likely spots furthest from a fire exit are.");
+            MinValue = I(B, "MinValue", 5, 1, 10000, "The least a body is worth.");
+            MaxValue = I(B, "MaxValue", 20, 1, 10000, "The most a body is worth.");
+
+            const string L = "Looks";
+            LockedSuits = c.Bind(L, "LockedSuits", true, "Bodies can wear suits you haven't unlocked.");
+            BannedSuits = c.Bind(L, "BannedSuits", "", "Suits bodies never wear, by name, separated by semicolons.");
+            Variants = c.Bind(L, "CausesOfDeath", true, "Bodies can look burnt, electrocuted, scratched and so on (the game's own kinds of body). If false, they're always whole.");
+            FliesChance = F(L, "FliesChance", 0.5f, 0f, 1f, "The chance that a body has attracted flies. The rest are fresh.");
+            HeavyFliesChance = F(L, "HeavyFliesChance", 0.35f, 0f, 1f, "The chance that a body with flies has a lot of them.");
+
+            const string G = "Gear";
+            One = F(G, "ChanceOfOne", 0.25f, 0f, 1f, "The chance a body has 1 piece of gear, at a middling distance. Whatever is left over is the chance of none.");
+            Two = F(G, "ChanceOfTwo", 0.125f, 0f, 1f, "The chance of 2.");
+            Three = F(G, "ChanceOfThree", 0.0625f, 0f, 1f, "The chance of 3.");
+            Four = F(G, "ChanceOfFour", 0.03125f, 0f, 1f, "The chance of 4.");
+            FarBonus = F(G, "DistanceBonus", 0.5f, 0f, 1f, "How much distance from the main entrance changes those chances. 0.5 = half at the entrance, 1.5x at the furthest point. 0 = no change.");
+            TicketScale = F(G, "TicketScale", 1000f, 1f, 1000000f, "Each item gets TicketScale / price tickets in the draw, rounded down, and at least 1. Higher keeps the most expensive items further apart; lower gives all expensive items the same 1 ticket.");
+            MaxCopies = I(G, "MaxCopies", 0, 0, 100, "The most of any one item on a moon (from this mod). 0 = no limit.");
+            MaxCharge = F(G, "MaxCharge", 0.2f, 0f, 1f, "The most battery charge found gear can have (0.2 = 20%).");
+            FarCharge = F(G, "FarChargeShare", 0.25f, 0f, 1f, "At the furthest point from the main entrance, the most charge is this share of MaxCharge. 1 = distance doesn't matter.");
+            Mode = c.Bind(G, "ListMode", ListMode.Blacklist, "Blacklist: the items in List never appear. Whitelist: only the items in List can.");
+            List = c.Bind(G, "List", "", "Item names separated by semicolons, used by ListMode. Spaces, capitals and punctuation don't matter.");
+            Extra = c.Bind(G, "ExtraItems", "Shotgun; Ammo; Kitchen knife", "Items that count as gear though the store doesn't sell them, separated by semicolons. Ammo is the shotgun's shells.");
+            Prices = c.Bind(G, "Prices", "Ammo=60", "Prices to use for the draw instead of the real ones, such as  Ammo=60; Jetpack=1500.  Anything without a store price uses 100 times what it usually sells for, unless it's listed here.");
+        }
+    }
+}

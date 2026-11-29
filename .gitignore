@@ -1,0 +1,9 @@
+SPEC-raw.md
+DESIGN.md
+src/**/bin/
+src/**/obj/
+**/__pycache__/
+release/*.zip
+tools/results/
+tools/**/bin/
+tools/**/obj/

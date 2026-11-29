@@ -1,0 +1,33 @@
+#!/bin/sh
+# Runs Crew Expendable's in-game self-test: starts Lethal Company through Steam with a test profile and
+# --ce-selftest, waits for the mod to write its results and quit, then prints them.
+# Never runs while the game is already open (someone may be playing).
+# Usage: sh tools/selftest.sh [profile]   (default CE-SelfTest: only Crew Expendable and LethalLib, so other mods can't skew it)
+PROFILE="${1:-CE-SelfTest}"
+BASE="$APPDATA/Thunderstore Mod Manager/DataFolder/LethalCompany/profiles/$PROFILE"
+RESULTS="$BASE/BepInEx/CrewExpendable-selftest.txt"
+STEAM="/c/Program Files (x86)/Steam/steam.exe"
+running() { tasklist //FI "IMAGENAME eq Lethal Company.exe" //NH | grep -qi "lethal company"; }
+
+if running; then echo "Lethal Company is already running: not starting a self-test."; exit 2; fi
+[ -d "$BASE" ] || { echo "No profile $PROFILE"; exit 2; }
+rm -f "$RESULTS"
+# test the build that's in the repo now: copy it into the profile first
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+mkdir -p "$BASE/BepInEx/plugins/CrewExpendable"
+cp "$REPO/src/CrewExpendable/bin/Release/netstandard2.1/CrewExpendable.dll" "$BASE/BepInEx/plugins/CrewExpendable/"
+PRELOADER="$(cygpath -w "$BASE/BepInEx/core/BepInEx.Preloader.dll")"
+echo "Starting Lethal Company ($PROFILE) for the self-test..."
+"$STEAM" -applaunch 1966720 --doorstop-enabled true --doorstop-target-assembly "$PRELOADER" --ce-selftest >/dev/null 2>&1 </dev/null &   # if this starts Steam itself, Steam must not hold our output open
+
+# wait for the game to start, then for the results (the mod gives up and quits by itself after 10 minutes)
+for i in $(seq 1 60); do running && break; sleep 2; done
+running || { echo "The game didn't start."; exit 1; }
+for i in $(seq 1 480); do
+  if [ -f "$RESULTS" ] && ! head -1 "$RESULTS" | grep -q '^RUNNING'; then break; fi
+  running || break
+  sleep 2
+done
+for i in $(seq 1 30); do running || break; sleep 2; done
+if [ -f "$RESULTS" ]; then cat "$RESULTS"; else echo "No results file: the game closed before the self-test finished. See $BASE/BepInEx/LogOutput.log"; exit 1; fi
+head -1 "$RESULTS" | grep -q '^ALL PASSED'
