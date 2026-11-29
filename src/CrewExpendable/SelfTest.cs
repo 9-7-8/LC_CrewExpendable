@@ -203,7 +203,8 @@ namespace CrewExpendable
 
             yield return Notes();
             yield return Letters(bodies[0]);
-            yield return Raising();
+            if (Environment.GetCommandLineArgs().Contains("--ce-mirage")) yield return RealMirage();
+            else yield return Raising();
             Note("size: " + Size());
             // the same body, after being saved and loaded
             var first = bodies.FirstOrDefault();
@@ -513,6 +514,105 @@ namespace CrewExpendable
             if (first != null && first.IsSpawned) first.NetworkObject.Despawn(true);
             rm.SpawnedEnemies.RemoveAll(e => e == null);
             yield return MirageFirst(type);
+        }
+
+        /// <summary>With the real Mirage: its limit counts, it decides how a raised body looks, and letters never pick a
+        /// mimic. It can't check voices, which need recordings of a person talking.</summary>
+        static IEnumerator RealMirage()
+        {
+            var c = Plugin.C; var rm = RoundManager.Instance; var sor = StartOfRound.Instance; var player = sor.localPlayerController;
+            c.Config.SaveOnConfigSet = false;
+            c.RaiseChance.Value = 0f;
+            sor.allowLocalPlayerDeath = false;
+            Check("Mirage is really here", () => !Mirage.Pretend && Mirage.Installed ? null : "no");
+            if (!Mirage.Installed) yield break;
+
+            // ---- letters
+            var enemies = rm.currentLevel.Enemies;
+            int at = enemies.FindIndex(e => e?.enemyType?.enemyPrefab != null && e.enemyType.enemyPrefab.GetComponent<MaskedPlayerEnemy>() != null);
+            Check("Mirage: mimics can spawn on this moon", () => at >= 0 && enemies[at].rarity > 0 ? null : at < 0 ? "not in its list" : "rarity 0");
+            if (at < 0) yield break;
+            var type = enemies[at].enemyType;
+            Note($"Mirage: at most {type.MaxCount} mimics, rarity {enemies[at].rarity}; {rm.SpawnedEnemies.OfType<MaskedPlayerEnemy>().Count()} here now");
+            string banned = c.NotDangerous.Value; float warn = c.WarningChance.Value; bool lore = c.Lore.Value;
+            var vents = rm.allEnemyVents.Select(v => (v, v.occupied, v.enemyType)).ToList();
+            foreach (var v in rm.allEnemyVents) v.occupied = false;
+            int spawned = type.numberSpawned; float power = rm.currentEnemyPower; bool full = rm.cannotSpawnMoreInsideEnemies;
+            type.numberSpawned = 0; rm.currentEnemyPower = 0f; rm.cannotSpawnMoreInsideEnemies = false;
+            // a mimic is the only monster a letter is allowed to warn about, and the game could spawn one
+            c.NotDangerous.Value = string.Join("; ", enemies.Where(e => e?.enemyType != null && e.enemyType != type).Select(e => e.enemyType.enemyName));
+            c.Lore.Value = false; c.WarningChance.Value = 1f;
+            Words.Promised = null;
+            bool could = !rm.InsideEnemyCannotBeSpawned(at, rm.currentEnemyPower) && rm.enemyRushIndex == -1 && !rm.SpawnedEnemies.Any(e => e != null && e.enemyType == type);
+            int key = 0; var said = Words.WriteNote(true, true, false, ref key);
+            Check("Mirage: (the game could have spawned a mimic, so the next check means something)", () => could ? null : "it couldn't");
+            Check("Mirage: a letter never makes the next monster a mimic", () => Words.Promised == null && said.Contains("main entrance") ? null : $"promised {Words.Promised?.enemyName}: {said}");
+            rm.allEnemyVents[0].occupied = true; rm.allEnemyVents[0].enemyType = type; type.numberSpawned = 1;
+            key = 0; said = Words.WriteNote(true, true, false, ref key);
+            Check("Mirage: a letter can warn about a mimic already in a vent", () => Words.Promised == null && said.Contains("mask") ? null : said);
+            foreach (var (v, occupied, enemy) in vents) { v.occupied = occupied; v.enemyType = enemy; }
+            type.numberSpawned = spawned; rm.currentEnemyPower = power; rm.cannotSpawnMoreInsideEnemies = full;
+            c.NotDangerous.Value = banned; c.Lore.Value = lore; c.WarningChance.Value = warn;
+
+            // ---- raising
+            var bodies = Object.FindObjectsOfType<CrewBody>().Where(Raise.CanRise).OrderByDescending(b => b.Look.Tailor != null).ToList();
+            Check("Mirage: two bodies that can be raised", () => bodies.Count >= 2 ? null : $"{bodies.Count}");
+            if (bodies.Count < 2) yield break;
+            CrewBody one = bodies[0], two = bodies.Skip(1).OrderByDescending(b => Vector3.Distance(b.Middle, one.Middle)).First();
+            var look = one.Look;
+            player.isInsideFactory = true;
+            player.TeleportPlayer(one.Middle + new Vector3(1.5f, 0f, 1.5f));
+            yield return new WaitForSecondsRealtime(1f);
+            var spot = rm.GetNavMeshPosition(one.Middle, default, 5f);
+            NetworkObjectReference made = rm.SpawnEnemyGameObject(spot, 0f, -1, type);
+            made.TryGet(out var no);
+            var by = no.GetComponent<MaskedPlayerEnemy>();
+            yield return new WaitForSecondsRealtime(2.5f);
+            Hold(by, spot);
+            int living = rm.SpawnedEnemies.OfType<MaskedPlayerEnemy>().Count(x => x != null && !x.isEnemyDead);
+            Note($"Mirage: {living} living before raising, limit {type.MaxCount}");
+            Check("Mirage: its limit leaves room for exactly one more", () => living + 1 == type.MaxCount ? null : $"{living} living, limit {type.MaxCount}");
+            float before = rm.currentEnemyPower;
+            Raise.NewLanding();
+            c.RaiseMax.Value = 10; c.RaiseDelay.Value = 1f; c.RaiseChance.Value = 1f;
+            yield return Until(() => Raise.Count > 0, 15f);
+            yield return new WaitForSecondsRealtime(3f);
+            var m = Object.FindObjectsOfType<RaisedLook>().Select(r => r.GetComponent<MaskedPlayerEnemy>()).FirstOrDefault(x => x != null && !x.isEnemyDead);
+            Check("Mirage: a mimic raises a body", () => Raise.Count == 1 && m != null && one == null ? null : $"{Raise.Count} raised, body {(one == null ? "gone" : "still there")}");
+            if (m == null) yield break;
+            Hold(m, m.transform.position);
+
+            var parts = m.GetComponents<Component>().Where(x => x != null && (x.GetType().FullName ?? "").StartsWith("Mirage")).ToList();
+            Note("Mirage on the raised body: " + string.Join(", ", parts.Select(x => x.GetType().Name)));
+            var mimicPlayer = parts.FirstOrDefault(x => x.GetType().Name == "MimicPlayer");
+            var chosen = mimicPlayer == null ? null : HarmonyLib.AccessTools.Field(mimicPlayer.GetType(), "mimickingPlayer")?.GetValue(mimicPlayer);
+            Check("Mirage: it chose who the raised body copies, and that's still set", () => chosen as Object == player && m.mimickingPlayer == player ? null : $"Mirage has {chosen ?? "nobody"}, the game has {(m.mimickingPlayer == null ? "nobody" : m.mimickingPlayer.playerUsername)}");
+            var want = sor.unlockablesList.unlockables[player.currentSuitID].suitMaterial;
+            Note($"the body wore {look.Suit}{(look.Tailor != null ? " with a design" : "")}; the raised body wears {m.rendererLOD0.sharedMaterial?.name}");
+            Check("Mirage: it wears the suit Mirage gave it, not the body's", () => new Renderer[] { m.rendererLOD0, m.rendererLOD1, m.rendererLOD2 }.All(r => r.sharedMaterial != null && r.sharedMaterial.mainTexture == want.mainTexture && r.sharedMaterial.name.StartsWith(want.name)) ? null : m.rendererLOD0.sharedMaterial?.name ?? "none");
+            Check("Mirage: the same cosmetics as any other mimic", () => Cosmetics.Worn(m.gameObject, false) == Cosmetics.Worn(by.gameObject, false) && m.GetComponent<RaisedLook>().Look == null ? null : $"{Cosmetics.Worn(m.gameObject, false)}, others have {Cosmetics.Worn(by.gameObject, false)}");
+            Check("Mirage: it can be seen, and knows it's inside", () => !m.enemyEnabled || !m.rendererLOD0.enabled ? "invisible" : m.isOutside ? "thinks it's outside" : null);
+            Check("Mirage: doesn't use up the moon's monster limit", () => Mathf.Approximately(rm.currentEnemyPower, before) && m.removedPowerLevel ? null : $"{before} -> {rm.currentEnemyPower}");
+            yield return Picture(m, "raised-mirage.png");
+
+            // at the limit, then one dies
+            spot = rm.GetNavMeshPosition(two.Middle, default, 5f);
+            player.TeleportPlayer(two.Middle + new Vector3(1.5f, 0f, 1.5f));
+            Hold(by, spot);
+            yield return new WaitForSecondsRealtime(6f);
+            Check("Mirage: no more are raised at its limit", () => Raise.Count == 1 && two != null ? null : $"{Raise.Count} raised");
+            m.KillEnemyOnOwnerClient();
+            yield return Until(() => Raise.Count > 1, 10f);
+            Check("Mirage: once one dies, another can be raised", () => m.isEnemyDead && Raise.Count == 2 ? null : $"dead {m.isEnemyDead}, {Raise.Count} raised");
+            c.RaiseChance.Value = 0f;
+        }
+
+        /// <summary>Keeps a mimic in one place.</summary>
+        static void Hold(MaskedPlayerEnemy m, Vector3 at)
+        {
+            m.enabled = false;
+            if (m.agent != null) m.agent.enabled = false;
+            m.transform.position = at;
         }
 
         /// <summary>Acts as if Mirage is installed: its limit on mimics counts, and nothing it sets on one is changed.</summary>
