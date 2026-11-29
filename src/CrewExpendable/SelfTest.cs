@@ -37,8 +37,8 @@ namespace CrewExpendable
 
         static IEnumerator Watchdog()
         {
-            yield return new WaitForSecondsRealtime(600f);
-            if (!done) { Check("finishes within 10 minutes", () => "still running"); Finish(); }
+            yield return new WaitForSecondsRealtime(840f);
+            if (!done) { Check("finishes within 14 minutes", () => "still running"); Finish(); }
         }
 
         /// <summary>Runs the steps (and any inside them), so an error ends the test with a result instead of hanging.</summary>
@@ -200,6 +200,7 @@ namespace CrewExpendable
             yield return Pictures(bodies.Take(12).ToList());
             yield return Carry(bodies.FirstOrDefault(b => b.Look.Kind == 0) ?? bodies[0]);
 
+            Note("size: " + Size());
             // the same body, after being saved and loaded
             var first = bodies.FirstOrDefault();
             Check("a saved body keeps its look", () =>
@@ -208,12 +209,46 @@ namespace CrewExpendable
                 var again = Looks.Choose(first.GetItemDataToSave());
                 return again.Suit == first.Look.Suit && again.Kind == first.Look.Kind && again.Flies == first.Look.Flies && again.Tailor == first.Look.Tailor && (again.Cosmetics ?? new List<string>()).SequenceEqual(first.Look.Cosmetics ?? new List<string>()) ? null : "it changed";
             });
+            if (Environment.GetCommandLineArgs().Contains("--ce-measure"))
+                foreach (var m in new[] { "Level1Experimentation", "Level3Vow", "Level4March", "Level5Rend", "Level8Titan" })
+                {
+                    sor.EndGameServerRpc((int)sor.localPlayerController.playerClientId);
+                    yield return Until(() => sor.inShipPhase, 90f);
+                    if (!sor.inShipPhase) { Note("measuring stopped: couldn't take off"); break; }
+                    yield return new WaitForSecondsRealtime(8f);
+                    int id = Array.FindIndex(sor.levels, l => l.sceneName == m);
+                    if (sor.currentLevelID != id)
+                    {
+                        sor.ChangeLevelServerRpc(id, Object.FindObjectOfType<Terminal>().groupCredits);
+                        yield return new WaitForSecondsRealtime(12f);
+                    }
+                    sor.StartGameServerRpc();
+                    yield return Until(() => sor.shipHasLanded && RoundManager.Instance.dungeonCompletedGenerating, 120f);
+                    if (!sor.shipHasLanded) { Note("measuring stopped: couldn't land on " + m); break; }
+                    yield return new WaitForSecondsRealtime(8f);
+                    Note($"size: {Size()}; {Object.FindObjectsOfType<CrewBody>().Count(b => !b.isInShipRoom)} bodies placed");
+                }
             Check("no Crew Expendable errors in the log", () => errors.Count == 0 ? null : $"{errors.Count}; first: {errors[0]}");
         }
 
         static SkinnedMeshRenderer Skin(CrewBody b) => b.GetComponentInChildren<SkinnedMeshRenderer>();
         /// <summary>Is it a kind of body that shows its suit?</summary>
         static bool Wears(CrewBody b) => StartOfRound.Instance.playerRagdolls[b.Look.Kind].GetComponent<DeadBodyInfo>()?.setMaterialToPlayerSuit == true;
+
+        /// <summary>Three ways to measure the interior, to choose between.</summary>
+        static string Size()
+        {
+            var rm = RoundManager.Instance;
+            var rooms = rm.dungeonGenerator?.Generator?.CurrentDungeon?.AllTiles?.Count ?? -1;
+            var t = UnityEngine.AI.NavMesh.CalculateTriangulation();
+            double floor = 0;
+            for (int i = 0; i + 2 < t.indices.Length; i += 3)
+            {
+                Vector3 a = t.vertices[t.indices[i]], b = t.vertices[t.indices[i + 1]], c = t.vertices[t.indices[i + 2]];
+                if (a.y < -80f && b.y < -80f && c.y < -80f) floor += Vector3.Cross(b - a, c - a).magnitude / 2f; // interiors are far below the moon
+            }
+            return $"{StartOfRound.Instance.currentLevel.sceneName} (size multiplier {StartOfRound.Instance.currentLevel.factorySizeMultiplier:0.##}, interior type {rm.currentDungeonType}): {rm.insideAINodes?.Length} points, {rooms} rooms, {floor:0} m2 of floor";
+        }
 
         static string Bad(List<CrewBody> bodies, Func<CrewBody, string> test)
         {
@@ -242,7 +277,7 @@ namespace CrewExpendable
             for (int i = 0; i < bodies.Count; i++)
             {
                 var b = bodies[i];
-                if (b == null) continue;
+                if (b == null || b.GetComponentInChildren<SkinnedMeshRenderer>() == null) continue; // already reported
                 // the player goes along (off to the side), so the game shows that part of the building
                 p.isInsideFactory = true; p.isInElevator = false; p.isInHangarShipRoom = false;
                 var target = b.Middle;

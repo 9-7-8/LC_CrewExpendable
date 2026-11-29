@@ -41,7 +41,8 @@ namespace CrewExpendable
 
         /// <summary>Has the same joints as the plain body, and isn't already wearing a mask (that would give away a mimic).</summary>
         static bool Whole(GameObject kind) =>
-            kind != null && !kind.name.Contains("Mask") && kind.GetComponentInChildren<SkinnedMeshRenderer>(true) != null
+            kind != null && kind.GetComponent<DeadBodyInfo>() != null // one is only loose pieces, not a body
+            && !kind.name.Contains("Mask") && kind.GetComponentInChildren<SkinnedMeshRenderer>(true) != null
             && kind.GetComponentsInChildren<Rigidbody>(true).Length >= 8;
 
         /// <summary>Puts the suit (or Suit Tailor design) on, on the kinds of body that show the player's own suit (the burnt one, for example, doesn't).</summary>

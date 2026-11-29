@@ -7,3 +7,5 @@ release/*.zip
 tools/results/
 tools/**/bin/
 tools/**/obj/
+LORE-raw.md
+LORE.md

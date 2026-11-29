@@ -140,7 +140,16 @@ namespace CrewExpendable
                 if (isHeld) break; // someone picked it up already
                 yield return null;
             }
-            if (model == null) yield break;
+            if (this == null) yield break;
+            if (model == null || parts.Any(p => p == null))
+            {
+                // something took it (or part of it) away while it fell: lay out a new one
+                Plugin.Log.LogWarning($"A body (kind {Look.Kind}) disappeared while it fell; laid out a new one");
+                if (!Build(physics: false)) yield break;
+                Look.Pose = ReadPose();
+                Net.SendLook(this);
+                yield break;
+            }
             Freeze();
             MoveToBody();
             // fell out of the map, or somewhere odd: start again from the plain pose
@@ -206,8 +215,8 @@ namespace CrewExpendable
         }
 
         /// <summary>The middle of the body, between its chest and hips.</summary>
-        internal Vector3 Middle => parts == null || parts.Length == 0 ? transform.position
-            : parts.Length > 1 ? (parts[0].position + parts[1].position) / 2f : parts[0].position;
+        internal Vector3 Middle => parts == null || parts.Length == 0 || parts[0] == null ? transform.position
+            : parts.Length > 1 && parts[1] != null ? (parts[0].position + parts[1].position) / 2f : parts[0].position;
 
         /// <summary>Host: it fell away from its item, so put the item (what you look at to pick it up) under it.</summary>
         void MoveToBody()
