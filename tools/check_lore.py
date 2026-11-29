@@ -35,6 +35,14 @@ for i, l in enumerate(letters["lore"]):
     text_ok(f"lore letter {i}", l["text"], 200)
     if l["basis"] not in ("canon", "gap"): problems.append(f"lore letter {i}: basis {l['basis']}")
 
+for k, ts in list(lore["warnings"].items()) + [("anyWarning", lore["anyWarning"]), ("scrapHints", lore["scrapHints"])]:
+    if not ts: problems.append(f"{k}: no text")
+    for t in ts: text_ok(k, t, 260)
+if any("{0}" not in t or "{1}" not in t for t in lore["scrapHints"]): problems.append("a scrap hint doesn't say what or where")
+if any("{0}" not in t for t in lore["anyWarning"]): problems.append("anyWarning doesn't say which monster")
+if any("{" in t for ts in lore["warnings"].values() for t in ts): problems.append("a monster's own warning has a { in it")
+if sorted(lore["relations"]) != sorted("husband wife daughter son mother father brother sister friend".split()): problems.append("relations aren't the nine in the spec")
+
 # what's really in the game
 scrap, strings = {}, set()
 for path in sorted(glob.glob(os.path.join(GAME, "sharedassets*.assets"))):
@@ -53,6 +61,9 @@ for n in notes:
     if "scrap" in n and n["scrap"] not in scrap: problems.append(f"{n['id']}: no scrap called {n['scrap']}")
     if "moon" in n and n["moon"] not in strings: problems.append(f"{n['id']}: no moon called {n['moon']}")
     if "monster" in n and n["monster"] not in strings: problems.append(f"{n['id']}: no monster called {n['monster']}")
+
+for k in lore["warnings"]:
+    if k not in strings: problems.append(f"warnings: no monster called {k}")
 
 # what the notes say about prices
 def price(what, ok): print(("PASS  " if ok else "FAIL  ") + what); ok or problems.append(what)

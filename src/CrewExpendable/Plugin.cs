@@ -22,6 +22,7 @@ namespace CrewExpendable
             Log = Logger;
             C = new Cfg(Config);
             CrewBody.Register();
+            CrewNote.Register();
             new Harmony(Guid).PatchAll(typeof(Plugin).Assembly);
             var runner = new UnityEngine.GameObject("CrewExpendable.Runner");
             DontDestroyOnLoad(runner);
@@ -42,12 +43,19 @@ namespace CrewExpendable
         public ConfigEntry<float> SizeCurve, Spread, Spacing, MinFromMain, MinFromFire, NearMain, FarMain, NearFire, FarFire;
         public ConfigEntry<float> FliesChance, HeavyFliesChance, TailorChance, CosmeticsChance;
         public ConfigEntry<float> One, Two, Three, Four, FarBonus, TicketScale, MaxCharge, FarCharge;
+        public ConfigEntry<float> NoteChance, WarningChance, LetterSeconds, LoreNoteChance, LoreLetterChance;
+        public ConfigEntry<int> MaxLetters;
+        public ConfigEntry<bool> Letters, Lore, LoreCanon, LoreGap, LoreTheory;
+        public ConfigEntry<string> NotDangerous;
         public ConfigEntry<bool> LockedSuits, Variants, SavedSuits;
         public ConfigEntry<string> BannedSuits, List, Extra, Prices;
         public ConfigEntry<ListMode> Mode;
 
+        public readonly ConfigFile Config;
+
         public Cfg(ConfigFile c)
         {
+            Config = c;
             ConfigEntry<float> F(string s, string k, float v, float lo, float hi, string d) => c.Bind(s, k, v, new ConfigDescription(d, new AcceptableValueRange<float>(lo, hi)));
             ConfigEntry<int> I(string s, string k, int v, int lo, int hi, string d) => c.Bind(s, k, v, new ConfigDescription(d, new AcceptableValueRange<int>(lo, hi)));
 
@@ -92,6 +100,24 @@ namespace CrewExpendable
             List = c.Bind(G, "List", "", "Item names separated by semicolons, used by ListMode. Spaces, capitals and punctuation don't matter.");
             Extra = c.Bind(G, "ExtraItems", "Shotgun; Ammo; Kitchen knife", "Items that count as gear though the store doesn't sell them, separated by semicolons. Ammo is the shotgun's shells.");
             Prices = c.Bind(G, "Prices", "Ammo=60", "Prices to use for the draw instead of the real ones, such as  Ammo=60; Jetpack=1500.  Anything without a store price uses 100 times what it usually sells for, unless it's listed here.");
+
+            const string N = "Notes";
+            NoteChance = F(N, "NoteChance", 0.5f, 0f, 1f, "The chance a body leaves a note. 0 = no notes.");
+            WarningChance = F(N, "WarningChance", 0.5f, 0f, 1f, "The chance a note warns about a dangerous monster that will come in later, instead of saying where the most valuable scrap is. If one isn't possible, the note uses the other.");
+            NotDangerous = c.Bind(N, "NotDangerous", "Hoarding bug; Puffer; Lasso; Red pill", "Monsters notes never warn about, by the game's own names, separated by semicolons.");
+
+            const string K = "Letters";
+            Letters = c.Bind(K, "Letters", true, "Selling a body this mod added shows a thank-you letter from their next of kin, after the receipt.");
+            MaxLetters = I(K, "MaxLetters", 3, 1, 16, "The most letters after one sale. Each body gets one, up to this.");
+            LetterSeconds = F(K, "LetterSeconds", 9f, 2f, 60f, "How long each letter stays on the screen.");
+
+            const string O = "Lore";
+            Lore = c.Bind(O, "Enabled", true, "Adds story to notes and letters. If false, notes only have their hint and letters are plain thank-yous.");
+            LoreCanon = c.Bind(O, "Canon", true, "Story based on what the game itself says.");
+            LoreGap = c.Bind(O, "FillInTheGaps", true, "This mod's own story about what the Company wants scrap for. The game never says.");
+            LoreTheory = c.Bind(O, "FanTheories", true, "Fan theories, as rumours between workers.");
+            LoreNoteChance = F(O, "NoteChance", 0.75f, 0f, 1f, "The chance a note also has some story after its hint.");
+            LoreLetterChance = F(O, "LetterChance", 0.6f, 0f, 1f, "The chance a letter has some story in it instead of being a plain thank-you.");
         }
     }
 }

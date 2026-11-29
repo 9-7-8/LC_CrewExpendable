@@ -21,7 +21,7 @@ namespace CrewExpendable
         {
             // after the interior, its scrap and its traps have been made
             [HarmonyPriority(Priority.Last)]
-            static void Postfix() { if (Net.IsHost) StartOfRound.Instance.StartCoroutine(Run()); }
+            static void Postfix() { Landing++; Words.Promised = null; if (Net.IsHost) StartOfRound.Instance.StartCoroutine(Run()); }
         }
 
         static IEnumerator Run()
@@ -30,6 +30,9 @@ namespace CrewExpendable
             try { Place(); }
             catch (Exception e) { Plugin.Log.LogError($"Couldn't place bodies on this moon: {e}"); }
         }
+
+        /// <summary>Goes up with each landing, so a note from an earlier one doesn't give hints about this one.</summary>
+        internal static int Landing;
 
         static void Place()
         {
@@ -47,15 +50,16 @@ namespace CrewExpendable
             var table = Table();
             var copies = new Dictionary<string, int>();
             var chances = new[] { c.One.Value, c.Two.Value, c.Three.Value, c.Four.Value };
-            int bodies = 0, gear = 0;
+            int bodies = 0, gear = 0, notes = 0;
             while (bodies < want && spots.Count > 0)
             {
                 var s = Pick(rng, spots);
                 if (s == null) break;
                 spots.RemoveAll(o => o == s || Vector3.Distance(o.At, s.At) < c.Spacing.Value);
                 int lo = Math.Min(c.MinValue.Value, c.MaxValue.Value), hi = Math.Max(c.MinValue.Value, c.MaxValue.Value);
-                CrewBody.Spawn(s.At, rng.Next(), rng.Next(lo, hi + 1));
+                var body = CrewBody.Spawn(s.At, rng.Next(), rng.Next(lo, hi + 1));
                 bodies++;
+                if (rng.NextDouble() < c.NoteChance.Value) { CrewNote.Spawn(Beside(rng, s.At), body, Landing); notes++; }
                 for (int n = GearTable.Pieces(rng, chances, s.Far, c.FarBonus.Value); n > 0; n--)
                 {
                     var name = table.Draw(rng, i => c.MaxCopies.Value == 0 || !copies.TryGetValue(i, out var k) || k < c.MaxCopies.Value);
@@ -64,7 +68,7 @@ namespace CrewExpendable
                     copies.TryGetValue(name, out var had); copies[name] = had + 1; gear++;
                 }
             }
-            Plugin.Log.LogInfo($"Placed {bodies} bodies with {gear} pieces of gear: {string.Join(", ", copies.OrderBy(k => k.Key).Select(k => $"{k.Key} x{k.Value}"))}");
+            Plugin.Log.LogInfo($"Placed {bodies} bodies with {notes} notes and {gear} pieces of gear: {string.Join(", ", copies.OrderBy(k => k.Key).Select(k => $"{k.Key} x{k.Value}"))}");
         }
 
         // ---------------- where ----------------
@@ -158,7 +162,7 @@ namespace CrewExpendable
             foreach (var i in store.Where(i => i != null && UsedWhileCarried(i)).Concat(all.Where(i => i != null && extra.Contains(GearTable.Norm(i.itemName)))))
             {
                 var key = GearTable.Norm(i.itemName);
-                if (i.spawnPrefab == null || i == CrewBody.Item || list.Contains(key) != (c.Mode.Value == ListMode.Whitelist)) continue;
+                if (i.spawnPrefab == null || i == CrewBody.Item || i == CrewNote.Item || list.Contains(key) != (c.Mode.Value == ListMode.Whitelist)) continue;
                 // the normal price, not today's sale; otherwise 100 times the average of what it sells for (the game scales values down)
                 float price = prices.TryGetValue(key, out var p) ? p : i.creditsWorth > 0 ? i.creditsWorth
                     : (i.minValue + i.maxValue) / 2f * RoundManager.Instance.scrapValueMultiplier * 100f;
@@ -179,16 +183,21 @@ namespace CrewExpendable
             return m != null && m.DeclaringType != typeof(GrabbableObject) && m.DeclaringType != typeof(PhysicsProp);
         }
 
+        /// <summary>Within reach of a body, on the floor.</summary>
+        static Vector3 Beside(System.Random rng, Vector3 body)
+        {
+            double turn = rng.NextDouble() * Math.PI * 2, away = 0.7 + rng.NextDouble() * 0.8;
+            var at = body + new Vector3((float)(Math.Cos(turn) * away), 0f, (float)(Math.Sin(turn) * away));
+            return NavMesh.SamplePosition(at, out var hit, 1.5f, NavMesh.AllAreas) ? hit.position : body;
+        }
+
         static bool SpawnGear(System.Random rng, string name, Spot s)
         {
             var c = Plugin.C;
             var item = (Object.FindObjectOfType<Terminal>()?.buyableItemsList ?? new Item[0]).Concat(StartOfRound.Instance.allItemsList.itemsList)
                 .FirstOrDefault(i => i != null && i.itemName == name && i.spawnPrefab != null);
             if (item == null) return false;
-            // within reach of the body, on the floor
-            double turn = rng.NextDouble() * Math.PI * 2, away = 0.7 + rng.NextDouble() * 0.8;
-            var at = s.At + new Vector3((float)(Math.Cos(turn) * away), 0f, (float)(Math.Sin(turn) * away));
-            at = NavMesh.SamplePosition(at, out var hit, 1.5f, NavMesh.AllAreas) ? hit.position : s.At;
+            var at = Beside(rng, s.At);
             try
             {
                 var go = Object.Instantiate(item.spawnPrefab, at + Vector3.up * 0.3f, Quaternion.identity, RoundManager.Instance.spawnedScrapContainer);

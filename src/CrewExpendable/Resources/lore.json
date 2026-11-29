@@ -126,5 +126,67 @@
       {"basis": "gap", "text": "I'd started to forget their face, and that scared me more than anything. Then your crew found them. Thank you."},
       {"basis": "gap", "text": "Nobody at the Company could find their name. So here's mine instead, with my thanks. Please remember we were looking."}
     ]
+  },
+
+  "relations": [
+    "husband",
+    "wife",
+    "daughter",
+    "son",
+    "mother",
+    "father",
+    "brother",
+    "sister",
+    "friend"
+  ],
+  "scrapHints": [
+    "if you only carry one thing out, make it the {0}. {1}.",
+    "couldn't get the {0} out. nothing else in here is worth more. {1}.",
+    "best thing in the building is the {0}. {1}. i won't be needing it."
+  ],
+  "anyWarning": [
+    "it isn't out yet, but it's coming. the others called it {0}. don't wait around to meet it.",
+    "something's on its way in. {0}, that's what they call it. be gone by then."
+  ],
+  "warnings": {
+    "Flowerman": [
+      "it isn't here yet, but it's coming. tall, dark, leaves down its back, white eyes. glance at it and it backs off. don't stare."
+    ],
+    "Spring": [
+      "one of the spring-heads is on its way. it only moves when nobody's looking. so somebody has to keep looking."
+    ],
+    "Jester": [
+      "there's a box on legs coming. when it starts winding up its music, drop everything and get outside."
+    ],
+    "Nutcracker": [
+      "a wooden soldier's coming, and it's got a shotgun. when its eye comes out, don't move a muscle."
+    ],
+    "Butler": [
+      "someone with a broom is coming. he'll only sweep while there's a crowd. don't be alone with him."
+    ],
+    "Masked": [
+      "someone's going to walk in wearing a mask. they'll look like crew. they won't say anything. don't let them hug you."
+    ],
+    "Girl": [
+      "there's a little girl coming. only one of you will see her. if you hear her skipping towards you, run."
+    ],
+    "Bunker Spider": [
+      "a spider's coming, as big as a table. check the doorways for webs before you walk through."
+    ],
+    "Crawler": [
+      "something big and fast is coming, all teeth. it charges but it can't take corners. use the corners. shut the doors."
+    ],
+    "Centipede": [
+      "look up. they're not on the ceiling yet, but they will be, and they drop on your head."
+    ],
+    "Blob": [
+      "there's slime on its way. it's slow and it opens doors. don't let it corner you. don't touch it."
+    ],
+    "Maneater": [
+      "if you hear a baby crying later, it isn't one. keep it calm. whatever you do, don't let it grow up."
+    ],
+    "Clay Surgeon": [
+      "something with scissors is coming. it moves in beats, like it's dancing. it's hard to see until it's close."
+    ]
   }
 }

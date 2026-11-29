@@ -10,8 +10,9 @@ namespace CrewExpendable
     /// gets an answer, so someone who joins late sees them too.</summary>
     internal static class Net
     {
-        class Msg { public ulong Id; public BodyLook Look; public int Value; public float[] At; /* where the item is now, inside its parent; null while held */ }
-        const string MAsk = "CrewExpendable.Ask", MLook = "CrewExpendable.Look", MValue = "CrewExpendable.Value";
+        class Msg { public ulong Id; public BodyLook Look; public int Value; public string Text; public System.Collections.Generic.List<string> Letters; public float Seconds; public float[] At; /* where the item is now, inside its parent; null while held */ }
+        const string MAsk = "CrewExpendable.Ask", MLook = "CrewExpendable.Look", MValue = "CrewExpendable.Value",
+            MAskNote = "CrewExpendable.AskNote", MNote = "CrewExpendable.Note", MLetters = "CrewExpendable.Letters";
 
         static NetworkManager NM => NetworkManager.Singleton;
         public static bool IsHost => NM != null && NM.IsServer;
@@ -21,6 +22,26 @@ namespace CrewExpendable
             var cm = NM?.CustomMessagingManager;
             if (cm == null) return;
             foreach (var n in new[] { MAsk, MLook, MValue }) cm.UnregisterNamedMessageHandler(n);
+            foreach (var n in new[] { MAskNote, MNote, MLetters }) cm.UnregisterNamedMessageHandler(n);
+            cm.RegisterNamedMessageHandler(MAskNote, (who, r) =>
+            {
+                if (!IsHost) return;
+                r.ReadValueSafe(out ulong id);
+                var n = Find<CrewNote>(id);
+                if (n != null) Send(MNote, new Msg { Id = id, Text = n.Read() }, who);
+            });
+            cm.RegisterNamedMessageHandler(MNote, (who, r) =>
+            {
+                if (IsHost || who != NetworkManager.ServerClientId) return;
+                var m = Read(r);
+                if (m?.Text != null) Find<CrewNote>(m.Id)?.Open(m.Text);
+            });
+            cm.RegisterNamedMessageHandler(MLetters, (who, r) =>
+            {
+                if (IsHost || who != NetworkManager.ServerClientId) return;
+                var m = Read(r);
+                if (m?.Letters != null) StartOfRound.Instance.StartCoroutine(Words.ShowLetters(m.Letters, m.Seconds));
+            });
             cm.RegisterNamedMessageHandler(MAsk, (who, r) =>
             {
                 if (!IsHost) return;
@@ -56,16 +77,27 @@ namespace CrewExpendable
             catch (Exception e) { Plugin.Log.LogWarning($"Couldn't read a message from the host: {e.Message}"); return null; }
         }
 
-        static CrewBody Find(ulong id) =>
-            NM?.SpawnManager != null && NM.SpawnManager.SpawnedObjects.TryGetValue(id, out var no) && no != null ? no.GetComponent<CrewBody>() : null;
+        static CrewBody Find(ulong id) => Find<CrewBody>(id);
+        static T Find<T>(ulong id) where T : UnityEngine.Component =>
+            NM?.SpawnManager != null && NM.SpawnManager.SpawnedObjects.TryGetValue(id, out var no) && no != null ? no.GetComponent<T>() : null;
 
-        public static void Ask(ulong id)
+        public static void Ask(ulong id) => AskFor(MAsk, id);
+        public static void AskNote(ulong id) => AskFor(MAskNote, id);
+
+        /// <summary>Host: everyone sees these after the receipt.</summary>
+        public static void SendLetters(System.Collections.Generic.List<string> letters, float seconds)
+        {
+            ToOthers(MLetters, new Msg { Letters = letters, Seconds = seconds });
+            StartOfRound.Instance.StartCoroutine(Words.ShowLetters(letters, seconds));
+        }
+
+        static void AskFor(string name, ulong id)
         {
             if (NM?.CustomMessagingManager == null) return;
             using (var w = new FastBufferWriter(16, Allocator.Temp))
             {
                 w.WriteValueSafe(id);
-                NM.CustomMessagingManager.SendNamedMessage(MAsk, NetworkManager.ServerClientId, w, NetworkDelivery.ReliableSequenced);
+                NM.CustomMessagingManager.SendNamedMessage(name, NetworkManager.ServerClientId, w, NetworkDelivery.ReliableSequenced);
             }
         }
 

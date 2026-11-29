@@ -403,6 +403,6 @@ namespace CrewExpendable
     [HarmonyPatch(typeof(StartOfRound), "Start")]
     internal static class StartPatch
     {
-        static void Postfix() { Net.Init(); CrewBody.Borrow(); }
+        static void Postfix() { Net.Init(); CrewBody.Borrow(); CrewNote.Borrow(); }
     }
 }

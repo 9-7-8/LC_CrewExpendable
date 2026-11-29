@@ -42,5 +42,30 @@ Check("bodies: a maximum of 0 means none", GearTable.Bodies(rng, 999, 20, 200, 0
 var pr = GearTable.ReadPrices("Ammo=60; Jet-pack = 1500 ;bad;Zap=x;Neg=-5;;A=B=7");
 Check("reads prices", pr.Count == 3 && pr["ammo"] == 60f && pr["jetpack"] == 1500f && pr["ab"] == 7f, string.Join(", ", pr.Select(k => $"{k.Key}={k.Value}")));
 Check("reads lists", GearTable.Names(" Zap gun; ;PRO-flashlight").SetEquals(new[] { "zapgun", "proflashlight" }));
+// ---- notes and letters (the mod's real text)
+var words = System.Text.Json.JsonSerializer.Deserialize<LoreText>(System.IO.File.ReadAllText("src/CrewExpendable/Resources/lore.json"),
+    new System.Text.Json.JsonSerializerOptions { IncludeFields = true, PropertyNameCaseInsensitive = true });
+Func<string, bool> all = _ => true, none = _ => false;
+var titan = new LoreText.Place { Moon = "Level8Titan", Fresh = false };
+titan.Monsters.Add("Jester"); titan.Scrap.Add("Mug");
+var usedIds = new System.Collections.Generic.HashSet<string>();
+int fit = words.Notes.Count(n => LoreText.Fits(n, titan));
+var firstRound = Enumerable.Range(0, fit).Select(_ => words.PickNote(rng, titan, all, usedIds)).ToList();
+Check("lore: every note that fits comes up once before any repeats", firstRound.All(n => n != null) && firstRound.Select(n => n.Id).Distinct().Count() == fit, $"{fit} of {words.Notes.Count} fit");
+Check("lore: only for this moon, its scrap, its monsters and this body", firstRound.All(n => n.Moon is null or "Level8Titan" && n.Scrap is null or "Mug" && n.Monster is null or "Jester" && n.Body == null)
+    && firstRound.All(n => (n.Moon ?? "Level8Titan") == "Level8Titan" && (n.Scrap ?? "Mug") == "Mug" && (n.Monster ?? "Jester") == "Jester"));
+Check("lore: then it starts again", words.PickNote(rng, titan, all, usedIds) != null);
+Check("lore: off means none", words.PickNote(rng, titan, none, usedIds) == null);
+Check("lore: one kind only", Enumerable.Range(0, 200).All(_ => words.PickNote(rng, titan, b => b == "canon", usedIds).Basis == "canon"));
+Check("lore: saved notes can be found again", words.Notes.All(n => words.ByKey(LoreText.Key(n.Id)) == n) && words.ByKey(0) == null);
+var plainOnly = words.PickLetters(rng, 6, 1.0, none);
+Check("letters: plain when lore is off, all different, signed", plainOnly.Count == 6 && plainOnly.Distinct().Count() == 6 && plainOnly.All(l => words.Letters.Plain.Any(t => l.StartsWith(t + "\n\n- Their "))));
+Check("letters: story when it's on, and never short of letters", words.PickLetters(rng, 10, 1.0, all).Select(l => l.Split("\n\n- ")[0]).Distinct().Count() == 10 && words.PickLetters(rng, 40, 0.6, all).Count == 40);
+var signed = words.PickLetters(rng, 2000, 0.5, all).Select(l => l.Split("- Their ")[1]).Distinct().ToList();
+Check("letters: all nine relations", signed.Count == 9, string.Join(", ", signed));
+Check("warnings: a known monster and a modded one", words.Warning(rng, "Jester").Contains("music") && words.Warning(rng, "Odd Thing").Contains("Odd Thing"));
+var way = LoreText.Where(42f, -13f, -11f);
+Check("directions", way == "coming in the main entrance, about 40 m ahead, 15 m to the left, 10 m down" && LoreText.Where(1f, -1f, 1f) == "it's right by the main entrance", way);
+Console.WriteLine(words.ScrapHint(rng, "Gold bar", way));
 Console.WriteLine(failed == 0 ? "ALL PASSED" : $"{failed} FAILED");
 return failed;

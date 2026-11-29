@@ -201,6 +201,8 @@ namespace CrewExpendable
             yield return Pictures(bodies.Take(12).ToList());
             yield return Carry(bodies.FirstOrDefault(b => b.Look.Kind == 0) ?? bodies[0]);
 
+            yield return Notes();
+            yield return Letters(bodies[0]);
             Note("size: " + Size());
             // the same body, after being saved and loaded
             var first = bodies.FirstOrDefault();
@@ -330,6 +332,86 @@ namespace CrewExpendable
                 float off = Vector3.Distance(b.Middle, b.transform.position);
                 return off > 1f ? $"it's {off:0.0} m away" : b.Look.Pose == null ? "lost its pose" : null;
             });
+        }
+
+        /// <summary>Reads a note as a player does, and checks that what notes say is true.</summary>
+        static IEnumerator Notes()
+        {
+            var dir = Path.Combine(Dir, "CrewExpendable-looks");
+            var rm = RoundManager.Instance; var c = Plugin.C;
+            var notes = Object.FindObjectsOfType<CrewNote>().ToList();
+            Note($"{notes.Count} notes");
+            Check("notes: some bodies left one", () => notes.Count > 0 ? null : "none");
+            if (notes.Count == 0) yield break;
+            Check("notes: not scrap, and can be seen", () => notes.Any(n => n.itemProperties.isScrap || n.mainObjectRenderer.sharedMaterial == null) ? "one is scrap or has no material" : null);
+
+            var p = StartOfRound.Instance.localPlayerController;
+            var note = notes[0];
+            p.TeleportPlayer(note.transform.position + new Vector3(0.6f, 0f, 0f));
+            yield return new WaitForSecondsRealtime(1.5f);
+            var cam = p.gameplayCamera.transform; var was = cam.rotation;
+            cam.rotation = Quaternion.LookRotation(note.transform.TransformPoint(note.GetComponent<BoxCollider>().center) - cam.position);
+            p.BeginGrabObject();
+            cam.rotation = was;
+            yield return Until(() => p.currentlyHeldObjectServer == note, 5f);
+            Check("a note can be picked up", () => p.currentlyHeldObjectServer == note ? null : "it wasn't");
+            if (p.currentlyHeldObjectServer == note)
+            {
+                yield return new WaitForSecondsRealtime(1.5f);
+                note.UseItemOnClient(true);
+                yield return new WaitForSecondsRealtime(0.5f);
+                var first = Paper.Note.Words;
+                Check("using a note shows it", () => Paper.Note.Showing && first.Length > 10 ? null : "nothing on the screen");
+                ScreenCapture.CaptureScreenshot(Path.Combine(dir, "note.png"));
+                yield return new WaitForSecondsRealtime(1f);
+                note.UseItemOnClient(true);
+                yield return new WaitForSecondsRealtime(1f);
+                Check("using it again puts it away", () => Paper.Note.Showing ? "still showing" : null);
+                Check("a note always says the same thing", () => note.Read() == first ? null : "it changed");
+                p.DiscardHeldObject();
+                yield return new WaitForSecondsRealtime(1f);
+            }
+            foreach (var n in notes) Note("note says: " + n.Read().Replace("\n", " / "));
+
+            // with lore off, a note has only its hint
+            float warn = c.WarningChance.Value; bool lore = c.Lore.Value;
+            c.Config.SaveOnConfigSet = false;
+            c.Lore.Value = false; c.WarningChance.Value = 0f;
+            int key = 0; var hint = Words.WriteNote(true, true, ref key);
+            Note("a scrap hint: " + hint);
+            Check("a scrap hint, and no story when lore is off", () => key == 0 && !hint.Contains("\n\n") && hint.Contains("main entrance") ? null : hint);
+
+            // a warning, then the game's own pick for a vent
+            c.WarningChance.Value = 1f;
+            key = 0; var warning = Words.WriteNote(true, true, ref key);
+            var promised = Words.Promised;
+            Note($"a warning: {warning.Replace("\n", " / ")} (promised: {(promised == null ? "nothing, or already in a vent" : promised.enemyName)})");
+            c.Lore.Value = lore; c.WarningChance.Value = warn;
+            var vent = rm.allEnemyVents.FirstOrDefault(v => !v.occupied);
+            if (promised != null && vent != null)
+            {
+                bool ok = rm.AssignRandomEnemyToVent(vent, rm.timeScript.currentDayTime + 5000f);
+                Check("the next monster picked is the one the note warned about", () => ok && vent.enemyType == promised && Words.Promised == null ? null : $"picked {(ok ? vent.enemyType?.enemyName : "nothing")}");
+            }
+        }
+
+        /// <summary>Shows the receipt as selling does, for one body, and checks that a letter comes after it. It doesn't
+        /// sell anything or change the credits.</summary>
+        static IEnumerator Letters(CrewBody b)
+        {
+            var dir = Path.Combine(Dir, "CrewExpendable-looks");
+            var hud = HUDManager.Instance;
+            hud.DisplayCreditsEarning(b.scrapValue, new GrabbableObject[] { b }, Object.FindObjectOfType<Terminal>().groupCredits);
+            float start = Time.realtimeSinceStartup;
+            yield return new WaitForSecondsRealtime(2f);
+            Check("letters: not while the receipt is showing", () => Paper.Letter.Showing ? "it's showing already" : null);
+            yield return Until(() => Paper.Letter.Showing, 45f);
+            Note($"the letter came {Time.realtimeSinceStartup - start:0.0} s after the receipt: {Paper.Letter.Words.Replace("\n", " / ")}");
+            Check("letters: one after the receipt, signed", () => Paper.Letter.Showing && Paper.Letter.Words.Contains("- Their ") ? null : "no letter");
+            yield return new WaitForSecondsRealtime(0.5f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "letter.png"));
+            yield return Until(() => !Paper.Letter.Showing, 15f);
+            Check("letters: it goes away", () => Paper.Letter.Showing ? "still showing" : null);
         }
 
         static void Finish()
