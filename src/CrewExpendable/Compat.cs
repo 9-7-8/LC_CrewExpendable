@@ -177,6 +177,7 @@ namespace CrewExpendable
 
         /// <summary>For the self-test: how many cosmetics there are, and how many this body is wearing (and showing).</summary>
         public static int Count() => Available ? Inner.Count() : 0;
+        public static int Colliders(GameObject body) => Available && body != null ? Inner.Colliders(body) : 0;
         public static int Hats(GameObject body) => Available && body != null ? Inner.Hats(body) : 0;
         public static int Worn(GameObject body, bool showing) => Available && body != null ? Inner.Worn(body, showing) : 0;
 
@@ -184,6 +185,10 @@ namespace CrewExpendable
         {
             [MethodImpl(MethodImplOptions.NoInlining)]
             public static int Count() => CosmeticRegistry.cosmeticInstances.Count;
+
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            public static int Colliders(GameObject body) =>
+                body.GetComponentInChildren<CosmeticApplication>(true)?.spawnedCosmetics.Where(c => c != null).Sum(c => c.GetComponentsInChildren<Collider>(true).Length) ?? 0;
 
             [MethodImpl(MethodImplOptions.NoInlining)]
             public static int Hats(GameObject body) =>
@@ -222,6 +227,8 @@ namespace CrewExpendable
                 app.parentType = ParentType.DeadBody;
                 app.ClearCosmetics();
                 foreach (var id in ids) if (CosmeticRegistry.cosmeticInstances.ContainsKey(id)) app.ApplyCosmetic(id, false);
+                // just for show: some have shapes the game can't simulate on a falling body, and bodies turn theirs on and off
+                foreach (var c in app.spawnedCosmetics.Where(c => c != null).SelectMany(c => c.GetComponentsInChildren<Collider>(true))) UnityEngine.Object.DestroyImmediate(c);
                 foreach (var c in app.spawnedCosmetics) if (c != null) c.transform.localScale *= CosmeticRegistry.COSMETIC_PLAYER_SCALE_MULT;
                 app.UpdateAllCosmeticVisibilities(false);
             }

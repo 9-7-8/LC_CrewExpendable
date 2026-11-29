@@ -31,6 +31,26 @@ namespace CrewExpendable
             // the game adds an item's value to what's been found the first time it's held
             static void Prefix(GrabbableObject __instance) { if (items.Contains(__instance)) __instance.hasBeenHeld = true; }
         }
+
+        const string GeneralImprovements = "ShaosilGaming.GeneralImprovements";
+
+        /// <summary>When scrap values are sent out, GeneralImprovements makes the moon's total the value of all the scrap
+        /// outside the ship, which includes ours. This takes ours off again, straight after. (The game's own total never
+        /// includes ours, so without it there's nothing to do.)</summary>
+        [HarmonyPatch(typeof(RoundManager), "SyncScrapValuesClientRpc")]
+        internal static class TotalPatch
+        {
+            [HarmonyPriority(Priority.Last), HarmonyAfter(GeneralImprovements)]
+            static void Postfix(RoundManager __instance, System.Reflection.MethodBase __originalMethod)
+            {
+                var patches = Harmony.GetPatchInfo(__originalMethod);
+                if (patches == null || !patches.Postfixes.Any(p => p.owner == GeneralImprovements)) return;
+                // the same scrap it counts
+                int ours = items.Where(i => i != null && i.itemProperties != null && i.itemProperties.isScrap && i.itemProperties.minValue > 0
+                    && !i.isInShipRoom && !i.isInElevator).Sum(i => i.scrapValue);
+                __instance.totalScrapValueInLevel = Math.Max(0f, __instance.totalScrapValueInLevel - ours);
+            }
+        }
     }
 
     /// <summary>Host: puts the bodies and their gear in the building. Nothing here uses the moon's scrap list, its random

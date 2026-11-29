@@ -192,6 +192,7 @@ namespace CrewExpendable
             if (expectMods)
             {
                 var dressed = bodies.Where(b => b.Look?.Cosmetics?.Count > 0).ToList();
+                Check("cosmetics: none can collide with anything", () => Bad(dressed, b => Cosmetics.Colliders(b.gameObject) == 0 ? null : $"{Cosmetics.Colliders(b.gameObject)} colliders"));
                 Check("cosmetics: some bodies wear them, some don't", () => dressed.Count > 0 && dressed.Count < bodies.Count ? null : $"{dressed.Count} of {bodies.Count}");
                 Check("cosmetics: every one chosen is on, and showing", () => Bad(dressed, b => { int on = Cosmetics.Worn(b.gameObject, false), shown = Cosmetics.Worn(b.gameObject, true); return on == b.Look.Cosmetics.Count && shown == on ? null : $"{b.Look.Cosmetics.Count} chosen, {on} on, {shown} showing"; }));
                 Check("cosmetics: no hats on bodies without a head", () => Bad(bodies.Where(b => Looks.Headless(sor.playerRagdolls[b.Look.Kind])).ToList(), b => Cosmetics.Hats(b.gameObject) == 0 ? null : "has a hat") is string s && s != "no bodies to check" ? s : null);
@@ -719,6 +720,11 @@ namespace CrewExpendable
                 there.Add(row.Name);
                 var item = Spawner.Chosen[GearTable.Norm(n)];
                 Note($"extra item: {row.Name} ${row.Price:0} = {row.Tickets}, {item.spawnPrefab.GetComponent<GrabbableObject>()?.GetType().FullName}");
+            }
+            foreach (var n in missing) // where is it, if it's anywhere?
+            {
+                var loaded = Resources.FindObjectsOfTypeAll<Item>().Where(i => i != null && GearTable.Norm(i.itemName) == GearTable.Norm(n)).ToList();
+                Note($"missing {n}: {loaded.Count} loaded ({string.Join("; ", loaded.Select(i => $"{i.name}, prefab {(i.spawnPrefab != null ? i.spawnPrefab.name : "none")}, value {i.minValue}-{i.maxValue}, in the game's list {sor.allItemsList.itemsList.Contains(i)}"))})");
             }
             Check("pack: every extra item is there", () => missing.Count == 0 ? null : "missing: " + string.Join(", ", missing));
             Check("pack: the Bomb is the one that can be used", () => Spawner.Chosen.TryGetValue("bomb", out var bomb) && bomb.spawnPrefab.GetComponent<GrabbableObject>().GetType() != typeof(PhysicsProp) ? null : "it isn't");
