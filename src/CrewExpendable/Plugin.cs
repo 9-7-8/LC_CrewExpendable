@@ -13,6 +13,7 @@ namespace CrewExpendable
     [BepInDependency("nine78.suittailor", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("KawaiiBone.Remnants", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("qwbarch.Mirage", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("nine78.companyrnd", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "nine78.crewexpendable", Name = "Crew Expendable", Version = "0.1.0";
@@ -40,6 +41,8 @@ namespace CrewExpendable
 
     internal enum ListMode { Blacklist, Whitelist }
 
+    internal enum RnDGear { None, Unlocked, All }
+
     /// <summary>Only the host's settings count.</summary>
     internal class Cfg
     {
@@ -52,6 +55,7 @@ namespace CrewExpendable
         public ConfigEntry<bool> Raise, RaiseInShip, RaisedCanRaise, RaiseAnyBody, KeepOnTerminal;
         public ConfigEntry<float> RaiseChance, RaiseDistance, RaiseDelay;
         public ConfigEntry<float> RiskBonus, PlainChance, OtherDeaths;
+        public ConfigEntry<RnDGear> RnDGear;
         public ConfigEntry<bool> MatchMonsters;
         public ConfigEntry<LookFrom> MirageLook;
         public ConfigEntry<bool> MirageRaise, MirageVoices, MirageLimit, MirageLetters;
@@ -117,6 +121,7 @@ namespace CrewExpendable
             Mode = c.Bind(G, "ListMode", ListMode.Blacklist, "Blacklist: the items in List never appear. Whitelist: only the items in List can.");
             List = c.Bind(G, "List", "", "Item names separated by semicolons, used by ListMode. Spaces, capitals and punctuation don't matter.");
             Extra = c.Bind(G, "ExtraItems", "Shotgun; Ammo; Kitchen knife", "Items that count as gear though the store doesn't sell them, separated by semicolons. Ammo is the shotgun's shells.");
+            RnDGear = c.Bind(G, "CompanyRnDGear", CrewExpendable.RnDGear.Unlocked, "With Company R&D (0.5.2 or later), which of its carried gear can be found. Unlocked: what CRD STORE sells now. All: gear you haven't unlocked yet too. Its price in CRD STORE is used for the draw, and also for the shotgun if it's included. List and Prices still count.");
             Prices = c.Bind(G, "Prices", "Ammo=60", "Prices to use for the draw instead of the real ones, such as  Ammo=60; Jetpack=1500.  Anything without a store price uses 100 times what it usually sells for, unless it's listed here.");
 
             const string M = "Mimics";

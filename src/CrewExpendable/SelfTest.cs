@@ -203,7 +203,7 @@ namespace CrewExpendable
             Note("gear by the bodies: " + (gear.Count == 0 ? "none this time" : string.Join(", ", gear.Select(g => g.itemProperties.itemName + (g.itemProperties.requiresBattery ? $" ({g.insertedBattery?.charge:P0})" : "")))));
             Check("gear: battery never above the maximum", () =>
             {
-                var bad = gear.Where(g => g.itemProperties.requiresBattery && (g.insertedBattery == null || g.insertedBattery.charge > Plugin.C.MaxCharge.Value + 0.011f)).Select(g => g.itemProperties.itemName).ToList();
+                var bad = gear.Where(g => g.itemProperties.requiresBattery && CompanyRnDMod.HasCharge(g.itemProperties.itemName) && (g.insertedBattery == null || g.insertedBattery.charge > Plugin.C.MaxCharge.Value + 0.011f)).Select(g => g.itemProperties.itemName).ToList();
                 return bad.Count == 0 ? null : string.Join(", ", bad);
             });
 
@@ -228,6 +228,7 @@ namespace CrewExpendable
                 var again = Looks.Choose(first.GetItemDataToSave());
                 return again.Suit == first.Look.Suit && again.Kind == first.Look.Kind && again.Flies == first.Look.Flies && again.Tailor == first.Look.Tailor && (again.Cosmetics ?? new List<string>()).SequenceEqual(first.Look.Cosmetics ?? new List<string>()) ? null : "it changed";
             });
+            if (Environment.GetCommandLineArgs().Contains("--ce-rnd")) yield return RealRnD();
             if (Environment.GetCommandLineArgs().Contains("--ce-mirage")) yield return RealMirage();
             else if (Environment.GetCommandLineArgs().Contains("--ce-remnants")) yield return RealRemnants();
             else yield return Raising();
@@ -671,6 +672,54 @@ namespace CrewExpendable
             Check("Mirage settings: UseMiragesLimit off can go past its limit", () => Raise.Count == so + 1 ? null : $"{Raise.Count - so} raised");
             c.MirageLimit.Value = true;
             c.RaiseChance.Value = 0f;
+        }
+
+        /// <summary>With the real Company R&D: which gear can be found, its prices, and that only battery guns get charge.</summary>
+        static IEnumerator RealRnD()
+        {
+            var c = Plugin.C;
+            c.Config.SaveOnConfigSet = false;
+            Check("Company R&D is really here, and shares its gear", () => CompanyRnDMod.Available ? null : "no");
+            if (!CompanyRnDMod.Available) yield break;
+            // unlock two in the test's own save: one whose bar is its cooldown, and a battery gun
+            var asm = BepInEx.Bootstrap.Chainloader.PluginInfos["nine78.companyrnd"].Instance.GetType().Assembly;
+            var save = HarmonyLib.AccessTools.Field(asm.GetType("CompanyRnD.Store"), "S").GetValue(null);
+            void Unlock(string id)
+            {
+                var progress = HarmonyLib.AccessTools.Method(save.GetType(), "Progress").Invoke(save, new object[] { id });
+                HarmonyLib.AccessTools.Field(progress.GetType(), "Unlocked").SetValue(progress, true);
+            }
+            c.RnDGear.Value = RnDGear.Unlocked;
+            int before = CompanyRnDMod.Gear().Count;
+            Unlock("scare"); Unlock("arc");
+            var unlocked = CompanyRnDMod.Gear();
+            Note("Company R&D, unlocked: " + string.Join(", ", unlocked.Select(g => $"{g.Key} ${g.Value}")));
+            Check("Company R&D: unlocking gear adds it", () => unlocked.Count == before + 2 && unlocked.ContainsKey("Scare Horn") && unlocked.ContainsKey("Arc Rifle") ? null : $"{before} -> {unlocked.Count}");
+            var rows = Spawner.Table().Rows;
+            Check("Company R&D: unlocked gear is in the table at its price", () => rows.Any(r => r.Name == "Scare Horn" && r.Price == unlocked["Scare Horn"]) && rows.Any(r => r.Name == "Arc Rifle" && r.Price == unlocked["Arc Rifle"]) ? null : "missing, or the wrong price");
+            Check("Company R&D: nothing locked is in the table", () => rows.Any(r => r.Name == "Freeze Ray") ? "the Freeze Ray is" : null);
+            c.RnDGear.Value = RnDGear.All;
+            var everything = CompanyRnDMod.Gear();
+            Note("Company R&D, all: " + string.Join(", ", everything.Select(g => $"{g.Key} ${g.Value}")));
+            var items = StartOfRound.Instance.allItemsList.itemsList;
+            Check("Company R&D: All adds locked gear, and it's all real items with prices", () => everything.Count <= unlocked.Count || !everything.ContainsKey("Freeze Ray") ? "no more than Unlocked"
+                : everything.Where(g => g.Value <= 0 || !items.Any(i => i != null && i.itemName == g.Key && i.spawnPrefab != null)).Select(g => g.Key).FirstOrDefault());
+            Check("Company R&D: the shotgun uses its price there", () => Spawner.Table().Rows.First(r => r.Name == "Shotgun").Price == everything["Shotgun"] ? null : $"${Spawner.Table().Rows.First(r => r.Name == "Shotgun").Price}, not ${everything["Shotgun"]}");
+            c.RnDGear.Value = RnDGear.None;
+            Check("Company R&D: None leaves it all out", () => Spawner.Table().Rows.Any(r => r.Name == "Scare Horn" || r.Name == "Arc Rifle") ? "some is still there" : null);
+            c.RnDGear.Value = RnDGear.Unlocked;
+
+            var at = RoundManager.Instance.insideAINodes[0].transform.position;
+            var had = new HashSet<GrabbableObject>(Object.FindObjectsOfType<GrabbableObject>());
+            bool placed = Spawner.TestGear("Scare Horn", at) & Spawner.TestGear("Arc Rifle", at);
+            yield return new WaitForSecondsRealtime(3f);
+            var made = Object.FindObjectsOfType<GrabbableObject>().Where(g => !had.Contains(g)).ToList();
+            var horn = made.FirstOrDefault(g => g.itemProperties.itemName == "Scare Horn");
+            var gun = made.FirstOrDefault(g => g.itemProperties.itemName == "Arc Rifle");
+            Check("Company R&D: its gear can be placed", () => placed && horn != null && gun != null ? null : "it wasn't");
+            Check("Company R&D: a battery gun gets the charge it was given", () => gun != null && Spawner.Charges.TryGetValue(gun, out var given) && Mathf.Abs(gun.insertedBattery.charge - given) <= 0.011f && given <= c.MaxCharge.Value ? null : $"{gun?.insertedBattery?.charge:P1}");
+            Check("Company R&D: gear without real charge is left alone", () => horn != null && !Spawner.Charges.ContainsKey(horn) ? null : "it was given charge");
+            foreach (var g in new[] { horn, gun }) if (g != null && g.IsSpawned) g.NetworkObject.Despawn(true);
         }
 
         /// <summary>With the real Remnants: tries all 9 mixes of the Bodies and Gear settings, then its bodies' letters,

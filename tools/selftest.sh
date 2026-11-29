@@ -2,11 +2,12 @@
 # Runs Crew Expendable's in-game self-test: starts Lethal Company through Steam with a test profile and
 # --ce-selftest, waits for the mod to write its results and quit, then prints them.
 # Never runs while the game is already open (someone may be playing).
-# Usage: sh tools/selftest.sh [profile] [mods|mirage|remnants|plain] [moon] [measure]   (default CE-SelfTest: only Crew Expendable and LethalLib, so other mods can't skew it)
+# Usage: sh tools/selftest.sh [profile] [mods|mirage|remnants|rnd|plain] [moon] [measure]   (default CE-SelfTest: only Crew Expendable and LethalLib, so other mods can't skew it)
 PROFILE="${1:-CE-SelfTest}"
 EXTRA=""; [ "$2" = "mods" ] && EXTRA="--ce-withmods"   # expects MoreCompany and Suit Tailor in the profile
 [ "$2" = "mirage" ] && EXTRA="--ce-withmods --ce-mirage"   # expects Mirage (and what it needs) in the profile too
 [ "$2" = "remnants" ] && EXTRA="--ce-withmods --ce-remnants"   # expects Remnants in the profile too
+[ "$2" = "rnd" ] && EXTRA="--ce-withmods --ce-rnd"   # expects Company R&D 0.5.2 or later in the profile too
 [ "$4" = "measure" ] && EXTRA="$EXTRA --ce-measure"   # then visits five moons and measures their interiors
 [ -n "$3" ] && EXTRA="$EXTRA --ce-moon=$3"      # a scene name, like Level8Titan
 BASE="$APPDATA/Thunderstore Mod Manager/DataFolder/LethalCompany/profiles/$PROFILE"
