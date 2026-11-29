@@ -238,10 +238,12 @@ namespace CrewExpendable
         }
 
         /// <summary>On the Company's counter, waiting to be sold.</summary>
-        internal bool OnCounter()
+        internal bool OnCounter() => OnCounter(transform);
+
+        internal static bool OnCounter(Transform item)
         {
-            var desk = transform.parent != null ? FindObjectOfType<DepositItemsDesk>() : null;
-            return desk != null && desk.deskObjectsContainer != null && transform.IsChildOf(desk.deskObjectsContainer.transform);
+            var desk = item.parent != null ? FindObjectOfType<DepositItemsDesk>() : null;
+            return desk != null && desk.deskObjectsContainer != null && item.IsChildOf(desk.deskObjectsContainer.transform);
         }
 
         void LieFlat()

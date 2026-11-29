@@ -11,6 +11,8 @@ namespace CrewExpendable
     [BepInDependency("evaisa.lethallib")]
     [BepInDependency("me.swipez.melonloader.morecompany", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("nine78.suittailor", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("KawaiiBone.Remnants", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("qwbarch.Mirage", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "nine78.crewexpendable", Name = "Crew Expendable", Version = "0.1.0";
@@ -23,7 +25,9 @@ namespace CrewExpendable
             C = new Cfg(Config);
             CrewBody.Register();
             CrewNote.Register();
-            new Harmony(Guid).PatchAll(typeof(Plugin).Assembly);
+            var harmony = new Harmony(Guid);
+            harmony.PatchAll(typeof(Plugin).Assembly);
+            RemnantsMod.Setup(harmony);
             var runner = new UnityEngine.GameObject("CrewExpendable.Runner");
             DontDestroyOnLoad(runner);
             runner.hideFlags = UnityEngine.HideFlags.HideAndDontSave;
@@ -49,6 +53,10 @@ namespace CrewExpendable
         public ConfigEntry<float> RaiseChance, RaiseDistance, RaiseDelay;
         public ConfigEntry<float> RiskBonus, PlainChance, OtherDeaths;
         public ConfigEntry<bool> MatchMonsters;
+        public ConfigEntry<LookFrom> MirageLook;
+        public ConfigEntry<bool> MirageRaise, MirageVoices, MirageLimit, MirageLetters;
+        public ConfigEntry<From> RemnantsBodies, RemnantsGear;
+        public ConfigEntry<bool> RemnantsLetters, RemnantsFamily, RemnantsRaise;
         public ConfigEntry<string> DeathsByMonster;
         public ConfigEntry<bool> Letters, Lore, LoreCanon, LoreGap, LoreTheory;
         public ConfigEntry<string> NotDangerous;
@@ -112,14 +120,28 @@ namespace CrewExpendable
             Prices = c.Bind(G, "Prices", "Ammo=60", "Prices to use for the draw instead of the real ones, such as  Ammo=60; Jetpack=1500.  Anything without a store price uses 100 times what it usually sells for, unless it's listed here.");
 
             const string M = "Mimics";
-            Raise = c.Bind(M, "RaiseBodies", true, "Mimics (Masked) that find a body can raise it as another mimic, which looks like the body did. Only bodies this mod added, never players'. With Mirage installed, Mirage decides how raised bodies look and sound.");
-            RaiseMax = I(M, "MaxRaised", 3, 0, 64, "The most bodies raised after one landing. Raised bodies are extra monsters, on top of the moon's own limits. With Mirage installed, its limit on mimics counts too.");
+            Raise = c.Bind(M, "RaiseBodies", true, "Mimics (Masked) that find a body can raise it as another mimic, which looks like the body did. Only bodies this mod added, never players'. With Mirage installed, see the settings under Mirage too.");
+            RaiseMax = I(M, "MaxRaised", 3, 0, 64, "The most bodies raised after one landing. Raised bodies are extra monsters, on top of the moon's own limits.");
             RaiseChance = F(M, "Chance", 0.5f, 0f, 1f, "The chance a mimic raises a body when it finds it. It can try the same body again after a minute.");
             RaiseDistance = F(M, "Distance", 5f, 1f, 30f, "How close a mimic has to be to find a body (m). It also has to see it.");
             RaiseDelay = F(M, "Delay", 4f, 0f, 60f, "How long after it's found a body gets up (seconds). Killing or stunning the mimic, or picking the body up, stops it.");
             RaiseInShip = c.Bind(M, "RaiseInShip", true, "Mimics can raise bodies in the ship. Only ever while it's landed.");
             RaisedCanRaise = c.Bind(M, "RaisedCanRaise", true, "Raised bodies can raise others, up to MaxRaised.");
             RaiseAnyBody = c.Bind(M, "RaiseDamagedBodies", false, "Bodies that are missing a head, cut in half or too burnt to show a suit can be raised too. They look whole again once they're up.");
+
+            const string X = "Mirage";
+            MirageRaise = c.Bind(X, "RaiseBodies", true, "Only matters with Mirage installed, like everything in this section. Mimics can raise bodies (RaiseBodies under Mimics has to be on too). If false, mimics are left entirely to Mirage.");
+            MirageLook = c.Bind(X, "LooksFrom", LookFrom.Mirage, "Who decides how a raised body looks. Mirage: the same as any other mimic, as Mirage is set up. CrewExpendable: it keeps its own suit and cosmetics.");
+            MirageVoices = c.Bind(X, "Voices", true, "Raised bodies can have the voices Mirage gives mimics. If false, raised bodies are silent; other mimics still talk.");
+            MirageLimit = c.Bind(X, "UseMiragesLimit", true, "Nothing is raised if there would be more mimics than Mirage allows. Mirage can still spawn more itself later. If false, only MaxRaised under Mimics counts.");
+            MirageLetters = c.Bind(X, "LettersCanPickMimics", false, "A found letter's warning can make the next monster a mimic, which changes how often they spawn. If false, that's left to Mirage, and letters only warn about mimics already waiting in a vent.");
+
+            const string Y = "Remnants";
+            RemnantsBodies = c.Bind(Y, "Bodies", From.Both, "Only matters with Remnants installed, like everything in this section. Whose bodies are used. If Remnants' bodies are used without its gear, they go where this mod's bodies would (its bodies normally go by its gear); with Both, half of those places get one of each mod's.");
+            RemnantsGear = c.Bind(Y, "Gear", From.Both, "Whose gear is found. Remnants' is scrap copies of store items; this mod's is the real items. This can't turn off Remnants' gear if its own 'Use legacy spawning' setting is on, as it's then part of the moon's normal scrap.");
+            RemnantsLetters = c.Bind(Y, "LettersByTheirBodies", true, "Remnants' bodies can have found letters near them too (with the same Chance).");
+            RemnantsFamily = c.Bind(Y, "FamilyLettersForTheirBodies", true, "Selling Remnants' bodies to the Company shows family letters too.");
+            RemnantsRaise = c.Bind(Y, "MimicsRaiseTheirBodies", true, "Mimics can raise Remnants' bodies too, with the same settings as this mod's.");
 
             const string N = "Found letters";
             NoteChance = F(N, "Chance", 0.5f, 0f, 1f, "The chance a body has a letter on the ground near it, to pick up and read. 0 = none.");

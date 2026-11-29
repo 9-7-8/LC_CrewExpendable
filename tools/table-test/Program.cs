@@ -54,6 +54,16 @@ Check("no kinds, or no weight, means plain", GearTable.PickKind(rng, 0, new()) =
 Check("a saved body keeps its kind", Enumerable.Range(0, 15).All(k => Enumerable.Range(0, 2000).All(_ => { int r = rng.Next(), s = GearTable.SeedWithKind(r, k); return s >= 0 && GearTable.KindInSeed(s) == k; }))
     && GearTable.KindInSeed(GearTable.SeedWithKind(rng.Next(), 15)) == -1 && GearTable.KindInSeed(GearTable.SeedWithKind(rng.Next(), -1)) == -1);
 
+// ---- with Remnants
+var choices = new[] { From.Both, From.CrewExpendable, From.Remnants };
+var combos = choices.SelectMany(b => choices.Select(g => (b, g, p: new Parts(true, b, g)))).ToList();
+Check("Remnants: each setting turns off only the other mod's", combos.All(x => x.p.OurBodies == (x.b != From.Remnants) && x.p.TheirBodies == (x.b != From.CrewExpendable) && x.p.OurGear == (x.g != From.Remnants) && x.p.TheirGear == (x.g != From.CrewExpendable)));
+Check("Remnants: its bodies always have somewhere to go", combos.Where(x => x.p.TheirBodies).All(x => x.p.TheirGear != x.p.WePlaceTheirs));
+Check("Remnants: gear always has a body to go by", combos.Where(x => x.p.OurGear).All(x => x.p.UsePlaces || x.p.GearByTheirs) && combos.All(x => !(x.p.UsePlaces && x.p.GearByTheirs)));
+double Theirs(Parts p) => Enumerable.Range(0, 1000).Average(i => p.TheirsHere(i / 1000.0) ? 1.0 : 0.0);
+Check("Remnants: whose body goes in our places", combos.All(x => Math.Abs(Theirs(x.p) - (!x.p.WePlaceTheirs ? 0 : x.p.OurBodies ? 0.5 : 1)) < 0.01));
+Check("Remnants: without it, the settings do nothing", choices.SelectMany(b => choices.Select(g => new Parts(false, b, g))).All(p => p.OurBodies && p.OurGear && !p.TheirBodies && !p.TheirGear && !p.GearByTheirs && !p.TheirsHere(0)));
+
 var pr = GearTable.ReadPrices("Ammo=60; Jet-pack = 1500 ;bad;Zap=x;Neg=-5;;A=B=7");
 Check("reads prices", pr.Count == 3 && pr["ammo"] == 60f && pr["jetpack"] == 1500f && pr["ab"] == 7f, string.Join(", ", pr.Select(k => $"{k.Key}={k.Value}")));
 Check("reads lists", GearTable.Names(" Zap gun; ;PRO-flashlight").SetEquals(new[] { "zapgun", "proflashlight" }));

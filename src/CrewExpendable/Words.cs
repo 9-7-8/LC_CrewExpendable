@@ -81,7 +81,7 @@ namespace CrewExpendable
         static List<GrabbableObject> Inside()
         {
             var nodes = (RoundManager.Instance.insideAINodes ?? new GameObject[0]).Where(n => n != null).Select(n => n.transform.position).ToList();
-            return Object.FindObjectsOfType<GrabbableObject>().Where(g => g != null && g.itemProperties != null && g.itemProperties.isScrap && !(g is CrewBody)
+            return Object.FindObjectsOfType<GrabbableObject>().Where(g => g != null && g.itemProperties != null && g.itemProperties.isScrap && !(g is CrewBody) && !RemnantsMod.IsBody(g)
                 && !(g is RagdollGrabbableObject) && !g.isHeld && !g.isHeldByEnemy && !g.isInShipRoom && !g.isInElevator && !g.deactivated && g.scrapValue > 0
                 && nodes.Any(n => (n - g.transform.position).sqrMagnitude < 900f)).ToList();
         }
@@ -126,8 +126,8 @@ namespace CrewExpendable
             {
                 var e = level.Enemies[i];
                 if (e?.enemyType == null || e.rarity <= 0 || !Dangerous(e.enemyType) || !NotOut(e.enemyType)) continue;
-                // Mirage decides how often mimics spawn, so a letter never picks one (it can still warn about one already in a vent)
-                if (Mirage.Installed && e.enemyType.enemyPrefab != null && e.enemyType.enemyPrefab.GetComponent<MaskedPlayerEnemy>() != null) continue;
+                // by default Mirage decides how often mimics spawn, so a letter never picks one (it can still warn about one already in a vent)
+                if (Mirage.PicksMimics && e.enemyType.enemyPrefab != null && e.enemyType.enemyPrefab.GetComponent<MaskedPlayerEnemy>() != null) continue;
                 if (rm.enemyRushIndex != -1 && rm.enemyRushIndex != i) continue; // a day with only one kind
                 if (!rm.InsideEnemyCannotBeSpawned(i, rm.currentEnemyPower)) could.Add(e);
             }
@@ -183,7 +183,7 @@ namespace CrewExpendable
                 bool sale = Sold;
                 Sold = false;
                 if (!sale || !Net.IsHost || !Plugin.C.Letters.Value || objectsSold == null) return;
-                int bodies = objectsSold.Count(g => g is CrewBody);
+                int bodies = objectsSold.Count(g => g is CrewBody || Plugin.C.RemnantsFamily.Value && RemnantsMod.IsBody(g));
                 if (bodies == 0) return;
                 var letters = Text.PickLetters(rng, Mathf.Min(bodies, Plugin.C.MaxLetters.Value), Plugin.C.LoreLetterChance.Value, Allowed);
                 Net.SendLetters(letters, Plugin.C.LetterSeconds.Value);

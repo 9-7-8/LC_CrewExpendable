@@ -221,6 +221,7 @@ namespace CrewExpendable
             yield return Notes();
             yield return Letters(bodies[0]);
             if (Environment.GetCommandLineArgs().Contains("--ce-mirage")) yield return RealMirage();
+            else if (Environment.GetCommandLineArgs().Contains("--ce-remnants")) yield return RealRemnants();
             else yield return Raising();
             Note("size: " + Size());
             // the same body, after being saved and loaded
@@ -570,6 +571,10 @@ namespace CrewExpendable
             int key = 0; var said = Words.WriteNote(true, true, false, ref key);
             Check("Mirage: (the game could have spawned a mimic, so the next check means something)", () => could ? null : "it couldn't");
             Check("Mirage: a letter never makes the next monster a mimic", () => Words.Promised == null && said.Contains("main entrance") ? null : $"promised {Words.Promised?.enemyName}: {said}");
+            c.MirageLetters.Value = true;
+            key = 0; said = Words.WriteNote(true, true, false, ref key);
+            Check("Mirage settings: LettersCanPickMimics lets a letter pick one", () => Mirage.SameKind(Words.Promised, type) && said.Contains("mask") ? null : $"promised {Words.Promised?.enemyName ?? "nothing"}: {said}");
+            c.MirageLetters.Value = false; Words.Promised = null;
             rm.allEnemyVents[0].occupied = true; rm.allEnemyVents[0].enemyType = type; type.numberSpawned = 1;
             key = 0; said = Words.WriteNote(true, true, false, ref key);
             Check("Mirage: a letter can warn about a mimic already in a vent", () => Words.Promised == null && said.Contains("mask") ? null : said);
@@ -579,9 +584,11 @@ namespace CrewExpendable
 
             // ---- raising
             var bodies = Object.FindObjectsOfType<CrewBody>().Where(Raise.CanRise).OrderByDescending(b => b.Look.Tailor != null).ToList();
-            Check("Mirage: two bodies that can be raised", () => bodies.Count >= 2 ? null : $"{bodies.Count}");
-            if (bodies.Count < 2) yield break;
+            Check("Mirage: three bodies that can be raised", () => bodies.Count >= 3 ? null : $"{bodies.Count}");
+            if (bodies.Count < 3) yield break;
             CrewBody one = bodies[0], two = bodies.Skip(1).OrderByDescending(b => Vector3.Distance(b.Middle, one.Middle)).First();
+            var three = bodies.Where(b => b != one && b != two).OrderByDescending(b => Mathf.Min(Vector3.Distance(b.Middle, one.Middle), Vector3.Distance(b.Middle, two.Middle))).First();
+            c.RaisedCanRaise.Value = false; // only the test's own mimic
             var look = one.Look;
             player.isInsideFactory = true;
             player.TeleportPlayer(one.Middle + new Vector3(1.5f, 0f, 1.5f));
@@ -637,10 +644,144 @@ namespace CrewExpendable
             yield return new WaitForSecondsRealtime(6f);
             Check("Mirage: no more are raised at its limit", () => Raise.Count == 1 && two != null ? null : $"{Raise.Count} raised, limit {Mirage.Limit(by.enemyType)}");
             int until = Raise.Count;
+            var twoLook = two != null ? two.Look : null;
+            c.MirageLook.Value = LookFrom.CrewExpendable; c.MirageVoices.Value = false;
             m.KillEnemyOnOwnerClient();
             yield return Until(() => Raise.Count > until, 10f);
             Check("Mirage: once one dies, another can be raised", () => m.isEnemyDead && until == 1 && Raise.Count == 2 ? null : $"dead {m.isEnemyDead}, {Raise.Count} raised");
+            yield return new WaitForSecondsRealtime(3f);
+            var own = Object.FindObjectsOfType<RaisedLook>().FirstOrDefault(r => r.Look != null);
+            var second = own != null ? own.GetComponent<MaskedPlayerEnemy>() : null;
+            Check("Mirage settings: LooksFrom CrewExpendable keeps the body's own look", () => second != null && twoLook != null && own.Right && own.Look.Suit == twoLook.Suit && own.Look.Tailor == twoLook.Tailor && second.mimickingPlayer == null
+                && Cosmetics.Worn(second.gameObject, false) == (twoLook.Cosmetics?.Count ?? 0) ? null : second == null ? "none has its own look" : $"right {own.Right}, copying {(second.mimickingPlayer == null ? "nobody" : "a player")}, {Cosmetics.Worn(second.gameObject, false)} cosmetics");
+            Object Copied(MaskedPlayerEnemy x) { var part = x == null ? null : Mirage.Copier(x); return part == null ? null : HarmonyLib.AccessTools.Field(part.GetType(), "mimickingPlayer")?.GetValue(part) as Object; }
+            Check("Mirage settings: Voices off stops only raised bodies' voices", () => second != null && Mirage.Copier(second) != null && Copied(second) == null && Copied(by) != null ? null : $"raised: {(Copied(second) == null ? "silent" : "can talk")}, the other mimic: {(Copied(by) == null ? "silent" : "can talk")}");
+            if (second != null) { Hold(second, second.transform.position); yield return Picture(second, "raised-mirage-own-look.png"); }
+            c.MirageLook.Value = LookFrom.Mirage; c.MirageVoices.Value = true;
+
+            // at the limit again
+            int so = Raise.Count;
+            player.TeleportPlayer(three.Middle + new Vector3(1.5f, 0f, 1.5f));
+            Hold(by, rm.GetNavMeshPosition(three.Middle, default, 5f));
+            c.MirageLimit.Value = false; c.MirageRaise.Value = false;
+            yield return new WaitForSecondsRealtime(5f);
+            Check("Mirage settings: RaiseBodies off raises none", () => Raise.Count == so ? null : $"{Raise.Count - so} raised");
+            c.MirageRaise.Value = true;
+            yield return Until(() => Raise.Count > so, 10f);
+            Check("Mirage settings: UseMiragesLimit off can go past its limit", () => Raise.Count == so + 1 ? null : $"{Raise.Count - so} raised");
+            c.MirageLimit.Value = true;
             c.RaiseChance.Value = 0f;
+        }
+
+        /// <summary>With the real Remnants: tries all 9 mixes of the Bodies and Gear settings, then its bodies' letters,
+        /// family letters and raising.</summary>
+        static IEnumerator RealRemnants()
+        {
+            var c = Plugin.C; var rm = RoundManager.Instance; var sor = StartOfRound.Instance; var player = sor.localPlayerController;
+            c.Config.SaveOnConfigSet = false;
+            c.RaiseChance.Value = 0f;
+            sor.allowLocalPlayerDeath = false;
+            Check("Remnants is really here, and is the version the settings work with", () => RemnantsMod.Installed ? null : "no");
+            if (!RemnantsMod.Installed) yield break;
+            c.NoteChance.Value = 1f; c.Extra.Value = ""; // every body has a letter; only store gear, so scrap copies can be told apart
+            c.One.Value = 1f; c.Two.Value = c.Three.Value = c.Four.Value = 0f; c.FarBonus.Value = 0f; // and exactly one piece of gear
+            c.SmallInterior.Value = 0; c.LargeInterior.Value = 1; c.Spread.Value = 0f;
+            var store = new HashSet<string>(Object.FindObjectOfType<Terminal>().buyableItemsList.Where(i => i != null).Select(i => i.itemName));
+            var nodes = rm.insideAINodes.Select(n => n.transform.position).ToList();
+
+            foreach (From bodies in Enum.GetValues(typeof(From)))
+                foreach (From gear in Enum.GetValues(typeof(From)))
+                {
+                    foreach (var b in Object.FindObjectsOfType<CrewBody>().Where(b => b.IsSpawned)) b.NetworkObject.Despawn(true);
+                    foreach (var n in Object.FindObjectsOfType<CrewNote>().Where(n => n.IsSpawned)) n.NetworkObject.Despawn(true);
+                    foreach (var b in RemnantsMod.Bodies()) b.NetworkObject.Despawn(true);
+                    yield return null;
+                    c.RemnantsBodies.Value = bodies; c.RemnantsGear.Value = gear;
+                    var parts = RemnantsMod.Parts;
+                    var before = new HashSet<GrabbableObject>(Object.FindObjectsOfType<GrabbableObject>());
+                    Exception error = null;
+                    try
+                    {
+                        RemnantsMod.TheirGearStep();                                                                // what Remnants does on landing:
+                        if (parts.TheirGear) RemnantsMod.Place(new List<Vector3> { nodes[0], nodes[nodes.Count / 2] }); // its gear, then bodies by some of it
+                        Spawner.Place();
+                    }
+                    catch (Exception e) { error = e; }
+                    yield return new WaitForSecondsRealtime(1f);
+                    int our = Object.FindObjectsOfType<CrewBody>().Length, their = RemnantsMod.Bodies().Count, letters = Object.FindObjectsOfType<CrewNote>().Length;
+                    var made = Object.FindObjectsOfType<GrabbableObject>().Where(g => !before.Contains(g) && g.itemProperties != null && store.Contains(g.itemProperties.itemName)).ToList();
+                    int ourGear = made.Count(g => !g.itemProperties.isScrap), theirGear = made.Count(g => g.itemProperties.isScrap);
+                    int wantGear = !parts.OurGear ? 0 : parts.GearByTheirs ? their : parts.WePlaceTheirs ? our + their : our;
+                    Note($"Remnants, bodies {bodies}, gear {gear}: {our} of our bodies, {their} of theirs; {ourGear} of our gear, {theirGear} of theirs; {letters} letters");
+                    Check($"Remnants: bodies {bodies}, gear {gear}", () => error != null ? error.Message
+                        : our > 0 != parts.OurBodies ? $"{our} of our bodies" : their > 0 != parts.TheirBodies ? $"{their} of its bodies"
+                        : theirGear > 0 != parts.TheirGear ? $"{theirGear} of its gear" : ourGear != wantGear ? $"{ourGear} of our gear, not {wantGear}"
+                        : letters != our + their ? $"{letters} letters for {our + their} bodies" : null);
+                }
+
+            // letters by its bodies can be turned off
+            foreach (var n in Object.FindObjectsOfType<CrewNote>().Where(n => n.IsSpawned)) n.NetworkObject.Despawn(true);
+            yield return null;
+            c.RemnantsBodies.Value = From.Remnants; c.RemnantsGear.Value = From.Remnants; c.RemnantsLetters.Value = false;
+            RemnantsMod.Place(new List<Vector3> { nodes[0] });
+            Spawner.Place();
+            yield return null;
+            Check("Remnants: LettersByTheirBodies off leaves none", () => RemnantsMod.Bodies().Count > 0 && Object.FindObjectsOfType<CrewNote>().Length == 0 ? null : $"{Object.FindObjectsOfType<CrewNote>().Length} letters, {RemnantsMod.Bodies().Count} bodies");
+            c.RemnantsLetters.Value = true;
+
+            // family letters
+            var sold = RemnantsMod.Bodies().Select(b => b.GetComponent<GrabbableObject>()).FirstOrDefault(g => g != null);
+            Check("Remnants: one of its bodies can be sold", () => sold != null ? null : "none can be picked up");
+            if (sold != null)
+            {
+                var credits = Object.FindObjectOfType<Terminal>().groupCredits;
+                c.RemnantsFamily.Value = false; Words.Sold = true;
+                HUDManager.Instance.DisplayCreditsEarning(1, new[] { sold }, credits);
+                yield return Until(() => Paper.Letter.Showing, 11f);
+                Check("Remnants: FamilyLettersForTheirBodies off shows none", () => Paper.Letter.Showing ? "there was one" : null);
+                c.RemnantsFamily.Value = true; Words.Sold = true;
+                HUDManager.Instance.DisplayCreditsEarning(1, new[] { sold }, credits);
+                yield return Until(() => Paper.Letter.Showing, 12f);
+                Check("Remnants: selling its body shows a family letter", () => Paper.Letter.Showing ? null : "no letter");
+                yield return Until(() => !Paper.Letter.Showing, 15f);
+            }
+
+            // raising
+            var spot = rm.GetNavMeshPosition(nodes[nodes.Count / 3], default, 5f);
+            player.isInsideFactory = true;
+            player.TeleportPlayer(spot + new Vector3(1.5f, 0f, 1.5f));
+            foreach (var b in RemnantsMod.Bodies()) b.NetworkObject.Despawn(true);
+            NetworkBehaviour plain = null;
+            for (int i = 0; i < 25 && plain == null; i++) // its kinds of body are random, and only the plain one can be raised
+            {
+                RemnantsMod.Place(new List<Vector3> { spot });
+                yield return null;
+                plain = RemnantsMod.Bodies().FirstOrDefault(RemnantsMod.CanRise);
+                foreach (var b in RemnantsMod.Bodies().Where(b => b != plain)) b.NetworkObject.Despawn(true);
+            }
+            Check("Remnants: one of its plain bodies can be raised", () => plain != null ? null : "none came up in 25 tries");
+            if (plain == null) yield break;
+            yield return new WaitForSecondsRealtime(4f); // it settles
+            c.RemnantsRaise.Value = false;
+            Check("Remnants: MimicsRaiseTheirBodies off stops that", () => RemnantsMod.CanRise(plain) ? "it could still be raised" : null);
+            c.RemnantsRaise.Value = true;
+            var suit = RemnantsMod.LookOf(plain).Suit;
+            var type = Resources.FindObjectsOfTypeAll<EnemyType>().First(e => e.enemyName == "Masked" && e.enemyPrefab != null);
+            var near = rm.GetNavMeshPosition(plain.transform.position, default, 5f);
+            NetworkObjectReference madeMimic = rm.SpawnEnemyGameObject(near, 0f, -1, type);
+            madeMimic.TryGet(out var no);
+            var by = no.GetComponent<MaskedPlayerEnemy>();
+            yield return new WaitForSecondsRealtime(1.5f);
+            Hold(by, near);
+            Raise.NewLanding();
+            c.RaiseMax.Value = 1; c.RaiseDelay.Value = 1f; c.RaiseChance.Value = 1f;
+            yield return Until(() => Raise.Count > 0, 12f);
+            c.RaiseChance.Value = 0f;
+            yield return new WaitForSecondsRealtime(2f);
+            var up = Object.FindObjectsOfType<RaisedLook>().FirstOrDefault();
+            Check("Remnants: a mimic raises its body, in the same suit", () => Raise.Count == 1 && plain == null && up != null && up.Right && up.Look.Suit == suit ? null
+                : $"{Raise.Count} raised, body {(plain == null ? "gone" : "still there")}, suit {(up == null ? "none" : up.Look?.Suit)}, not {suit}");
+            if (up != null) { Hold(up.GetComponent<MaskedPlayerEnemy>(), up.transform.position); yield return Picture(up.GetComponent<MaskedPlayerEnemy>(), "raised-remnants.png"); }
         }
 
         /// <summary>Keeps a mimic in one place.</summary>
