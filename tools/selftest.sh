@@ -2,12 +2,13 @@
 # Runs Crew Expendable's in-game self-test: starts Lethal Company through Steam with a test profile and
 # --ce-selftest, waits for the mod to write its results and quit, then prints them.
 # Never runs while the game is already open (someone may be playing).
-# Usage: sh tools/selftest.sh [profile] [mods|mirage|remnants|rnd|plain] [moon] [measure]   (default CE-SelfTest: only Crew Expendable and LethalLib, so other mods can't skew it)
+# Usage: sh tools/selftest.sh [profile] [mods|mirage|remnants|rnd|pack|plain] [moon] [measure]   (default CE-SelfTest: only Crew Expendable and LethalLib, so other mods can't skew it)
 PROFILE="${1:-CE-SelfTest}"
 EXTRA=""; [ "$2" = "mods" ] && EXTRA="--ce-withmods"   # expects MoreCompany and Suit Tailor in the profile
 [ "$2" = "mirage" ] && EXTRA="--ce-withmods --ce-mirage"   # expects Mirage (and what it needs) in the profile too
 [ "$2" = "remnants" ] && EXTRA="--ce-withmods --ce-remnants"   # expects Remnants in the profile too
 [ "$2" = "rnd" ] && EXTRA="--ce-withmods --ce-rnd"   # expects Company R&D 0.5.2 or later in the profile too
+[ "$2" = "pack" ] && EXTRA="--ce-withmods --ce-pack"   # a copy of a whole modpack, which takes much longer to load
 [ "$4" = "measure" ] && EXTRA="$EXTRA --ce-measure"   # then visits five moons and measures their interiors
 [ -n "$3" ] && EXTRA="$EXTRA --ce-moon=$3"      # a scene name, like Level8Titan
 BASE="$APPDATA/Thunderstore Mod Manager/DataFolder/LethalCompany/profiles/$PROFILE"
@@ -29,7 +30,8 @@ echo "Starting Lethal Company ($PROFILE) for the self-test..."
 # wait for the game to start, then for the results (the mod gives up and quits by itself after 10 minutes)
 for i in $(seq 1 60); do running && break; sleep 2; done
 running || { echo "The game didn't start."; exit 1; }
-for i in $(seq 1 480); do
+TRIES=480; [ "$2" = "pack" ] && TRIES=960
+for i in $(seq 1 $TRIES); do
   if [ -f "$RESULTS" ] && ! head -1 "$RESULTS" | grep -q '^RUNNING'; then break; fi
   running || break
   sleep 2

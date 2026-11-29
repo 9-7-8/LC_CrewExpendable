@@ -35,10 +35,13 @@ namespace CrewExpendable
             runner.StartCoroutine(Watchdog());
         }
 
+        /// <summary>A whole modpack, which takes much longer to load.</summary>
+        static bool Pack => Environment.GetCommandLineArgs().Contains("--ce-pack");
+
         static IEnumerator Watchdog()
         {
-            yield return new WaitForSecondsRealtime(840f);
-            if (!done) { Check("finishes within 14 minutes", () => "still running"); Finish(); }
+            yield return new WaitForSecondsRealtime(Pack ? 1740f : 840f);
+            if (!done) { Check($"finishes within {(Pack ? 29 : 14)} minutes", () => "still running"); Finish(); }
         }
 
         /// <summary>Runs the steps (and any inside them), so an error ends the test with a result instead of hanging.</summary>
@@ -77,18 +80,18 @@ namespace CrewExpendable
         static IEnumerator Run()
         {
             PreInitSceneScript pre = null;
-            yield return Until(() => (pre = Object.FindObjectOfType<PreInitSceneScript>()) != null, 60f);
+            yield return Until(() => (pre = Object.FindObjectOfType<PreInitSceneScript>()) != null, Pack ? 600f : 60f);
             if (pre == null) { Check("launch screen", () => "never appeared"); yield break; }
             yield return new WaitForSecondsRealtime(2f);
             pre.ChooseLaunchOption(false); // LAN
             MenuManager menu = null;
-            yield return Until(() => (menu = Object.FindObjectOfType<MenuManager>()) != null && !menu.isInitScene && GameNetworkManager.Instance != null, 60f);
+            yield return Until(() => (menu = Object.FindObjectOfType<MenuManager>()) != null && !menu.isInitScene && GameNetworkManager.Instance != null, Pack ? 240f : 60f);
             yield return new WaitForSecondsRealtime(3f);
             DeleteTestSave();
             GameNetworkManager.Instance.currentSaveFileName = SaveName;
             GameNetworkManager.Instance.lobbyHostSettings = new HostSettings("CE self-test", false);
             GameNetworkManager.Instance.StartHost();
-            yield return Until(() => StartOfRound.Instance?.localPlayerController != null && StartOfRound.Instance.inShipPhase && TimeOfDay.Instance != null, 90f);
+            yield return Until(() => StartOfRound.Instance?.localPlayerController != null && StartOfRound.Instance.inShipPhase && TimeOfDay.Instance != null, Pack ? 300f : 90f);
             var sor = StartOfRound.Instance;
             Check("in the ship as host", () => sor?.localPlayerController != null && Net.IsHost ? null : "not in the ship");
             if (sor?.localPlayerController == null) yield break;
@@ -156,7 +159,7 @@ namespace CrewExpendable
                 yield return new WaitForSecondsRealtime(12f);
             }
             sor.StartGameServerRpc();
-            yield return Until(() => sor.shipHasLanded && RoundManager.Instance.dungeonCompletedGenerating, 150f);
+            yield return Until(() => sor.shipHasLanded && RoundManager.Instance.dungeonCompletedGenerating, Pack ? 300f : 150f);
             Plugin.C.SmallInterior.Value = small; Plugin.C.LargeInterior.Value = large; Plugin.C.Spread.Value = spread;
             Check("land on " + scene, () => sor.shipHasLanded ? null : "didn't land");
             if (!sor.shipHasLanded) yield break;
@@ -251,7 +254,8 @@ namespace CrewExpendable
                 return again.Suit == first.Look.Suit && again.Kind == first.Look.Kind && again.Flies == first.Look.Flies && again.Tailor == first.Look.Tailor && (again.Cosmetics ?? new List<string>()).SequenceEqual(first.Look.Cosmetics ?? new List<string>()) ? null : "it changed";
             });
             if (Environment.GetCommandLineArgs().Contains("--ce-rnd")) yield return RealRnD();
-            if (Environment.GetCommandLineArgs().Contains("--ce-mirage")) yield return RealMirage();
+            if (Pack) yield return RealPack();
+            else if (Environment.GetCommandLineArgs().Contains("--ce-mirage")) yield return RealMirage();
             else if (Environment.GetCommandLineArgs().Contains("--ce-remnants")) yield return RealRemnants();
             else yield return Raising();
             Note("size: " + Size());
@@ -694,6 +698,97 @@ namespace CrewExpendable
             Check("Mirage settings: UseMiragesLimit off can go past its limit", () => Raise.Count == so + 1 ? null : $"{Raise.Count - so} raised");
             c.MirageLimit.Value = true;
             c.RaiseChance.Value = 0f;
+        }
+
+        /// <summary>With a whole modpack: every item in ExtraItems is there and can be placed, the heavy guns can be held
+        /// and used without errors, and a mimic can still raise a body. It can't judge how the guns look or feel.</summary>
+        static IEnumerator RealPack()
+        {
+            var c = Plugin.C; var rm = RoundManager.Instance; var sor = StartOfRound.Instance; var p = sor.localPlayerController;
+            c.Config.SaveOnConfigSet = false;
+            c.RaiseChance.Value = 0f;
+            sor.allowLocalPlayerDeath = false;
+            Note($"{BepInEx.Bootstrap.Chainloader.PluginInfos.Count} plugins, {sor.allItemsList.itemsList.Count} items, {sor.levels.Length} moons");
+            var rows = Spawner.Table().Rows;
+            var wanted = c.Extra.Value.Split(';').Select(n => n.Trim()).Where(n => n != "").ToList();
+            var there = new List<string>(); var missing = new List<string>();
+            foreach (var n in wanted)
+            {
+                var row = rows.FirstOrDefault(r => GearTable.Norm(r.Name) == GearTable.Norm(n));
+                if (row == null) { missing.Add(n); continue; }
+                there.Add(row.Name);
+                var item = Spawner.Chosen[GearTable.Norm(n)];
+                Note($"extra item: {row.Name} ${row.Price:0} = {row.Tickets}, {item.spawnPrefab.GetComponent<GrabbableObject>()?.GetType().FullName}");
+            }
+            Check("pack: every extra item is there", () => missing.Count == 0 ? null : "missing: " + string.Join(", ", missing));
+            Check("pack: the Bomb is the one that can be used", () => Spawner.Chosen.TryGetValue("bomb", out var bomb) && bomb.spawnPrefab.GetComponent<GrabbableObject>().GetType() != typeof(PhysicsProp) ? null : "it isn't");
+
+            var problems = new List<string>();
+            Application.LogCallback listen = (msg, stack, type) => { if (type == LogType.Exception) problems.Add(msg.Split('\n')[0] + " | " + (stack ?? "").Split('\n').FirstOrDefault()?.Trim()); };
+            var at = rm.insideAINodes.Select(n => n.transform.position).OrderBy(n => Vector3.Distance(n, p.transform.position)).First();
+            p.isInsideFactory = true;
+            p.TeleportPlayer(at + new Vector3(0.6f, 0f, 0f));
+            yield return new WaitForSecondsRealtime(1.5f);
+            var guns = new[] { "chaingun", "flamethrower", "grenadelauncher", "nailgun", "rocketlauncher" };
+            var bad = new List<string>();
+            foreach (var name in there)
+            {
+                var had = new HashSet<GrabbableObject>(Object.FindObjectsOfType<GrabbableObject>());
+                problems.Clear();
+                Application.logMessageReceived += listen;
+                bool ok = Spawner.TestGear(name, at);
+                yield return new WaitForSecondsRealtime(1.5f);
+                var made = Object.FindObjectsOfType<GrabbableObject>().FirstOrDefault(g => !had.Contains(g) && g.itemProperties == Spawner.Chosen[GearTable.Norm(name)]);
+                if (!ok || made == null || !made.IsSpawned) bad.Add(name + " wasn't placed");
+                else if (problems.Count > 0) bad.Add($"{name}: {problems[0]}");
+                if (made != null && guns.Contains(GearTable.Norm(name)))
+                {
+                    problems.Clear();
+                    p.TeleportPlayer(made.transform.position + new Vector3(0.6f, 0f, 0f));
+                    yield return new WaitForSecondsRealtime(1f);
+                    yield return Grab(made);
+                    bool held = p.currentlyHeldObjectServer == made;
+                    if (held)
+                    {
+                        yield return new WaitForSecondsRealtime(1.5f);
+                        made.UseItemOnClient(true);
+                        yield return new WaitForSecondsRealtime(1f);
+                        if (made != null && made.isHeld) made.UseItemOnClient(false);
+                        yield return new WaitForSecondsRealtime(1f);
+                        if (p.currentlyHeldObjectServer != null) p.DiscardHeldObject();
+                        yield return new WaitForSecondsRealtime(1f);
+                    }
+                    Note($"heavy gun: {name}: {(held ? "picked up and used" : "COULDN'T BE PICKED UP")}, {(problems.Count == 0 ? "no errors" : problems.Count + " errors, first: " + problems[0])}");
+                }
+                Application.logMessageReceived -= listen;
+                if (made != null && made.IsSpawned) made.NetworkObject.Despawn(true);
+                yield return null;
+            }
+            Check($"pack: all {there.Count} extra items there can be placed without errors", () => bad.Count == 0 ? null : string.Join("; ", bad));
+
+            // a mimic raises a body with everything else loaded; here Mirage decides how it looks
+            var body = Object.FindObjectsOfType<CrewBody>().FirstOrDefault(Raise.CanRise);
+            var type = Resources.FindObjectsOfTypeAll<EnemyType>().FirstOrDefault(e => e.enemyName == "Masked" && e.enemyPrefab != null);
+            Check("pack: a body that can be raised, and a mimic", () => body != null && type != null ? null : "no");
+            if (body == null || type == null) yield break;
+            c.MirageLimit.Value = false; // other mimics may already be about
+            var spot = rm.GetNavMeshPosition(body.Middle, default, 5f);
+            p.TeleportPlayer(body.Middle + new Vector3(1.5f, 0f, 1.5f));
+            yield return new WaitForSecondsRealtime(1f);
+            NetworkObjectReference madeMimic = rm.SpawnEnemyGameObject(spot, 0f, -1, type);
+            madeMimic.TryGet(out var no);
+            var by = no.GetComponent<MaskedPlayerEnemy>();
+            yield return new WaitForSecondsRealtime(2f);
+            Hold(by, spot);
+            Raise.NewLanding();
+            c.RaiseMax.Value = 1; c.RaiseDelay.Value = 1f; c.RaiseChance.Value = 1f;
+            yield return Until(() => Raise.Count > 0, 20f);
+            c.RaiseChance.Value = 0f;
+            yield return new WaitForSecondsRealtime(3f);
+            var up = Object.FindObjectsOfType<RaisedLook>().Select(r => r.GetComponent<MaskedPlayerEnemy>()).FirstOrDefault(x => x != null && !x.isEnemyDead);
+            Check("pack: a mimic raises a body, and it can be seen", () => Raise.Count == 1 && body == null && up != null && up.enemyEnabled && up.rendererLOD0.enabled ? null
+                : $"{Raise.Count} raised, body {(body == null ? "gone" : "still there")}, mimic {(up == null ? "missing" : up.enemyEnabled ? "visible" : "invisible")}");
+            if (up != null) { Hold(up, up.transform.position); yield return Picture(up, "raised-pack.png"); }
         }
 
         /// <summary>With the real Company R&D: which gear can be found, its prices, and that only battery guns get charge.</summary>
