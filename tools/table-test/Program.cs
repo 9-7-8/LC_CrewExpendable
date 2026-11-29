@@ -39,6 +39,21 @@ Check("bodies: always 0-16, and more in bigger interiors", new[] { 0, 20, 60, 11
     && B(20).Average() < B(60).Average() && B(60).Average() < B(110).Average() && B(110).Average() < B(200).Average(), string.Join(", ", new[] { 20, 60, 110, 200 }.Select(x => $"{x}: {B(x).Average():0.0}")));
 Check("bodies: a maximum of 0 means none", GearTable.Bodies(rng, 999, 20, 200, 0, 1f, 1f) == 0);
 
+// ---- moons: risk, amounts and kinds of body
+Check("risk levels", new[] { "D", "C", "b", "A", "S", "S+", " S++ " }.Select(GearTable.RiskStep).SequenceEqual(new[] { 0, 1, 2, 3, 4, 5, 6 }) && new[] { null, "", "Safe", "???", "Unknown" }.All(r => GearTable.RiskStep(r) == 0));
+double Avg(int max, float amount) => Enumerable.Range(0, 20000).Average(_ => GearTable.Bodies(rng, 110, 20, 200, max, 1f, 0.25f, amount));
+Check("riskier moons and higher amounts get more, 0 gets none", Avg(16, 1.5f) > Avg(16, 1f) * 1.3 && Avg(16, 0.5f) < Avg(16, 1f) * 0.7 && Avg(16, 0f) == 0, $"{Avg(16, 0.5f):0.0}, {Avg(16, 1f):0.0}, {Avg(16, 1.5f):0.0}");
+Check("never more than the most, whatever the amount", Enumerable.Range(0, 20000).All(_ => GearTable.Bodies(rng, 999, 20, 200, 5, 1f, 1f, 10f) <= 5));
+Check("setting names", GearTable.SettingName("8 Titan") == "8 Titan" && GearTable.SettingName(" [Bad]=\"moon's\"\\\n ") == "Badmoons" && GearTable.SettingName(null) == "", GearTable.SettingName(" [Bad]=\"moon's\"\\\n "));
+var pairs = GearTable.ReadPairs("Girl=HeadBurst; Red Locust Bees = Electrocuted;bad;=x;a=b=c;Girl=Spring");
+Check("reads which monster leaves which body", pairs.Count == 3 && pairs[1] == ("redlocustbees", "electrocuted") && pairs.Count(p => p.key == "girl") == 2, string.Join(", ", pairs));
+var kindsHere = new System.Collections.Generic.List<(int kind, double weight)> { (1, 0.3), (2, 0.1), (3, 0.0) };
+var got = Enumerable.Range(0, N).Select(_ => GearTable.PickKind(rng, 0.5, kindsHere)).GroupBy(k => k).ToDictionary(g => g.Key, g => g.Count() / (double)N);
+Check("kinds of body follow their weights, half plain", Math.Abs(got[0] - 0.5) < 0.005 && Math.Abs(got[1] - 0.375) < 0.005 && Math.Abs(got[2] - 0.125) < 0.005 && !got.ContainsKey(3), string.Join(", ", got.OrderBy(k => k.Key).Select(k => $"{k.Key}: {k.Value:P1}")));
+Check("no kinds, or no weight, means plain", GearTable.PickKind(rng, 0, new()) == 0 && Enumerable.Range(0, 1000).All(_ => GearTable.PickKind(rng, 0, new() { (4, 0.0) }) == 0));
+Check("a saved body keeps its kind", Enumerable.Range(0, 15).All(k => Enumerable.Range(0, 2000).All(_ => { int r = rng.Next(), s = GearTable.SeedWithKind(r, k); return s >= 0 && GearTable.KindInSeed(s) == k; }))
+    && GearTable.KindInSeed(GearTable.SeedWithKind(rng.Next(), 15)) == -1 && GearTable.KindInSeed(GearTable.SeedWithKind(rng.Next(), -1)) == -1);
+
 var pr = GearTable.ReadPrices("Ammo=60; Jet-pack = 1500 ;bad;Zap=x;Neg=-5;;A=B=7");
 Check("reads prices", pr.Count == 3 && pr["ammo"] == 60f && pr["jetpack"] == 1500f && pr["ab"] == 7f, string.Join(", ", pr.Select(k => $"{k.Key}={k.Value}")));
 Check("reads lists", GearTable.Names(" Zap gun; ;PRO-flashlight").SetEquals(new[] { "zapgun", "proflashlight" }));

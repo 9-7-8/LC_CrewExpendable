@@ -175,6 +175,23 @@ namespace CrewExpendable
                 Check("Suit Tailor: every one is painted, and different designs look different", () => Bad(tailored, b => Skin(b).sharedMaterial?.name?.StartsWith("SuitTailor") == true ? null : $"wears {Skin(b).sharedMaterial?.name}")
                     ?? (tailored.Select(b => b.Look.Tailor).Distinct().Count() > 1 && tailored.Select(b => Skin(b).sharedMaterial).Distinct().Count() == 1 ? "all the same material" : null));
             }
+            Check("moons: every one with an interior has its own settings", () =>
+            {
+                var keys = Plugin.C.Config.Keys.Where(k => k.Section == "Moons").Select(k => k.Key).ToList();
+                var without = sor.levels.Where(l => l.spawnEnemiesAndScrap && !(keys.Contains(GearTable.SettingName(l.PlanetName) + " amount") && keys.Contains(GearTable.SettingName(l.PlanetName) + " most"))).Select(l => l.PlanetName).ToList();
+                return without.Count > 0 ? string.Join(", ", without) : keys.Any(k => k.Contains("Gordion")) ? "the Company has them" : null;
+            });
+            Note("risk: " + string.Join(", ", sor.levels.Select(l => $"{l.PlanetName} {l.riskLevel} ({Moons.For(l).amount:0.##}x)")));
+            foreach (var l in sor.levels.Where(l => l.spawnEnemiesAndScrap))
+                Note($"kinds of body on {l.PlanetName}: " + string.Join(", ", Moons.Deaths(l).OrderByDescending(d => d.weight).Select(d => $"{sor.playerRagdolls[d.kind].name.Replace("PlayerRagdoll", "").Replace(" Variant", "")} {d.weight:0.##}")));
+            Check("kinds of body: every one in the settings is a real kind, and every monster is in the game", () =>
+            {
+                var names = Looks.Unusual().Select(k => GearTable.Norm(sor.playerRagdolls[k].name)).ToList();
+                var monsters = new HashSet<string>(Resources.FindObjectsOfTypeAll<EnemyType>().Select(e => GearTable.Norm(e.enemyName)));
+                var bad = GearTable.ReadPairs(Plugin.C.DeathsByMonster.Value).Where(x => !names.Any(n => n.Contains(x.value)) || !monsters.Contains(x.key)).ToList();
+                return bad.Count == 0 ? null : string.Join(", ", bad);
+            });
+            Check("kinds of body: the one chosen for the moon is the one it has", () => Bad(bodies, b => b.Look == null || GearTable.KindInSeed(b.Look.Seed) == b.Look.Kind ? null : $"kind {b.Look.Kind}, chosen {GearTable.KindInSeed(b.Look.Seed)}"));
             Check("nobody wears the plain Tailored Suit", () => Bad(bodies, b => b.Look?.Suit == "Tailored Suit" ? "does" : null));
             Note("cosmetics and designs: " + string.Join("; ", bodies.Select((b, i) => $"#{i} {(b.Look?.Tailor != null ? "design" : "suit")}, {b.Look?.Cosmetics?.Count ?? 0} cosmetics")));
             Note("looks: " + string.Join("; ", bodies.Select(b => $"kind {b.Look?.Kind} in {b.Look?.Suit}, flies {b.Look?.Flies}")));

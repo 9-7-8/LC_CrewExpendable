@@ -50,13 +50,46 @@ namespace CrewExpendable
             (float)rng.NextDouble() * max * (1f + (farShare - 1f) * Clamp01(distance));
 
         /// <summary>How many bodies an interior of this size gets.</summary>
-        public static int Bodies(Random rng, int size, int small, int large, int max, float curve, float spread)
+        public static int Bodies(Random rng, int size, int small, int large, int max, float curve, float spread, float amount = 1f)
         {
-            if (max <= 0) return 0;
+            if (max <= 0 || amount <= 0f) return 0;
             float t = large <= small ? (size >= large ? 1f : 0f) : Clamp01((size - small) / (float)(large - small));
-            double middle = Math.Pow(t, curve) * max, off = (rng.NextDouble() * 2.0 - 1.0) * spread * max;
+            double middle = Math.Min(max, Math.Pow(t, curve) * max * amount), off = (rng.NextDouble() * 2.0 - 1.0) * spread * max;
             return Math.Max(0, Math.Min(max, (int)Math.Round(middle + off)));
         }
+
+        /// <summary>How many steps above the safest risk level (D) this is. Anything else, such as a modded moon's own
+        /// label, counts as 0.</summary>
+        public static int RiskStep(string risk)
+        {
+            int i = Array.IndexOf(new[] { "D", "C", "B", "A", "S", "S+", "S++", "S+++" }, (risk ?? "").Trim().ToUpperInvariant());
+            return Math.Max(0, i);
+        }
+
+        /// <summary>A moon's name without anything the config file can't have in a setting's name.</summary>
+        public static string SettingName(string moon) =>
+            new string((moon ?? "").Where(ch => !char.IsControl(ch) && "=\"'[]\\".IndexOf(ch) < 0).ToArray()).Trim();
+
+        /// <summary>Reads "Girl=HeadBurst; Spring=Spring", tidied with Norm. The same name can be there more than once.</summary>
+        public static List<(string key, string value)> ReadPairs(string list) =>
+            (list ?? "").Split(';').Select(p => p.Split('=')).Where(p => p.Length == 2)
+                .Select(p => (key: Norm(p[0]), value: Norm(p[1]))).Where(p => p.key != "" && p.value != "").ToList();
+
+        /// <summary>The kind of body: plain (0) this often, otherwise one of these by weight.</summary>
+        public static int PickKind(Random rng, double plain, List<(int kind, double weight)> kinds)
+        {
+            bool isPlain = rng.NextDouble() < plain;
+            double roll = rng.NextDouble() * kinds.Sum(k => k.weight);
+            if (isPlain) return 0;
+            foreach (var k in kinds) if ((roll -= k.weight) < 0) return k.kind;
+            return 0; // none, or they all have no weight
+        }
+
+        // A saved body is one number, which also has its kind: that depends on the moon it was found on, and it may be loaded
+        // at another. The top 4 bits are the kind + 1 (0: not chosen), and the other 27 choose the rest of its look.
+        const int SeedBits = 27;
+        public static int SeedWithKind(int seed, int kind) => (seed & ((1 << SeedBits) - 1)) | (kind >= 0 && kind < 15 ? kind + 1 : 0) << SeedBits;
+        public static int KindInSeed(int seed) => (seed >> SeedBits & 15) - 1;
 
         public static float Clamp01(float v) => v < 0f ? 0f : v > 1f ? 1f : v;
         public static string Norm(string s) => new string((s ?? "").ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());

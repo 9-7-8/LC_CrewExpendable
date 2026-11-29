@@ -410,6 +410,6 @@ namespace CrewExpendable
     [HarmonyPatch(typeof(StartOfRound), "Start")]
     internal static class StartPatch
     {
-        static void Postfix() { Net.Init(); CrewBody.Borrow(); CrewNote.Borrow(); StartOfRound.Instance.StartCoroutine(Raise.Watch()); LetterLog.Begin(); }
+        static void Postfix() { Net.Init(); CrewBody.Borrow(); CrewNote.Borrow(); StartOfRound.Instance.StartCoroutine(Raise.Watch()); LetterLog.Begin(); Moons.AddSettings(); }
     }
 }

@@ -47,6 +47,9 @@ namespace CrewExpendable
         public ConfigEntry<int> MaxLetters, RaiseMax;
         public ConfigEntry<bool> Raise, RaiseInShip, RaisedCanRaise, RaiseAnyBody, KeepOnTerminal;
         public ConfigEntry<float> RaiseChance, RaiseDistance, RaiseDelay;
+        public ConfigEntry<float> RiskBonus, PlainChance, OtherDeaths;
+        public ConfigEntry<bool> MatchMonsters;
+        public ConfigEntry<string> DeathsByMonster;
         public ConfigEntry<bool> Letters, Lore, LoreCanon, LoreGap, LoreTheory;
         public ConfigEntry<string> NotDangerous;
         public ConfigEntry<bool> LockedSuits, Variants, SavedSuits;
@@ -67,6 +70,7 @@ namespace CrewExpendable
             LargeInterior = I(B, "LargeInterior", 8000, 1, 100000, "Interiors with this much floor (m2) or more get about MaxBodies.");
             SizeCurve = F(B, "SizeCurve", 1f, 0.1f, 5f, "How the number grows between those sizes. 1 = evenly, above 1 = fewer in medium interiors, below 1 = more.");
             Spread = F(B, "Spread", 0.25f, 0f, 1f, "How random the number is, as a share of MaxBodies. 0 = always the same for the same size.");
+            RiskBonus = F(B, "RiskBonus", 0.1f, 0f, 2f, "How many more bodies each risk level above D adds: 0.1 = 10% more each (C 10%, B 20%, up to S++ 60%), never above MaxBodies. 0 = risk doesn't matter. Each moon also has its own settings under Moons.");
             Spacing = F(B, "Spacing", 4f, 0f, 50f, "Bodies are at least this far apart (m).");
             MinFromMain = F(B, "MinFromMainEntrance", 10f, 0f, 500f, "Bodies are at least this far from the main entrance (m, walking).");
             MinFromFire = F(B, "MinFromFireExits", 5f, 0f, 500f, "Bodies are at least this far from any fire exit (m, walking).");
@@ -85,6 +89,10 @@ namespace CrewExpendable
             CosmeticsChance = F(L, "CosmeticsChance", 0.6f, 0f, 1f, "With MoreCompany, the chance a body wears cosmetics. MoreCompany's own setting for cosmetics on dead bodies still counts.");
             MaxCosmetics = I(L, "MaxCosmetics", 3, 1, 7, "The most cosmetics on one body.");
             Variants = c.Bind(L, "CausesOfDeath", true, "Bodies can look burnt, electrocuted, scratched and so on (the game's own kinds of body). If false, they're always whole.");
+            PlainChance = F(L, "PlainChance", 0.5f, 0f, 1f, "The chance a body is the plain kind, with nothing to show how they died. The rest are the other kinds.");
+            MatchMonsters = c.Bind(L, "MatchMonsters", true, "The other kinds match the moon's monsters: the more often a monster spawns there, the more bodies it leaves. If false, every kind is equally likely everywhere.");
+            OtherDeaths = F(L, "OtherDeaths", 0.02f, 0f, 1f, "With MatchMonsters, the weight every kind has even if nothing on the moon causes it. Each monster's weight is its share of the moon's spawns (0 to 1). 0 = only kinds that moon's monsters cause.");
+            DeathsByMonster = c.Bind(L, "DeathsByMonster", "Girl=HeadBurst; Spring=Spring; Red Locust Bees=Electrocuted; RadMech=Burnt; Clay Surgeon=SlicedInHalf; Bush Wolf=HeadGone; Feiopar=Scratched; Cadaver Bloom=Flowers; Cadaver Growths=Flowers", "Which kind of body each monster leaves, as Monster=Kind, separated by semicolons. Monsters use the game's own names, and modded ones can be added. Kinds: HeadBurst, Spring, Electrocuted, Burnt, SlicedInHalf, HeadGone, Scratched, Flowers. Other monsters leave plain bodies.");
             FliesChance = F(L, "FliesChance", 0.5f, 0f, 1f, "The chance that a body has attracted flies. The rest are fresh.");
             HeavyFliesChance = F(L, "HeavyFliesChance", 0.35f, 0f, 1f, "The chance that a body with flies has a lot of them.");
 

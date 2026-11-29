@@ -64,12 +64,16 @@ namespace CrewExpendable
             var rng = new System.Random(StartOfRound.Instance.randomMapSeed ^ 0x43524557);
             var nodes = (rm.insideAINodes ?? new GameObject[0]).Where(n => n != null).Select(n => n.transform.position).ToList();
             int floor = Floor(nodes.Count);
-            int want = GearTable.Bodies(rng, floor, c.SmallInterior.Value, c.LargeInterior.Value, c.MaxBodies.Value, c.SizeCurve.Value, c.Spread.Value);
-            Plugin.Log.LogInfo($"{StartOfRound.Instance.currentLevel?.PlanetName}: {floor} m2 of floor inside, {want} bodies wanted");
+            var level = StartOfRound.Instance.currentLevel;
+            var (most, amount) = Moons.For(level);
+            int want = GearTable.Bodies(rng, floor, c.SmallInterior.Value, c.LargeInterior.Value, most, c.SizeCurve.Value, c.Spread.Value, amount);
+            Plugin.Log.LogInfo($"{StartOfRound.Instance.currentLevel?.PlanetName}: {floor} m2 of floor inside, risk {level.riskLevel}, {amount:0.##}x the usual number, at most {most}: {want} bodies wanted");
             if (want == 0 || nodes.Count == 0) return;
 
             var spots = Spots(nodes);
             Charges.Clear();
+            var deaths = Moons.Deaths(level);
+            if (deaths.Count > 0) Plugin.Log.LogInfo("Kinds of body here, besides the plain one: " + string.Join(", ", deaths.Select(d => $"{StartOfRound.Instance.playerRagdolls[d.kind].name} {d.weight:0.###}")));
             var table = Table();
             var copies = new Dictionary<string, int>();
             var chances = new[] { c.One.Value, c.Two.Value, c.Three.Value, c.Four.Value };
@@ -80,7 +84,7 @@ namespace CrewExpendable
                 if (s == null) break;
                 spots.RemoveAll(o => o == s || Vector3.Distance(o.At, s.At) < c.Spacing.Value);
                 int lo = Math.Min(c.MinValue.Value, c.MaxValue.Value), hi = Math.Max(c.MinValue.Value, c.MaxValue.Value);
-                var body = CrewBody.Spawn(s.At, rng.Next(), rng.Next(lo, hi + 1));
+                var body = CrewBody.Spawn(s.At, GearTable.SeedWithKind(rng.Next(), GearTable.PickKind(rng, c.PlainChance.Value, deaths)), rng.Next(lo, hi + 1));
                 bodies++;
                 if (rng.NextDouble() < c.NoteChance.Value) { CrewNote.Spawn(Beside(rng, s.At), body, Landing); notes++; }
                 for (int n = GearTable.Pieces(rng, chances, s.Far, c.FarBonus.Value); n > 0; n--)

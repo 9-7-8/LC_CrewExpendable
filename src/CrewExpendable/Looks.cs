@@ -31,12 +31,22 @@ namespace CrewExpendable
             }
 
             var kinds = StartOfRound.Instance.playerRagdolls;
-            // the kinds that show a suit: the others (such as a skeleton in pieces) can't look like one of you
-            var usable = Enumerable.Range(0, kinds.Count).Where(i => i == 0 || (c.Variants.Value && Whole(kinds[i]))).ToList();
-            // half are the plain body, so the others stay a surprise
-            look.Kind = usable.Count < 2 || kind < 0.5 ? 0 : usable[1 + (int)((kind - 0.5) * 2 * (usable.Count - 1))];
+            var unusual = Unusual();
+            int chosen = GearTable.KindInSeed(seed); // when it was placed, to suit its moon
+            look.Kind = chosen == 0 || unusual.Contains(chosen) ? chosen
+                : unusual.Count == 0 || kind < c.PlainChance.Value ? 0
+                : unusual[(int)((kind - c.PlainChance.Value) / (1.0 - c.PlainChance.Value) * unusual.Count)];
             if (cosmetics < c.CosmeticsChance.Value) look.Cosmetics = Cosmetics.Choose(rng, c.MaxCosmetics.Value, !Headless(kinds[look.Kind]));
             return look;
+        }
+
+        /// <summary>The kinds of body that can be used besides the plain one. The rest (such as loose pieces) can't look
+        /// like one of you.</summary>
+        public static System.Collections.Generic.List<int> Unusual()
+        {
+            var kinds = StartOfRound.Instance.playerRagdolls;
+            return !Plugin.C.Variants.Value ? new System.Collections.Generic.List<int>()
+                : Enumerable.Range(1, System.Math.Max(0, kinds.Count - 1)).Where(i => Whole(kinds[i])).ToList();
         }
 
         /// <summary>No head where a head should be, so a hat would float.</summary>
