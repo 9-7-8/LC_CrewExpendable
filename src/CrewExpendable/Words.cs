@@ -152,20 +152,27 @@ namespace CrewExpendable
 
         // ---------------- letters ----------------
         static float receiptAt = -100f;
-        static int idle;
+
+        /// <summary>Host: something was just sold to the Company, and its receipt hasn't shown yet. Letters only ever
+        /// follow a real sale, whatever else shows the receipt screen.</summary>
+        internal static bool Sold;
+
+        [HarmonyPatch(typeof(DepositItemsDesk), "SellItemsOnServer")]
+        internal static class SalePatch
+        {
+            static void Prefix(DepositItemsDesk __instance) { if (__instance.IsServer) Sold = true; }
+        }
 
         [HarmonyPatch(typeof(HUDManager), "DisplayCreditsEarning")]
         internal static class ReceiptPatch
         {
-            static void Prefix(HUDManager __instance)
-            {
-                if (Time.time - receiptAt > 30f || idle == 0) idle = __instance.moneyRewardsAnimator.GetCurrentAnimatorStateInfo(0).fullPathHash;
-                receiptAt = Time.time;
-            }
+            static void Prefix() { receiptAt = Time.time; }
 
             static void Postfix(GrabbableObject[] objectsSold)
             {
-                if (!Net.IsHost || !Plugin.C.Letters.Value || objectsSold == null) return;
+                bool sale = Sold;
+                Sold = false;
+                if (!sale || !Net.IsHost || !Plugin.C.Letters.Value || objectsSold == null) return;
                 int bodies = objectsSold.Count(g => g is CrewBody);
                 if (bodies == 0) return;
                 var letters = Text.PickLetters(rng, Mathf.Min(bodies, Plugin.C.MaxLetters.Value), Plugin.C.LoreLetterChance.Value, Allowed);
@@ -178,13 +185,14 @@ namespace CrewExpendable
         {
             for (float end = Time.time + 20f; Time.time - receiptAt > 20f && Time.time < end;) yield return null; // the message can arrive first
             var anim = HUDManager.Instance?.moneyRewardsAnimator;
-            float start = Time.time, quiet = 0f;
-            while (anim != null && Time.time - start < 40f && (Time.time - start < 3f || quiet < 0.5f))
+            // the receipt is one 6.2 s animation that stops on its last frame (hidden) and never goes back to the first state
+            while (anim != null && Time.time - receiptAt < 15f)
             {
-                bool gone = !anim.IsInTransition(0) && anim.GetCurrentAnimatorStateInfo(0).fullPathHash == idle;
-                quiet = gone ? quiet + Time.deltaTime : 0f;
+                var now = anim.GetCurrentAnimatorStateInfo(0);
+                if (Time.time - receiptAt > 3f && !anim.IsInTransition(0) && (now.loop || now.normalizedTime >= 1f)) break;
                 yield return null;
             }
+            yield return new WaitForSeconds(0.5f);
             foreach (var l in letters)
             {
                 Paper.Letter.Show(l);
@@ -284,6 +292,7 @@ namespace CrewExpendable
             Item.name = "CrewExpendable_NoteItem"; Item.itemName = "Note"; Item.spawnPrefab = prefab;
             Item.weight = 1f; Item.isScrap = false; Item.canBeGrabbedBeforeGameStart = true; Item.itemSpawnsOnGround = true;
             Item.saveItemVariable = true; Item.syncUseFunction = false;
+            Item.requiresBattery = false; // new items have one unless told otherwise, and an empty one stops the note being used twice
             Item.positionOffset = new Vector3(0f, 0.08f, 0.05f);
             Item.toolTips = new[] { "Read note : [LMB]" };
             Item.meshVariants = new Mesh[0]; Item.materialVariants = new Material[0]; Item.clinkAudios = new AudioClip[0];

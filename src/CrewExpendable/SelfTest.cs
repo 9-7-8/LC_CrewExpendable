@@ -371,6 +371,7 @@ namespace CrewExpendable
                 p.DiscardHeldObject();
                 yield return new WaitForSecondsRealtime(1f);
             }
+            Check("notes and bodies have no battery", () => CrewNote.Item.requiresBattery || CrewBody.Item.requiresBattery ? "one does" : null);
             foreach (var n in notes) Note("note says: " + n.Read().Replace("\n", " / "));
 
             // with lore off, a note has only its hint
@@ -382,11 +383,17 @@ namespace CrewExpendable
             Check("a scrap hint, and no story when lore is off", () => key == 0 && !hint.Contains("\n\n") && hint.Contains("main entrance") ? null : hint);
 
             // a warning, then the game's own pick for a vent
+            // (leaving out monsters already waiting in vents, so it has to make a promise)
+            var full = rm.allEnemyVents.Where(v => v.occupied).ToList();
+            foreach (var v in full) v.occupied = false;
+            Words.Promised = null;
             c.WarningChance.Value = 1f;
             key = 0; var warning = Words.WriteNote(true, true, ref key);
             var promised = Words.Promised;
             Note($"a warning: {warning.Replace("\n", " / ")} (promised: {(promised == null ? "nothing, or already in a vent" : promised.enemyName)})");
+            foreach (var v in full) v.occupied = true;
             c.Lore.Value = lore; c.WarningChance.Value = warn;
+            Check("a warning made a promise", () => promised != null ? null : "no (nothing more can come in?)");
             var vent = rm.allEnemyVents.FirstOrDefault(v => !v.occupied);
             if (promised != null && vent != null)
             {
@@ -401,12 +408,19 @@ namespace CrewExpendable
         {
             var dir = Path.Combine(Dir, "CrewExpendable-looks");
             var hud = HUDManager.Instance;
-            hud.DisplayCreditsEarning(b.scrapValue, new GrabbableObject[] { b }, Object.FindObjectOfType<Terminal>().groupCredits);
+            var credits = Object.FindObjectOfType<Terminal>().groupCredits;
+            hud.DisplayCreditsEarning(b.scrapValue, new GrabbableObject[] { b }, credits);
+            yield return new WaitForSecondsRealtime(12f);
+            Check("letters: none unless something was sold to the Company", () => Paper.Letter.Showing ? "there was one" : null);
+            Words.Sold = true; // what selling at the counter does
+            hud.DisplayCreditsEarning(b.scrapValue, new GrabbableObject[] { b }, credits);
             float start = Time.realtimeSinceStartup;
             yield return new WaitForSecondsRealtime(2f);
             Check("letters: not while the receipt is showing", () => Paper.Letter.Showing ? "it's showing already" : null);
             yield return Until(() => Paper.Letter.Showing, 45f);
             Note($"the letter came {Time.realtimeSinceStartup - start:0.0} s after the receipt: {Paper.Letter.Words.Replace("\n", " / ")}");
+            float came = Time.realtimeSinceStartup - start;
+            Check("letters: soon after the receipt goes", () => came > 6f && came < 10f ? null : $"after {came:0.0} s");
             Check("letters: one after the receipt, signed", () => Paper.Letter.Showing && Paper.Letter.Words.Contains("- Their ") ? null : "no letter");
             yield return new WaitForSecondsRealtime(0.5f);
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, "letter.png"));

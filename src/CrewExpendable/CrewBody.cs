@@ -75,6 +75,7 @@ namespace CrewExpendable
             Item.canBeGrabbedBeforeGameStart = true;
             Item.itemSpawnsOnGround = true;
             Item.saveItemVariable = true;
+            Item.requiresBattery = false;   // new items have one unless told otherwise
             Item.positionOffset = new Vector3(0f, 0.1f, 0.25f);
             Item.toolTips = new string[0];
             Item.meshVariants = new Mesh[0]; Item.materialVariants = new Material[0]; Item.clinkAudios = new AudioClip[0];
