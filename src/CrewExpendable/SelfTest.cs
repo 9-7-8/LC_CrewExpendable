@@ -220,10 +220,6 @@ namespace CrewExpendable
 
             yield return Notes();
             yield return Letters(bodies[0]);
-            if (Environment.GetCommandLineArgs().Contains("--ce-mirage")) yield return RealMirage();
-            else if (Environment.GetCommandLineArgs().Contains("--ce-remnants")) yield return RealRemnants();
-            else yield return Raising();
-            Note("size: " + Size());
             // the same body, after being saved and loaded
             var first = bodies.FirstOrDefault();
             Check("a saved body keeps its look", () =>
@@ -232,6 +228,10 @@ namespace CrewExpendable
                 var again = Looks.Choose(first.GetItemDataToSave());
                 return again.Suit == first.Look.Suit && again.Kind == first.Look.Kind && again.Flies == first.Look.Flies && again.Tailor == first.Look.Tailor && (again.Cosmetics ?? new List<string>()).SequenceEqual(first.Look.Cosmetics ?? new List<string>()) ? null : "it changed";
             });
+            if (Environment.GetCommandLineArgs().Contains("--ce-mirage")) yield return RealMirage();
+            else if (Environment.GetCommandLineArgs().Contains("--ce-remnants")) yield return RealRemnants();
+            else yield return Raising();
+            Note("size: " + Size());
             if (Environment.GetCommandLineArgs().Contains("--ce-measure"))
                 foreach (var m in new[] { "Level1Experimentation", "Level3Vow", "Level4March", "Level5Rend", "Level8Titan" })
                 {
@@ -864,7 +864,13 @@ namespace CrewExpendable
             m.enabled = false;
             if (m.agent != null) m.agent.enabled = false;
             var target = m.transform.position + Vector3.up * 1.3f;
-            camGo.transform.position = target + m.transform.forward * 2f + Vector3.up * 0.3f;
+            var mask = StartOfRound.Instance.collidersAndRoomMaskAndDefault;
+            var turns = new[] { 0f, 35f, -35f, 70f, -70f, 110f, -110f, 150f, -150f, 180f };
+            Vector3 From(float turn, float far) => target + Quaternion.Euler(0f, turn, 0f) * m.transform.forward * far + Vector3.up * 0.3f;
+            bool Clear(Vector3 at) => !Physics.Linecast(target, at, mask, QueryTriggerInteraction.Ignore) && !Physics.CheckSphere(at, 0.3f, mask, QueryTriggerInteraction.Ignore);
+            var clear = new[] { 2f, 1.4f }.SelectMany(far => turns.Select(turn => From(turn, far))).Where(Clear).ToList();
+            if (clear.Count == 0) Note(file + ": something may be in the way");
+            camGo.transform.position = clear.Count > 0 ? clear[0] : From(0f, 2f);
             camGo.transform.rotation = Quaternion.LookRotation(target - camGo.transform.position);
             yield return new WaitForSecondsRealtime(1.5f);
             yield return new WaitForEndOfFrame();
