@@ -32,6 +32,13 @@ namespace CrewExpendable
             }
         }
 
+        /// <summary>The story notes this save has had already.</summary>
+        public static void StartUsed(IEnumerable<string> ids)
+        {
+            used.Clear();
+            foreach (var id in ids) if (id != null) used.Add(id);
+        }
+
         static bool Allowed(string basis)
         {
             var c = Plugin.C;
@@ -39,8 +46,9 @@ namespace CrewExpendable
         }
 
         // ---------------- notes ----------------
-        /// <summary>Writes a note. "key" is its lore, for saving (0: none).</summary>
-        public static string WriteNote(bool fresh, bool hints, ref int key)
+        /// <summary>Writes a note. "key" is its lore, for saving (0: none). "old" ones come from a save, so they get no new
+        /// lore. Without a hint, a new one always has some.</summary>
+        public static string WriteNote(bool fresh, bool hints, bool old, ref int key)
         {
             var parts = new List<string>();
             if (hints)
@@ -52,7 +60,7 @@ namespace CrewExpendable
             }
             LoreText.Note lore = null;
             if (key != 0) lore = Text.ByKey(key); // from a save
-            else if (hints && rng.NextDouble() < Plugin.C.LoreNoteChance.Value) lore = Text.PickNote(rng, Here(fresh), Allowed, used);
+            else if (!old && (parts.Count == 0 || rng.NextDouble() < Plugin.C.LoreNoteChance.Value)) lore = Text.PickNote(rng, Here(fresh), Allowed, used);
             if (lore != null && Allowed(lore.Basis)) { parts.Add(lore.Text); key = LoreText.Key(lore.Id); }
             if (parts.Count == 0) parts.Add("(The rest is too smudged to read.)");
             return string.Join("\n\n", parts);
@@ -251,7 +259,8 @@ namespace CrewExpendable
         }
     }
 
-    /// <summary>A note left by a body: hold it and use it to read it. It isn't scrap. Saved ones keep their lore, but not
+    /// <summary>A letter left by a body ("note" in the code): hold it and use it to read it, which also keeps it on the
+    /// ship's terminal. You keep the paper, so you can show it to someone. It isn't scrap. Saved ones keep their lore, but not
     /// their hint, which was about that day.</summary>
     internal class CrewNote : PhysicsProp
     {
@@ -259,7 +268,9 @@ namespace CrewExpendable
         public CrewBody Body;       // host: whose it was
         public int Landing = -1;    // host: the landing it was placed on
         string text;                // host: once it's been read
+        string moon; int day;       // host: where and when it was found
         int lore;
+        bool old;                   // host: from a save
         bool reading;
 
         public static void Register()
@@ -284,17 +295,17 @@ namespace CrewExpendable
             int scanLayer = LayerMask.NameToLayer("ScanNode"); if (scanLayer >= 0) scan.layer = scanLayer;
             var sc = scan.AddComponent<BoxCollider>(); sc.isTrigger = true; sc.size = Vector3.one * 0.4f;
             var node = scan.AddComponent<ScanNodeProperties>();
-            node.headerText = "Note"; node.subText = ""; node.nodeType = 0; node.minRange = 1; node.maxRange = 8; node.requiresLineOfSight = true;
+            node.headerText = "Letter"; node.subText = ""; node.nodeType = 0; node.minRange = 1; node.maxRange = 8; node.requiresLineOfSight = true;
             var audio = prefab.AddComponent<AudioSource>();
             audio.playOnAwake = false; audio.spatialBlend = 1f; audio.rolloffMode = AudioRolloffMode.Linear; audio.maxDistance = 12f;
 
             Item = ScriptableObject.CreateInstance<Item>();
-            Item.name = "CrewExpendable_NoteItem"; Item.itemName = "Note"; Item.spawnPrefab = prefab;
+            Item.name = "CrewExpendable_NoteItem"; Item.itemName = "Letter"; Item.spawnPrefab = prefab;
             Item.weight = 1f; Item.isScrap = false; Item.canBeGrabbedBeforeGameStart = true; Item.itemSpawnsOnGround = true;
             Item.saveItemVariable = true; Item.syncUseFunction = false;
             Item.requiresBattery = false; // new items have one unless told otherwise, and an empty one stops the note being used twice
             Item.positionOffset = new Vector3(0f, 0.08f, 0.05f);
-            Item.toolTips = new[] { "Read note : [LMB]" };
+            Item.toolTips = new[] { "Read letter : [LMB]" };
             Item.meshVariants = new Mesh[0]; Item.materialVariants = new Material[0]; Item.clinkAudios = new AudioClip[0];
             Item.spawnPositionTypes = new List<ItemGroup>();
 
@@ -327,12 +338,29 @@ namespace CrewExpendable
             var go = Instantiate(Item.spawnPrefab, at + Vector3.up * 0.3f, Quaternion.identity, RoundManager.Instance.spawnedScrapContainer);
             var n = go.GetComponent<CrewNote>();
             n.Body = body; n.Landing = landing; n.fallTime = 0f;
+            n.Found();
             go.GetComponent<Unity.Netcode.NetworkObject>().Spawn();
             return n;
         }
 
-        public override int GetItemDataToSave() => lore;
-        public override void LoadItemSaveData(int saveData) { lore = saveData; }
+        void Found() { moon = StartOfRound.Instance.currentLevel.PlanetName; day = StartOfRound.Instance.gameStats.daysSpent; }
+
+        public override int GetItemDataToSave()
+        {
+            if (Net.IsHost && !old) Read(); // one nobody has read yet still needs something to say after loading
+            return lore;
+        }
+        public override void LoadItemSaveData(int saveData) { lore = saveData; old = true; }
+
+        /// <summary>Host: someone is reading it, so it also goes on the terminal.</summary>
+        public string ReadAndKeep()
+        {
+            var says = Read();
+            if (text == null || text.StartsWith("(")) return says; // nothing on it to keep
+            if (moon == null) Found(); // from a save
+            LetterLog.Add(new LetterLog.Entry { Text = text, Moon = moon, Day = day, Key = lore }, old);
+            return says;
+        }
 
         /// <summary>Host: what it says.</summary>
         public string Read()
@@ -340,7 +368,7 @@ namespace CrewExpendable
             if (text != null) return text;
             var sor = StartOfRound.Instance;
             bool here = Landing == Spawner.Landing && !sor.inShipPhase && sor.shipHasLanded;
-            try { text = Words.WriteNote(Body != null && Body.Look != null && Body.Look.Flies == 0, here, ref lore); }
+            try { text = Words.WriteNote(Body != null && Body.Look != null && Body.Look.Flies == 0, here, old, ref lore); }
             catch (Exception e) { Plugin.Log.LogError($"Couldn't write a note: {e}"); return "(It's too smudged to read.)"; }
             return text;
         }
@@ -351,7 +379,7 @@ namespace CrewExpendable
             if (!IsOwner || !buttonDown) return;
             if (reading) { Close(); return; }
             reading = true;
-            if (Net.IsHost) Open(Read()); else Net.AskNote(NetworkObjectId);
+            if (Net.IsHost) Open(ReadAndKeep()); else Net.AskNote(NetworkObjectId);
         }
 
         /// <summary>The player reading it: here's what it says.</summary>

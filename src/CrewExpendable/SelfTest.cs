@@ -359,6 +359,7 @@ namespace CrewExpendable
             if (p.currentlyHeldObjectServer == note)
             {
                 yield return new WaitForSecondsRealtime(1.5f);
+                Check("terminal: empty until a letter is read", () => LetterLog.All.Count == 0 && Typed("letters").Contains("None yet") ? null : $"{LetterLog.All.Count} letters");
                 note.UseItemOnClient(true);
                 yield return new WaitForSecondsRealtime(0.5f);
                 var first = Paper.Note.Words;
@@ -367,6 +368,16 @@ namespace CrewExpendable
                 yield return new WaitForSecondsRealtime(1f);
                 note.UseItemOnClient(true);
                 yield return new WaitForSecondsRealtime(1f);
+                Check("terminal: reading a letter saves it", () => LetterLog.All.Count == 1 && LetterLog.All[0].Text == first ? null : $"{LetterLog.All.Count} letters");
+                Check("terminal: LETTERS lists it, and LETTERS 1 shows it", () => !Typed("letters").Contains("1. ") ? "not listed" : !Typed("letters 1").Contains(first) ? "not shown" : !Typed("letters 9").Contains("no letter 9") ? "a number that isn't there" : null);
+                Note("terminal: " + Typed("letters").Replace("\n", " / "));
+                note.UseItemOnClient(true); // read it a second time
+                yield return new WaitForSecondsRealtime(0.5f);
+                Check("terminal: reading it again doesn't save it twice", () => LetterLog.All.Count == 1 ? null : $"{LetterLog.All.Count} letters");
+                note.UseItemOnClient(true);
+                yield return new WaitForSecondsRealtime(0.5f);
+                LetterLog.Load();
+                Check("terminal: it's still there after loading the save", () => LetterLog.All.Count == 1 && LetterLog.All[0].Text == first ? null : $"{LetterLog.All.Count} letters");
                 Check("using it again puts it away", () => Paper.Note.Showing ? "still showing" : null);
                 Check("a note always says the same thing", () => note.Read() == first ? null : "it changed");
                 p.DiscardHeldObject();
@@ -379,7 +390,7 @@ namespace CrewExpendable
             float warn = c.WarningChance.Value; bool lore = c.Lore.Value;
             c.Config.SaveOnConfigSet = false;
             c.Lore.Value = false; c.WarningChance.Value = 0f;
-            int key = 0; var hint = Words.WriteNote(true, true, ref key);
+            int key = 0; var hint = Words.WriteNote(true, true, false, ref key);
             Note("a scrap hint: " + hint);
             Check("a scrap hint, and no story when lore is off", () => key == 0 && !hint.Contains("\n\n") && hint.Contains("main entrance") ? null : hint);
 
@@ -389,7 +400,7 @@ namespace CrewExpendable
             foreach (var v in full) v.occupied = false;
             Words.Promised = null;
             c.WarningChance.Value = 1f;
-            key = 0; var warning = Words.WriteNote(true, true, ref key);
+            key = 0; var warning = Words.WriteNote(true, true, false, ref key);
             var promised = Words.Promised;
             Note($"a warning: {warning.Replace("\n", " / ")} (promised: {(promised == null ? "nothing, or already in a vent" : promised.enemyName)})");
             foreach (var v in full) v.occupied = true;
@@ -401,6 +412,22 @@ namespace CrewExpendable
                 bool ok = rm.AssignRandomEnemyToVent(vent, rm.timeScript.currentDayTime + 5000f);
                 Check("the next monster picked is the one the note warned about", () => ok && vent.enemyType == promised && Words.Promised == null ? null : $"picked {(ok ? vent.enemyType?.enemyName : "nothing")}");
             }
+        }
+
+        /// <summary>What the terminal answers when this is typed.</summary>
+        static string Typed(string what)
+        {
+            var t = Object.FindObjectOfType<Terminal>();
+            var was = (t.screenText.text, t.textAdded, t.currentNode, t.modifyingText);
+            try
+            {
+                t.modifyingText = true; // so the game doesn't react to the text changing
+                t.currentNode = null;
+                t.screenText.text = "\n" + what;
+                t.textAdded = what.Length;
+                return t.ParsePlayerSentence()?.displayText ?? "";
+            }
+            finally { t.modifyingText = true; t.screenText.text = was.Item1; (_, t.textAdded, t.currentNode, t.modifyingText) = was; }
         }
 
         /// <summary>Puts a mimic by a body and checks that it raises it, with the same look, and that the moon's limits
@@ -462,6 +489,8 @@ namespace CrewExpendable
             var mirage = m.GetComponents<Component>().Where(x => x != null && (x.GetType().Namespace ?? "").StartsWith("Mirage")).Select(x => x.GetType().Name).ToList();
             Note("Mirage on the raised body: " + (mirage.Count == 0 ? "not installed" : string.Join(", ", mirage)));
 
+            if (first != null && first.IsSpawned) first.NetworkObject.Despawn(true); // it would be in the way
+            yield return new WaitForSecondsRealtime(0.5f);
             yield return Picture(m, "raised.png");
             float was = rm.currentEnemyPower;
             m.KillEnemyOnOwnerClient();

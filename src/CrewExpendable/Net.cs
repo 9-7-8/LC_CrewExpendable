@@ -10,9 +10,10 @@ namespace CrewExpendable
     /// gets an answer, so someone who joins late sees them too.</summary>
     internal static class Net
     {
-        class Msg { public ulong Id; public BodyLook Look; public int Value; public string Text; public System.Collections.Generic.List<string> Letters; public float Seconds; public bool Outside, Keep; public float[] At; /* where the item is now, inside its parent; null while held */ }
+        class Msg { public ulong Id; public BodyLook Look; public int Value; public string Text; public System.Collections.Generic.List<string> Letters; public float Seconds; public bool Outside, Keep; public System.Collections.Generic.List<LetterLog.Entry> Log; public LetterLog.Entry Entry; public float[] At; /* where the item is now, inside its parent; null while held */ }
         const string MAsk = "CrewExpendable.Ask", MLook = "CrewExpendable.Look", MValue = "CrewExpendable.Value",
-            MAskNote = "CrewExpendable.AskNote", MNote = "CrewExpendable.Note", MLetters = "CrewExpendable.Letters", MRaised = "CrewExpendable.Raised";
+            MAskNote = "CrewExpendable.AskNote", MNote = "CrewExpendable.Note", MLetters = "CrewExpendable.Letters", MRaised = "CrewExpendable.Raised",
+            MAskLog = "CrewExpendable.AskLog", MLog = "CrewExpendable.Log", MEntry = "CrewExpendable.Entry";
 
         static NetworkManager NM => NetworkManager.Singleton;
         public static bool IsHost => NM != null && NM.IsServer;
@@ -22,19 +23,32 @@ namespace CrewExpendable
             var cm = NM?.CustomMessagingManager;
             if (cm == null) return;
             foreach (var n in new[] { MAsk, MLook, MValue }) cm.UnregisterNamedMessageHandler(n);
-            foreach (var n in new[] { MAskNote, MNote, MLetters, MRaised }) cm.UnregisterNamedMessageHandler(n);
+            foreach (var n in new[] { MAskNote, MNote, MLetters, MRaised, MAskLog, MLog, MEntry }) cm.UnregisterNamedMessageHandler(n);
             cm.RegisterNamedMessageHandler(MAskNote, (who, r) =>
             {
                 if (!IsHost) return;
                 r.ReadValueSafe(out ulong id);
                 var n = Find<CrewNote>(id);
-                if (n != null) Send(MNote, new Msg { Id = id, Text = n.Read() }, who);
+                if (n != null) Send(MNote, new Msg { Id = id, Text = n.ReadAndKeep() }, who);
             });
             cm.RegisterNamedMessageHandler(MNote, (who, r) =>
             {
                 if (IsHost || who != NetworkManager.ServerClientId) return;
                 var m = Read(r);
                 if (m?.Text != null) Find<CrewNote>(m.Id)?.Open(m.Text);
+            });
+            cm.RegisterNamedMessageHandler(MAskLog, (who, r) => { if (IsHost) Send(MLog, new Msg { Log = LetterLog.All }, who); });
+            cm.RegisterNamedMessageHandler(MLog, (who, r) =>
+            {
+                if (IsHost || who != NetworkManager.ServerClientId) return;
+                var m = Read(r);
+                if (m != null) LetterLog.Sync(m.Log);
+            });
+            cm.RegisterNamedMessageHandler(MEntry, (who, r) =>
+            {
+                if (IsHost || who != NetworkManager.ServerClientId) return;
+                var m = Read(r);
+                if (m?.Entry != null) LetterLog.Got(m.Entry);
             });
             cm.RegisterNamedMessageHandler(MRaised, (who, r) =>
             {
@@ -89,6 +103,10 @@ namespace CrewExpendable
 
         public static void Ask(ulong id) => AskFor(MAsk, id);
         public static void AskNote(ulong id) => AskFor(MAskNote, id);
+        public static void AskLog() => AskFor(MAskLog, 0);
+
+        /// <summary>Host: a found letter was read, so it's on everyone's terminal.</summary>
+        public static void SendLetter(LetterLog.Entry e) => ToOthers(MEntry, new Msg { Entry = e });
 
         /// <summary>Host: everyone sees these after the receipt.</summary>
         public static void SendLetters(System.Collections.Generic.List<string> letters, float seconds)

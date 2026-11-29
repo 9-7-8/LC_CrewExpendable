@@ -45,7 +45,7 @@ namespace CrewExpendable
         public ConfigEntry<float> One, Two, Three, Four, FarBonus, TicketScale, MaxCharge, FarCharge;
         public ConfigEntry<float> NoteChance, WarningChance, LetterSeconds, LoreNoteChance, LoreLetterChance;
         public ConfigEntry<int> MaxLetters, RaiseMax;
-        public ConfigEntry<bool> Raise, RaiseInShip, RaisedCanRaise, RaiseAnyBody, KeepLook;
+        public ConfigEntry<bool> Raise, RaiseInShip, RaisedCanRaise, RaiseAnyBody, KeepLook, KeepOnTerminal;
         public ConfigEntry<float> RaiseChance, RaiseDistance, RaiseDelay;
         public ConfigEntry<bool> Letters, Lore, LoreCanon, LoreGap, LoreTheory;
         public ConfigEntry<string> NotDangerous;
@@ -114,23 +114,24 @@ namespace CrewExpendable
             RaiseAnyBody = c.Bind(M, "RaiseDamagedBodies", false, "Bodies that are missing a head, cut in half or too burnt to show a suit can be raised too. They look whole again once they're up.");
             KeepLook = c.Bind(M, "KeepTheirLook", true, "With Mirage, raised bodies keep their own suit and cosmetics, and Mirage only gives them a voice. If false, Mirage can make them look like one of you.");
 
-            const string N = "Notes";
-            NoteChance = F(N, "NoteChance", 0.5f, 0f, 1f, "The chance a body leaves a note. 0 = no notes.");
-            WarningChance = F(N, "WarningChance", 0.5f, 0f, 1f, "The chance a note warns about a dangerous monster that will come in later, instead of saying where the most valuable scrap is. If one isn't possible, the note uses the other.");
-            NotDangerous = c.Bind(N, "NotDangerous", "Hoarding bug; Puffer; Lasso; Red pill", "Monsters notes never warn about, by the game's own names, separated by semicolons.");
+            const string N = "Found letters";
+            NoteChance = F(N, "Chance", 0.5f, 0f, 1f, "The chance a body has a letter on the ground near it, to pick up and read. 0 = none.");
+            KeepOnTerminal = c.Bind(N, "SaveToTerminal", true, "Letters found by bodies are saved to the ship's terminal once someone reads them (type LETTERS). They stay with the save.");
+            WarningChance = F(N, "WarningChance", 0.5f, 0f, 1f, "The chance a found letter warns about a dangerous monster that will come in later, instead of saying where the most valuable scrap is. If one isn't possible, it uses the other.");
+            NotDangerous = c.Bind(N, "NotDangerous", "Hoarding bug; Puffer; Lasso; Red pill", "Monsters found letters never warn about, by the game's own names, separated by semicolons.");
 
-            const string K = "Letters";
-            Letters = c.Bind(K, "Letters", true, "Selling a body this mod added shows a thank-you letter from their next of kin, after the receipt.");
+            const string K = "Family letters";
+            Letters = c.Bind(K, "Enabled", true, "Selling a body this mod added to the Company shows a thank-you letter from their next of kin, after the receipt. They never appear any other way.");
             MaxLetters = I(K, "MaxLetters", 3, 1, 16, "The most letters after one sale. Each body gets one, up to this.");
             LetterSeconds = F(K, "LetterSeconds", 9f, 2f, 60f, "How long each letter stays on the screen.");
 
             const string O = "Lore";
-            Lore = c.Bind(O, "Enabled", true, "Adds story to notes and letters. If false, notes only have their hint and letters are plain thank-yous.");
+            Lore = c.Bind(O, "Enabled", true, "Adds story to both kinds of letter. If false, found letters only have their hint, and family letters are plain thank-yous.");
             LoreCanon = c.Bind(O, "Canon", true, "Story based on what the game itself says.");
             LoreGap = c.Bind(O, "FillInTheGaps", true, "This mod's own story about what the Company wants scrap for. The game never says.");
             LoreTheory = c.Bind(O, "FanTheories", true, "Fan theories, as rumours between workers.");
-            LoreNoteChance = F(O, "NoteChance", 0.75f, 0f, 1f, "The chance a note also has some story after its hint.");
-            LoreLetterChance = F(O, "LetterChance", 0.6f, 0f, 1f, "The chance a letter has some story in it instead of being a plain thank-you.");
+            LoreNoteChance = F(O, "FoundLetterChance", 0.75f, 0f, 1f, "The chance a found letter also has some story after its hint.");
+            LoreLetterChance = F(O, "FamilyLetterChance", 0.6f, 0f, 1f, "The chance a family letter has some story in it instead of being a plain thank-you.");
         }
     }
 }
