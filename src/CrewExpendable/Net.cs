@@ -10,9 +10,9 @@ namespace CrewExpendable
     /// gets an answer, so someone who joins late sees them too.</summary>
     internal static class Net
     {
-        class Msg { public ulong Id; public BodyLook Look; public int Value; public string Text; public System.Collections.Generic.List<string> Letters; public float Seconds; public float[] At; /* where the item is now, inside its parent; null while held */ }
+        class Msg { public ulong Id; public BodyLook Look; public int Value; public string Text; public System.Collections.Generic.List<string> Letters; public float Seconds; public bool Outside, Keep; public float[] At; /* where the item is now, inside its parent; null while held */ }
         const string MAsk = "CrewExpendable.Ask", MLook = "CrewExpendable.Look", MValue = "CrewExpendable.Value",
-            MAskNote = "CrewExpendable.AskNote", MNote = "CrewExpendable.Note", MLetters = "CrewExpendable.Letters";
+            MAskNote = "CrewExpendable.AskNote", MNote = "CrewExpendable.Note", MLetters = "CrewExpendable.Letters", MRaised = "CrewExpendable.Raised";
 
         static NetworkManager NM => NetworkManager.Singleton;
         public static bool IsHost => NM != null && NM.IsServer;
@@ -22,7 +22,7 @@ namespace CrewExpendable
             var cm = NM?.CustomMessagingManager;
             if (cm == null) return;
             foreach (var n in new[] { MAsk, MLook, MValue }) cm.UnregisterNamedMessageHandler(n);
-            foreach (var n in new[] { MAskNote, MNote, MLetters }) cm.UnregisterNamedMessageHandler(n);
+            foreach (var n in new[] { MAskNote, MNote, MLetters, MRaised }) cm.UnregisterNamedMessageHandler(n);
             cm.RegisterNamedMessageHandler(MAskNote, (who, r) =>
             {
                 if (!IsHost) return;
@@ -35,6 +35,12 @@ namespace CrewExpendable
                 if (IsHost || who != NetworkManager.ServerClientId) return;
                 var m = Read(r);
                 if (m?.Text != null) Find<CrewNote>(m.Id)?.Open(m.Text);
+            });
+            cm.RegisterNamedMessageHandler(MRaised, (who, r) =>
+            {
+                if (IsHost || who != NetworkManager.ServerClientId) return;
+                var m = Read(r);
+                if (m?.Look != null) StartOfRound.Instance.StartCoroutine(Raise.Apply(m.Id, m.Look, m.Outside, m.Keep));
             });
             cm.RegisterNamedMessageHandler(MLetters, (who, r) =>
             {
@@ -78,7 +84,7 @@ namespace CrewExpendable
         }
 
         static CrewBody Find(ulong id) => Find<CrewBody>(id);
-        static T Find<T>(ulong id) where T : UnityEngine.Component =>
+        internal static T Find<T>(ulong id) where T : UnityEngine.Component =>
             NM?.SpawnManager != null && NM.SpawnManager.SpawnedObjects.TryGetValue(id, out var no) && no != null ? no.GetComponent<T>() : null;
 
         public static void Ask(ulong id) => AskFor(MAsk, id);
@@ -89,6 +95,13 @@ namespace CrewExpendable
         {
             ToOthers(MLetters, new Msg { Letters = letters, Seconds = seconds });
             StartOfRound.Instance.StartCoroutine(Words.ShowLetters(letters, seconds));
+        }
+
+        /// <summary>Host: this new mimic is a raised body, with this look.</summary>
+        public static void SendRaised(ulong id, BodyLook look, bool outside, bool keep)
+        {
+            ToOthers(MRaised, new Msg { Id = id, Look = look, Outside = outside, Keep = keep });
+            StartOfRound.Instance.StartCoroutine(Raise.Apply(id, look, outside, keep));
         }
 
         static void AskFor(string name, ulong id)

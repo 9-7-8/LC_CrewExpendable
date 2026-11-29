@@ -19,6 +19,8 @@ namespace CrewExpendable
         public System.Collections.Generic.List<string> Cosmetics; // MoreCompany cosmetic ids
         public int Flies;       // 0 fresh, 1 some, 2 a lot
         public float[] Pose;    // where each part of the body came to rest: 7 numbers each (position, rotation), inside the item
+
+        public BodyLook WithoutPose() { var l = (BodyLook)MemberwiseClone(); l.Pose = null; return l; }
     }
 
     /// <summary>A body from an earlier crew. The game's own bodies each belong to a player, so this is our own item: it
@@ -235,7 +237,7 @@ namespace CrewExpendable
         }
 
         /// <summary>On the Company's counter, waiting to be sold.</summary>
-        bool OnCounter()
+        internal bool OnCounter()
         {
             var desk = transform.parent != null ? FindObjectOfType<DepositItemsDesk>() : null;
             return desk != null && desk.deskObjectsContainer != null && transform.IsChildOf(desk.deskObjectsContainer.transform);
@@ -269,6 +271,9 @@ namespace CrewExpendable
             Look.Pose = ReadPose();
             Net.SendLook(this);
         }
+
+        /// <summary>Lying still, with its look and pose known.</summary>
+        internal bool Settled => Look?.Pose != null && model != null && !limp && !dropping;
 
         /// <summary>For the self-test: is it hanging from your hands?</summary>
         internal bool HangingLimp => limp && holdBy != null && holdBy.isKinematic && parts.Any(p => p != null && p != holdBy.transform && !p.GetComponent<Rigidbody>().isKinematic);
@@ -404,6 +409,6 @@ namespace CrewExpendable
     [HarmonyPatch(typeof(StartOfRound), "Start")]
     internal static class StartPatch
     {
-        static void Postfix() { Net.Init(); CrewBody.Borrow(); CrewNote.Borrow(); }
+        static void Postfix() { Net.Init(); CrewBody.Borrow(); CrewNote.Borrow(); StartOfRound.Instance.StartCoroutine(Raise.Watch()); }
     }
 }

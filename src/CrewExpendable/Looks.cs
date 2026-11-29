@@ -43,6 +43,14 @@ namespace CrewExpendable
         public static bool Headless(GameObject kind) =>
             kind != null && (kind.name.Contains("Head") || kind.name.Contains("Spring") || kind.GetComponent<DeadBodyInfo>()?.detachedHead == true);
 
+        /// <summary>Can a mimic raise it? It needs a head and a whole body, and to show its suit: a raised one always does.</summary>
+        public static bool CanRise(int kind)
+        {
+            var kinds = StartOfRound.Instance.playerRagdolls;
+            var k = kind >= 0 && kind < kinds.Count ? kinds[kind] : null;
+            return k != null && (Plugin.C.RaiseAnyBody.Value || !Headless(k) && !k.name.Contains("Slice") && k.GetComponent<DeadBodyInfo>()?.setMaterialToPlayerSuit != false);
+        }
+
         /// <summary>Has the same joints as the plain body, and isn't already wearing a mask (that would give away a mimic).</summary>
         static bool Whole(GameObject kind) =>
             kind != null && kind.GetComponent<DeadBodyInfo>() != null // one is only loose pieces, not a body
@@ -55,9 +63,14 @@ namespace CrewExpendable
             var kinds = StartOfRound.Instance.playerRagdolls;
             var info = kinds[Mathf.Clamp(look.Kind, 0, kinds.Count - 1)]?.GetComponent<DeadBodyInfo>();
             if (info != null && !info.setMaterialToPlayerSuit) return;
-            var suit = StartOfRound.Instance.unlockablesList.unlockables.FirstOrDefault(u => u != null && u.suitMaterial != null && u.unlockableName == look.Suit);
             var skin = model.GetComponentInChildren<SkinnedMeshRenderer>(true);
-            if (skin == null) return;
+            if (skin != null) Paint(skin, look);
+        }
+
+        /// <summary>Puts a body's suit or design on one model.</summary>
+        public static void Paint(Renderer skin, BodyLook look)
+        {
+            var suit = StartOfRound.Instance.unlockablesList.unlockables.FirstOrDefault(u => u != null && u.suitMaterial != null && u.unlockableName == look.Suit);
             if (suit != null) skin.sharedMaterial = suit.suitMaterial; // otherwise (a suit this player doesn't have) the usual one
             Tailor.Paint(skin, look.Tailor); // if it can't be painted here, the suit above stays
         }

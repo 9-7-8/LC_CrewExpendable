@@ -203,6 +203,7 @@ namespace CrewExpendable
 
             yield return Notes();
             yield return Letters(bodies[0]);
+            yield return Raising();
             Note("size: " + Size());
             // the same body, after being saved and loaded
             var first = bodies.FirstOrDefault();
@@ -400,6 +401,102 @@ namespace CrewExpendable
                 bool ok = rm.AssignRandomEnemyToVent(vent, rm.timeScript.currentDayTime + 5000f);
                 Check("the next monster picked is the one the note warned about", () => ok && vent.enemyType == promised && Words.Promised == null ? null : $"picked {(ok ? vent.enemyType?.enemyName : "nothing")}");
             }
+        }
+
+        /// <summary>Puts a mimic by a body and checks that it raises it, with the same look, and that the moon's limits
+        /// don't change. Then it does what Mirage does to a mimic, and checks that the look comes back.</summary>
+        static IEnumerator Raising()
+        {
+            var c = Plugin.C; var rm = RoundManager.Instance; var sor = StartOfRound.Instance;
+            c.Config.SaveOnConfigSet = false;
+            c.RaiseChance.Value = 0f; // only when the test says so
+            var type = Resources.FindObjectsOfTypeAll<EnemyType>().FirstOrDefault(e => e.enemyName == "Masked" && e.enemyPrefab != null);
+            // the best one to check has a design and cosmetics
+            var body = Object.FindObjectsOfType<CrewBody>().Where(Raise.CanRise)
+                .OrderByDescending(b => (b.Look.Tailor != null ? 2 : 0) + (b.Look.Cosmetics?.Count > 0 ? 1 : 0)).FirstOrDefault();
+            Check("raising: a body that can be raised, and a mimic", () => type != null && body != null ? null : $"mimic {type != null}, body {body != null}");
+            if (type == null || body == null) yield break;
+            Check("raising: not bodies without a head", () => Enumerable.Range(0, sor.playerRagdolls.Count).Any(k => Looks.Headless(sor.playerRagdolls[k]) && Looks.CanRise(k)) ? "one could be" : null);
+
+            var player = sor.localPlayerController;
+            sor.allowLocalPlayerDeath = false; // the test's player stands near mimics
+            var spot = body.Middle;
+            player.isInsideFactory = true;
+            player.TeleportPlayer(spot + new Vector3(1.5f, 0f, 1.5f));
+            yield return new WaitForSecondsRealtime(1f);
+            float power = rm.currentEnemyPower;
+            int before = rm.SpawnedEnemies.OfType<MaskedPlayerEnemy>().Count();
+            NetworkObjectReference made = rm.SpawnEnemyGameObject(rm.GetNavMeshPosition(spot, default, 5f), 0f, -1, type);
+            made.TryGet(out var no);
+            var first = no.GetComponent<MaskedPlayerEnemy>();
+            yield return new WaitForSecondsRealtime(2.5f);
+            Check("raising: never when the chance is 0", () => Raise.Count == 0 && body != null && body.IsSpawned ? null : "it was raised");
+            first.enabled = false; // so it stays where it is
+            if (first.agent != null) first.agent.enabled = false;
+            first.transform.position = rm.GetNavMeshPosition(spot, default, 5f);
+            Raise.NewLanding();
+            c.RaiseChance.Value = 1f; c.RaiseDelay.Value = 1f; c.RaiseMax.Value = 1;
+            var look = body.Look;
+            yield return Until(() => Raise.Count > 0, 15f);
+            yield return new WaitForSecondsRealtime(2f);
+            c.RaiseChance.Value = 0f;
+            var up = Object.FindObjectsOfType<RaisedLook>().FirstOrDefault();
+            Check("raising: a mimic raises a body it finds", () => Raise.Count == 1 && up != null ? null : $"{Raise.Count} raised; look {(up == null ? "missing" : "there")}");
+            if (up == null) yield break;
+            var m = up.GetComponent<MaskedPlayerEnemy>();
+            Note($"raised: {look.Suit}{(look.Tailor != null ? " with a design" : "")}, {look.Cosmetics?.Count ?? 0} cosmetics");
+            Check("raising: the body is gone, and there's one more mimic", () => body == null && rm.SpawnedEnemies.OfType<MaskedPlayerEnemy>().Count() == before + 2 ? null : $"body {(body == null ? "gone" : "still there")}, {rm.SpawnedEnemies.OfType<MaskedPlayerEnemy>().Count() - before} new mimics");
+            Check("raising: no more than the limit", () => Raise.Count <= c.RaiseMax.Value ? null : $"{Raise.Count}");
+            Check("raising: doesn't use up the moon's monster limit", () => Mathf.Approximately(rm.currentEnemyPower, power) && m.removedPowerLevel ? null : $"{power} -> {rm.currentEnemyPower}");
+            Func<string> right = () => !up.Right ? "wrong suit" : m.mimickingPlayer != null ? "still copying a player" : Cosmetics.Worn(m.gameObject, false) != (look.Cosmetics?.Count ?? 0) ? $"{Cosmetics.Worn(m.gameObject, false)} cosmetics" : null;
+            Check("raising: it looks like the body did", right);
+            Check("raising: it can be seen, and knows it's inside", () => !m.enemyEnabled || !m.rendererLOD0.enabled ? "invisible" : m.isOutside ? "thinks it's outside" : null);
+
+            // what Mirage does to a mimic
+            m.mimickingPlayer = player;
+            m.SetSuit(0);
+            m.SetEnemyOutside(false);
+            m.SetVisibilityOfMaskedEnemy();
+            yield return new WaitForSecondsRealtime(1f);
+            Check("raising: it keeps its look after a copy of what Mirage does", right);
+            var mirage = m.GetComponents<Component>().Where(x => x != null && (x.GetType().Namespace ?? "").StartsWith("Mirage")).Select(x => x.GetType().Name).ToList();
+            Note("Mirage on the raised body: " + (mirage.Count == 0 ? "not installed" : string.Join(", ", mirage)));
+
+            yield return Picture(m, "raised.png");
+            float was = rm.currentEnemyPower;
+            m.KillEnemyOnOwnerClient();
+            yield return new WaitForSecondsRealtime(2f);
+            Check("raising: it can be killed, and that doesn't change the moon's limit", () => m.isEnemyDead && Mathf.Approximately(rm.currentEnemyPower, was) ? null : $"dead {m.isEnemyDead}, {was} -> {rm.currentEnemyPower}");
+            if (first != null && first.IsSpawned) first.NetworkObject.Despawn(true);
+            rm.SpawnedEnemies.RemoveAll(e => e == null);
+        }
+
+        static IEnumerator Picture(MaskedPlayerEnemy m, string file)
+        {
+            var p = StartOfRound.Instance.localPlayerController;
+            var rt = new RenderTexture(800, 600, 24);
+            var camGo = new GameObject("CE.Camera");
+            var cam = camGo.AddComponent<Camera>();
+            cam.CopyFrom(p.gameplayCamera);
+            cam.targetTexture = rt; cam.fieldOfView = 60f; cam.enabled = true;
+            var lightGo = Object.Instantiate(p.allHelmetLights[0].gameObject, camGo.transform, false);
+            lightGo.transform.localPosition = Vector3.zero; lightGo.transform.localRotation = Quaternion.identity; lightGo.SetActive(true);
+            var light = lightGo.GetComponent<Light>(); light.enabled = true; light.range = 20f; light.spotAngle = 110f;
+            m.enabled = false;
+            if (m.agent != null) m.agent.enabled = false;
+            var target = m.transform.position + Vector3.up * 1.3f;
+            camGo.transform.position = target + m.transform.forward * 2f + Vector3.up * 0.3f;
+            camGo.transform.rotation = Quaternion.LookRotation(target - camGo.transform.position);
+            yield return new WaitForSecondsRealtime(1.5f);
+            yield return new WaitForEndOfFrame();
+            var was = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); tex.Apply();
+            RenderTexture.active = was;
+            File.WriteAllBytes(Path.Combine(Dir, "CrewExpendable-looks", file), tex.EncodeToPNG());
+            Object.Destroy(tex);
+            cam.targetTexture = null;
+            Object.Destroy(camGo); Object.Destroy(rt);
         }
 
         /// <summary>Shows the receipt as selling does, for one body, and checks that a letter comes after it. It doesn't

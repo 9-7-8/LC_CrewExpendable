@@ -76,6 +76,14 @@ namespace CrewExpendable
             catch (Exception e) { Plugin.Log.LogWarning($"Couldn't put MoreCompany cosmetics on a body: {e.Message}"); }
         }
 
+        /// <summary>Everyone: make a raised body's mimic wear exactly these. Does nothing if it already does.</summary>
+        public static void WearMimic(MaskedPlayerEnemy mimic, List<string> ids)
+        {
+            if (!Available || mimic == null) return;
+            try { Inner.WearMimic(mimic, ids ?? new List<string>()); }
+            catch (Exception e) { Plugin.Log.LogWarning($"Couldn't put MoreCompany cosmetics on a raised body: {e.Message}"); }
+        }
+
         /// <summary>For the self-test: how many cosmetics there are, and how many this body is wearing (and showing).</summary>
         public static int Count() => Available ? Inner.Count() : 0;
         public static int Hats(GameObject body) => Available && body != null ? Inner.Hats(body) : 0;
@@ -125,6 +133,26 @@ namespace CrewExpendable
                 foreach (var id in ids) if (CosmeticRegistry.cosmeticInstances.ContainsKey(id)) app.ApplyCosmetic(id, false);
                 foreach (var c in app.spawnedCosmetics) if (c != null) c.transform.localScale *= CosmeticRegistry.COSMETIC_PLAYER_SCALE_MULT;
                 app.UpdateAllCosmeticVisibilities(false);
+            }
+
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            public static void WearMimic(MaskedPlayerEnemy mimic, List<string> ids)
+            {
+                // where MoreCompany puts a mimic's cosmetics itself, so there's only ever one set
+                var rig = mimic.transform.Find("ScavengerModel")?.Find("metarig");
+                if (rig == null) return;
+                var want = ids.Where(CosmeticRegistry.cosmeticInstances.ContainsKey).ToList();
+                var app = rig.GetComponent<CosmeticApplication>();
+                if (app == null && want.Count == 0 || app != null && app.spawnedCosmeticsIds.SequenceEqual(want)) return;
+                if (app == null) app = rig.gameObject.AddComponent<CosmeticApplication>();
+                app.parentType = ParentType.MaskedEnemy;
+                app.ClearCosmetics();
+                foreach (var id in want) app.ApplyCosmetic(id, false);
+                foreach (var c in app.spawnedCosmetics) if (c != null) c.transform.localScale *= CosmeticRegistry.COSMETIC_PLAYER_SCALE_MULT;
+                app.UpdateAllCosmeticVisibilities(false);
+                // so they're shown and hidden along with the rest of it, as MoreCompany does
+                mimic.skinnedMeshRenderers = mimic.GetComponentsInChildren<SkinnedMeshRenderer>();
+                mimic.meshRenderers = mimic.GetComponentsInChildren<MeshRenderer>();
             }
         }
     }

@@ -21,7 +21,7 @@ namespace CrewExpendable
         {
             // after the interior, its scrap and its traps have been made
             [HarmonyPriority(Priority.Last)]
-            static void Postfix() { Landing++; Words.Promised = null; Words.Sold = false; if (Net.IsHost) StartOfRound.Instance.StartCoroutine(Run()); }
+            static void Postfix() { Landing++; Words.Promised = null; Words.Sold = false; Raise.NewLanding(); if (Net.IsHost) StartOfRound.Instance.StartCoroutine(Run()); }
         }
 
         static IEnumerator Run()

@@ -44,7 +44,9 @@ namespace CrewExpendable
         public ConfigEntry<float> FliesChance, HeavyFliesChance, TailorChance, CosmeticsChance;
         public ConfigEntry<float> One, Two, Three, Four, FarBonus, TicketScale, MaxCharge, FarCharge;
         public ConfigEntry<float> NoteChance, WarningChance, LetterSeconds, LoreNoteChance, LoreLetterChance;
-        public ConfigEntry<int> MaxLetters;
+        public ConfigEntry<int> MaxLetters, RaiseMax;
+        public ConfigEntry<bool> Raise, RaiseInShip, RaisedCanRaise, RaiseAnyBody, KeepLook;
+        public ConfigEntry<float> RaiseChance, RaiseDistance, RaiseDelay;
         public ConfigEntry<bool> Letters, Lore, LoreCanon, LoreGap, LoreTheory;
         public ConfigEntry<string> NotDangerous;
         public ConfigEntry<bool> LockedSuits, Variants, SavedSuits;
@@ -100,6 +102,17 @@ namespace CrewExpendable
             List = c.Bind(G, "List", "", "Item names separated by semicolons, used by ListMode. Spaces, capitals and punctuation don't matter.");
             Extra = c.Bind(G, "ExtraItems", "Shotgun; Ammo; Kitchen knife", "Items that count as gear though the store doesn't sell them, separated by semicolons. Ammo is the shotgun's shells.");
             Prices = c.Bind(G, "Prices", "Ammo=60", "Prices to use for the draw instead of the real ones, such as  Ammo=60; Jetpack=1500.  Anything without a store price uses 100 times what it usually sells for, unless it's listed here.");
+
+            const string M = "Mimics";
+            Raise = c.Bind(M, "RaiseBodies", true, "Mimics (Masked) that find a body can raise it as another mimic, which looks like the body did. Only bodies this mod added, never players'.");
+            RaiseMax = I(M, "MaxRaised", 3, 0, 64, "The most bodies raised after one landing. Raised bodies are extra monsters, on top of the moon's own limits (and Mirage's).");
+            RaiseChance = F(M, "Chance", 0.5f, 0f, 1f, "The chance a mimic raises a body when it finds it. It can try the same body again after a minute.");
+            RaiseDistance = F(M, "Distance", 5f, 1f, 30f, "How close a mimic has to be to find a body (m). It also has to see it.");
+            RaiseDelay = F(M, "Delay", 4f, 0f, 60f, "How long after it's found a body gets up (seconds). Killing or stunning the mimic, or picking the body up, stops it.");
+            RaiseInShip = c.Bind(M, "RaiseInShip", true, "Mimics can raise bodies in the ship. Only ever while it's landed.");
+            RaisedCanRaise = c.Bind(M, "RaisedCanRaise", true, "Raised bodies can raise others, up to MaxRaised.");
+            RaiseAnyBody = c.Bind(M, "RaiseDamagedBodies", false, "Bodies that are missing a head, cut in half or too burnt to show a suit can be raised too. They look whole again once they're up.");
+            KeepLook = c.Bind(M, "KeepTheirLook", true, "With Mirage, raised bodies keep their own suit and cosmetics, and Mirage only gives them a voice. If false, Mirage can make them look like one of you.");
 
             const string N = "Notes";
             NoteChance = F(N, "NoteChance", 0.5f, 0f, 1f, "The chance a body leaves a note. 0 = no notes.");
