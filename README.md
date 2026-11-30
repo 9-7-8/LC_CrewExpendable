@@ -15,6 +15,22 @@ On [Thunderstore](https://thunderstore.io/c/lethal-company/p/9_7_8/CrewExpendabl
 
 About warnings: the monster named is either already waiting in a vent, or will be the next one the game picks to come inside. No extra monsters are added, and the game's limits still apply, so it won't come if nothing more can spawn or you leave first.
 
+## Pictures
+
+An automatic test took these in the game (v81) with an extra light. The suits, mask, spider and buildings are the game's own.
+
+![A dead crew member in a yellow suit, lying on a concrete floor](https://raw.githubusercontent.com/9-7-8/LC_CrewExpendable/main/docs/pictures/body.jpg)
+
+*A body.*
+
+![A blank sheet of paper lying flat on the floor, near someone's boots](https://raw.githubusercontent.com/9-7-8/LC_CrewExpendable/main/docs/pictures/letter.jpg)
+
+*A letter beside a body. In 0.1.0, letters stand on their edge. This is fixed after 0.1.0.*
+
+![A raised body in a green suit and a mask, with a Bunker Spider behind it](https://raw.githubusercontent.com/9-7-8/LC_CrewExpendable/main/docs/pictures/raised-body.jpg)
+
+*A body raised by a mimic. The test raised this one, then held it still for the picture.*
+
 ## Settings
 
 Almost everything can be changed, and the host's settings count for everyone:

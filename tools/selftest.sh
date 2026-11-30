@@ -18,6 +18,9 @@ running() { tasklist //FI "IMAGENAME eq Lethal Company.exe" //NH | grep -qi "let
 
 if running; then echo "Lethal Company is already running: not starting a self-test."; exit 2; fi
 [ -d "$BASE" ] || { echo "No profile $PROFILE"; exit 2; }
+FREE=$(powershell -NoProfile -Command "[int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1024)" | tr -d '\r')
+echo "Memory available: $FREE MB"
+[ "$FREE" -ge 5500 ] || { echo "Not enough memory: not starting."; exit 3; }
 rm -f "$RESULTS"
 # test the build that's in the repo now: copy it into the profile first
 REPO="$(cd "$(dirname "$0")/.." && pwd)"

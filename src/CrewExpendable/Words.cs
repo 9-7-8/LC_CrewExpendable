@@ -307,6 +307,8 @@ namespace CrewExpendable
             Item.saveItemVariable = true; Item.syncUseFunction = false;
             Item.requiresBattery = false; // new items have one unless told otherwise, and an empty one stops the note being used twice
             Item.positionOffset = new Vector3(0f, 0.08f, 0.05f);
+            Item.restingRotation = Vector3.zero; // flat on the floor. The game's default is 90 degrees, which stood them on their edge (2026-11-29)
+            Item.verticalOffset = -0.03f;        // 1 cm up, with the 4 cm the game adds when a player drops something (and LetterHeight adds otherwise)
             Item.toolTips = new[] { "Read letter : [LMB]" };
             Item.meshVariants = new Mesh[0]; Item.materialVariants = new Material[0]; Item.clinkAudios = new AudioClip[0];
             Item.spawnPositionTypes = new List<ItemGroup>();
@@ -403,5 +405,21 @@ namespace CrewExpendable
         public override void PocketItem() { Close(); base.PocketItem(); }
         public override void DiscardItem() { Close(); base.DiscardItem(); }
         public override void OnDestroy() { Close(); base.OnDestroy(); }
+    }
+
+    /// <summary>The game adds 4 cm when a player drops an item (GetItemFloorPosition), but not when one falls after it spawns
+    /// (FallToGround), so letters get it here. Otherwise they'd be under the floor.</summary>
+    [HarmonyPatch(typeof(GrabbableObject), "FallToGround")]
+    internal static class LetterHeight
+    {
+        static void Postfix(GrabbableObject __instance, bool justSpawned)
+        {
+            // when it has just spawned, the game only waits here, then calls this again
+            if (justSpawned || !(__instance is CrewNote)) return;
+            // the game's own ray (and the same layers): with no floor under it, it stays where it is
+            if (!Physics.Raycast(__instance.transform.position, Vector3.down, 80f, 268437760)) return;
+            var parent = __instance.transform.parent;
+            __instance.targetFloorPosition += parent != null ? parent.InverseTransformVector(Vector3.up * 0.04f) : Vector3.up * 0.04f;
+        }
     }
 }
