@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- **Fix:** letters on the ground lie flat instead of standing on their edge
+- Pictures on the store page
+
 ## 0.1.0
 
 First release, made for Lethal Company v81:
