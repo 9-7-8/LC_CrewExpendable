@@ -2,7 +2,7 @@
 
 A Lethal Company mod (made for v81) that leaves the bodies of earlier crews, and what they were carrying, inside the moons' buildings. You're not the first crew sent here, and you won't be the last.
 
-On [Thunderstore](https://thunderstore.io/c/lethal-company/p/9_7_8/CrewExpendable/). See [what hasn't been tested](#not-tested-yet).
+On [Thunderstore](https://thunderstore.io/c/lethal-company/p/9_7_8/CrewExpendable/). See [how it's been tested](#testing).
 
 ## What it adds
 
@@ -61,27 +61,50 @@ Almost everything can be changed, and the host's settings count for everyone:
 
 Everyone playing needs this mod, and should have the same version.
 
-## Not tested yet
+## Testing
 
-So far it has only been tested automatically with one player on v81, mostly on Titan, and with one modpack (171 plugins) on Experimentation. Not tested:
+Crew Expendable has only been tested by automatic tests in the game, on Lethal Company v81, on one Windows PC, with **one player** (the host). **Multiplayer hasn't been tested.** Versions 0.1.0 and 0.1.1 went through the full self-test below. 0.1.2 only added LethalConfig support, and was checked with a shorter smoke test.
 
-- playing with other people
-- selling a body at the counter (only a pretend sale)
+### How a test run works
+
+1. `sh tools/selftest.sh [profile] [mods|mirage|remnants|rnd|pack|plain] [moon]` copies the current build into a test profile in the mod manager and starts the game through Steam with `--ce-selftest`. It won't start if the game is already open, or with less than 5.5 GB of memory free.
+2. The mod's own test driver (`src/CrewExpendable/SelfTest.cs`) hosts a LAN game on a throwaway save and lands on a moon: Titan for most runs, Experimentation for the modpack runs.
+3. It checks, from inside the game: how many bodies were placed and where, their looks (saved and loaded again), their gear and its battery charge, carrying them, found letters (written when read, saved to the `LETTERS` terminal page, lying flat), a pretend sale at the counter followed by the family letter, mimics raising bodies and the limits on that, and that bodies and found gear stay out of the day's scrap totals. With other mods installed, it adds checks for them (MoreCompany cosmetics, Suit Tailor suits, Company R&D's gear, Mirage's limit and settings, Remnants' settings). It takes pictures too: the ones on this page.
+4. It writes every check, passed or failed, to `BepInEx/CrewExpendable-selftest.txt` in the profile, and quits. The script prints that file.
+
+Without the game, `dotnet run --project tools/table-test` checks the draws, letters and Remnants choices, and `python -I tools/check_lore.py` checks the text in `lore.json` against the game's own files (it needs `pip install UnityPy`, and the game installed). Mirage can record from your microphone while the game is open, so use a test profile.
+
+The smoke test for 0.1.2 is a separate automated run: start the game, reach the main menu, start a new save, land on Experimentation, die, let the ship take off, and be alive again in orbit (6 steps). It then reads the log for errors and exceptions.
+
+### Runs
+
+| Date | Version | Other mods installed | Result |
+|---|---|---|---|
+| 2026-11-28 | 0.1.0, while being built | None (only LethalLib), or MoreCompany and Suit Tailor; Titan | 7 runs: 23/23, 15/18, 27/27, 40/41, 57/57, 48/50, 66/66. Fixed on the way: a kind of body made of loose pieces vanished (that kind was removed), letters couldn't be used twice (new items need a battery by default), and the test once grabbed a ladder instead of a body |
+| 2026-11-28 | 0.1.0 | Mirage 1.29.1 (with its dependencies), MoreCompany, Suit Tailor; Titan | 65/66: a second body was raised at Mirage's limit on mimics. Fixed, then 72/72, and 77/77 with the Mirage settings |
+| 2026-11-28 | 0.1.0 | Remnants 1.4.4, MoreCompany, Suit Tailor; Titan | 72/73. Every Remnants check passed (all 9 mixes of settings, letters, a pretend sale, raising). The failure was the order of the test's own steps; that was fixed but not run again |
+| 2026-11-28 | 0.1.0 | Company R&D 0.5.2, MoreCompany, Suit Tailor; Titan | 81/81, then 83/83 after a change to how gear is chosen |
+| 2026-11-28 | 0.1.0 | A copy of a whole modpack (171 plugins); Experimentation | 60/63. Found two real bugs: GeneralImprovements counted the bodies in the scrap total, and MoreCompany holster cosmetics caused physics errors on falling bodies. Both fixed, then 63/64. The one failure left: 7 UsualScrap items weren't in the game's item list, so they're skipped |
+| 2026-11-29 | 0.1.1 | Without Mirage | 67/67 twice. The size of a letter in the game showed it was standing on its edge; fixed, then 68/68 with a check that every letter lies flat |
+| 2026-12-01 | 0.1.2 | LethalConfig, Coroner, Company R&D 0.5.4, Pegasus in a Jar 0.1.1, Collider Fix 0.1.1, Firing & Team Wipe Patcher 0.1.1 | Smoke test: 6 of 6 steps, 0 errors, 0 exceptions. All 98 Crew Expendable settings were registered with LethalConfig. The full self-test wasn't run again |
+
+### Not tested
+
+- playing with other people, including how Mirage's voices sound on raised bodies
+- selling a body at the real counter (only a pretend sale)
 - quitting and reloading a whole save, and losing the whole crew
 - raising bodies in the ship
-- modded moons, and other mods that change mimics
-- what the items from other mods in `ExtraItems` do. 23 of the 30 could be placed. Boom_Scraps' heavy guns could also be picked up and used without errors (LethalThings' Rocket Launcher was used in place of theirs), but nobody has checked that they work properly
-- how Mirage's voices sound on raised bodies
+- modded moons, and mods other than Mirage that change mimics
+- what the weapons and tools from other mods in `ExtraItems` do. Boom_Scraps' heavy guns could be picked up and used without errors (LethalThings' Rocket Launcher was used in place of theirs), but nobody has checked that they work properly
 - landing normally with each mix of Remnants settings, and the end-of-day total with Remnants
+- the LethalConfig menu itself, opened and changed by hand
 
-## Building and testing
+## Building
 
 Building needs the game, a mod manager profile with BepInEx and LethalLib, and MoreCompany 1.14.0. Set the paths in `CrewExpendable.csproj` first. MoreCompany is only needed to build.
 
 - `dotnet build -c Release src/CrewExpendable` builds the mod. It doesn't copy it into a profile.
-- `dotnet run --project tools/table-test` checks the draws, letters and Remnants choices without the game.
-- `python -I tools/check_lore.py` checks the text in `lore.json` against the game's own files, without changing them. It needs `pip install UnityPy`, and the game installed.
-- `sh tools/selftest.sh [profile] [mods|mirage|remnants|rnd|pack|plain] [moon]` starts the game, hosts a LAN game on a throwaway save, runs its checks and quits. It copies the mod into that profile, so use one made for testing. Mirage can record from your microphone while the game is open.
+- The test tools are described under [Testing](#testing).
 
 ## Licence
 
