@@ -1,0 +1,65 @@
+DONE
+0 exceptions, 1 errors
+
+   14.2 s  OK   reached the main menu (LAN mode)
+   14.2 s  OK   Steam is off (LAN mode)
+   33.2 s  OK   hosting a LAN lobby on 127.0.0.1, in the ship
+   60.7 s  OK   the client joined (players connected: 2)
+  108.9 s  OK   landed on 41 Experimentation (interior built: True)
+  149.0 s  OK   found a scrap item to collect: Egg beater
+  154.0 s  OK   picked up Egg beater
+  161.0 s  OK   dropped Egg beater in the ship (in ship: True)
+  221.0 s  OK   pulled the lever: ship took off, back in orbit
+  236.0 s  OK   both players alive in orbit (host's view)
+  238.0 s  OK   the client left
+
+--- facts ---
+FACT game_version = 10031
+FACT orbit_start.moon = 41 Experimentation
+FACT orbit_start.seed = 93477595
+FACT orbit_start.players = 2
+FACT orbit_start.scrap_on_moon = 0
+FACT orbit_start.scrap_on_moon_value = 0
+FACT orbit_start.scrap_in_ship = 0
+FACT orbit_start.items_total = 2
+FACT orbit_start.item_names = clipboard x1, Sticky note x1
+FACT orbit_start.enemies = 0
+FACT orbit_start.credits = 60
+FACT landed.moon = 41 Experimentation
+FACT landed.seed = 31161399
+FACT landed.players = 2
+FACT landed.scrap_on_moon = 22
+FACT landed.scrap_on_moon_value = 631
+FACT landed.scrap_in_ship = 0
+FACT landed.items_total = 55
+FACT landed.item_names = Apparatus x1, Belt bag x1, Body x11, Boombox x1, clipboard x1, Dust pan x1, Egg beater x1, Extension ladder x1, Flashlight x1, Flask x2, Hive x2, Key x5, Large axle x1, Letter x7, Lockpicker x2, Pro-flashlight x4, Shovel x2, Spray paint x1, Steering wheel x1, Sticky note x1, TZP-Inhalant x1, V-type engine x2, Walkie-talkie x3, Weed killer x2
+FACT landed.enemies = 4
+FACT landed.credits = 60
+FACT collect.item = Egg beater
+FACT collect.value = 37
+FACT collect.held_by_host = True
+FACT collect.in_ship = True
+FACT before_leaving.moon = 41 Experimentation
+FACT before_leaving.seed = 31161399
+FACT before_leaving.players = 2
+FACT before_leaving.scrap_on_moon = 22
+FACT before_leaving.scrap_on_moon_value = 599
+FACT before_leaving.scrap_in_ship = 1
+FACT before_leaving.items_total = 56
+FACT before_leaving.item_names = Apparatus x1, Belt bag x1, Body x12, Boombox x1, clipboard x1, Dust pan x1, Egg beater x1, Extension ladder x1, Flashlight x1, Flask x2, Hive x2, Key x5, Large axle x1, Letter x7, Lockpicker x2, Pro-flashlight x4, Shovel x2, Spray paint x1, Steering wheel x1, Sticky note x1, TZP-Inhalant x1, V-type engine x2, Walkie-talkie x3, Weed killer x2
+FACT before_leaving.enemies = 4
+FACT before_leaving.credits = 60
+FACT orbit_end.moon = 41 Experimentation
+FACT orbit_end.seed = 31161399
+FACT orbit_end.players = 2
+FACT orbit_end.scrap_on_moon = 0
+FACT orbit_end.scrap_on_moon_value = 0
+FACT orbit_end.scrap_in_ship = 1
+FACT orbit_end.items_total = 3
+FACT orbit_end.item_names = clipboard x1, Egg beater x1, Sticky note x1
+FACT orbit_end.enemies = 0
+FACT orbit_end.credits = 60
+
+--- errors and exceptions ---
+[ship leaving] Error: [Netcode-Server Sender=1] [Invalid Destroy][RagdollGrabbableObject(Clone)][NetworkObjectId:246] Destroy a spawned NetworkObject on a non-host client is not valid. Call Destroy or Despawn on the server/host instead.
+    

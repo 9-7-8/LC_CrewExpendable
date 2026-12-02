@@ -65,6 +65,8 @@ Everyone playing needs this mod, and should have the same version.
 
 **Help test it with two players:** [how to test](https://9-7-8.github.io/LC_CrewExpendable/test-logs/HOW-TO-TEST.html) gives the mods to install, who does what, and where to send the logs.
 
+**Test logs:** [automated two-client LAN checks](https://github.com/9-7-8/LC_CrewExpendable/tree/main/test-logs): two copies of the game on one PC over LAN, driven by a test plugin. They catch basic multiplayer errors; they are our own automated checks, not human play.
+
 **Nobody has played it with other people yet: human multiplayer play hasn't been done.** So far it has only been through our automated checks in the game, on Lethal Company v81, on one Windows PC, with one player (the host). They're our own checks, not proof that it works in a real game with friends. Versions 0.1.0 and 0.1.1 went through the full self-test below. 0.1.2 only added LethalConfig support, and was checked with a shorter smoke test.
 
 ### How a test run works
