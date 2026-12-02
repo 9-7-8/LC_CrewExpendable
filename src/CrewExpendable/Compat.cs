@@ -59,8 +59,12 @@ namespace CrewExpendable
     /// mimics spawn. Nothing here patches it, and the only thing it's asked to do is stop a raised body's voice.</summary>
     internal static class Mirage
     {
+#if DEBUG
         /// <summary>For the self-test: act as if it's installed.</summary>
         internal static bool Pretend;
+#else
+        const bool Pretend = false; // only the self-test (Debug builds) pretends
+#endif
         /// <summary>Does Mirage decide how raised bodies look?</summary>
         public static bool DecidesLook => Installed && Plugin.C.MirageLook.Value == LookFrom.Mirage;
         public static bool LimitsRaising => Installed && Plugin.C.MirageLimit.Value;
