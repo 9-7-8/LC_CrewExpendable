@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- **New: LethalConfig support.** With LethalConfig installed, every setting shows in its in-game menu with the right control (sliders, dropdowns, checkboxes) and its description. Nothing changes without it, and no setting was renamed, so your settings file keeps working. Each moon's own settings appear once a game has started.
+
 ## 0.1.1
 
 - **Fix:** letters on the ground lie flat instead of standing on their edge

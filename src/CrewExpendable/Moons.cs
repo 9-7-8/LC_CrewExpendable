@@ -37,6 +37,7 @@ namespace CrewExpendable
             }
             catch (Exception e) { Plugin.Log.LogWarning($"Couldn't make settings for every moon: {e.Message}"); }
             finally { file.SaveOnConfigSet = save; }
+            LethalConfigSupport.TryRegister(file, null, Plugin.Log);   // the new per-moon settings
             if (save) file.Save();
         }
 

@@ -8,6 +8,7 @@ namespace CrewExpendable
     /// <summary>Crew Expendable: the bodies of earlier crews, and what they were carrying, on the moons.
     /// The host decides everything and tells the other players.</summary>
     [BepInPlugin(Guid, Name, Version)]
+    [BepInDependency("ainavt.lc.lethalconfig", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("evaisa.lethallib")]
     [BepInDependency("me.swipez.melonloader.morecompany", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("nine78.suittailor", BepInDependency.DependencyFlags.SoftDependency)]
@@ -16,7 +17,7 @@ namespace CrewExpendable
     [BepInDependency("nine78.companyrnd", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.crewexpendable", Name = "Crew Expendable", Version = "0.1.1";
+        public const string Guid = "nine78.crewexpendable", Name = "Crew Expendable", Version = "0.1.2";
         internal static ManualLogSource Log;
         internal static Cfg C;
 
@@ -24,6 +25,7 @@ namespace CrewExpendable
         {
             Log = Logger;
             C = new Cfg(Config);
+            LethalConfigSupport.TryRegister(Config, "Dead earlier crews, with their gear and letters, on the moons. Per-moon settings appear once a game has started.", Logger);
             CrewBody.Register();
             CrewNote.Register();
             var harmony = new Harmony(Guid);
