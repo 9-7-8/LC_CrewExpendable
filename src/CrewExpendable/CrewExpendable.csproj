@@ -55,6 +55,11 @@
     <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(GameManaged)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 
+  <!-- the self-test is test code: only in Debug builds, never in a release -->
+  <ItemGroup Condition="'$(Configuration)' != 'Debug'">
+    <Compile Remove="SelfTest.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <EmbeddedResource Include="Resources\lore.json" LogicalName="CrewExpendable.lore.json" />
   </ItemGroup>

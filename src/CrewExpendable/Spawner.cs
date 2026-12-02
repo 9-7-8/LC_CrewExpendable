@@ -292,8 +292,10 @@ namespace CrewExpendable
             return NavMesh.SamplePosition(at, out var hit, 1.5f, NavMesh.AllAreas) ? hit.position : body;
         }
 
+#if DEBUG
         /// <summary>For the self-test: put one piece of gear here.</summary>
         internal static bool TestGear(string name, Vector3 at) => SpawnGear(new System.Random(1), name, new Spot { At = at, Far = 0f });
+#endif
 
         static bool SpawnGear(System.Random rng, string name, Spot s)
         {

@@ -22,10 +22,11 @@ FREE=$(powershell -NoProfile -Command "[int]((Get-CimInstance Win32_OperatingSys
 echo "Memory available: $FREE MB"
 [ "$FREE" -ge 5500 ] || { echo "Not enough memory: not starting."; exit 3; }
 rm -f "$RESULTS"
-# test the build that's in the repo now: copy it into the profile first
+# test the code that's in the repo now: a Debug build (only Debug builds have the self-test), copied into the profile first
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
+dotnet build -c Debug -nologo -v q "$REPO/src/CrewExpendable" >/dev/null || { echo "The Debug build failed."; exit 1; }
 mkdir -p "$BASE/BepInEx/plugins/CrewExpendable"
-cp "$REPO/src/CrewExpendable/bin/Release/netstandard2.1/CrewExpendable.dll" "$BASE/BepInEx/plugins/CrewExpendable/"
+cp "$REPO/src/CrewExpendable/bin/Debug/netstandard2.1/CrewExpendable.dll" "$BASE/BepInEx/plugins/CrewExpendable/"
 PRELOADER="$(cygpath -w "$BASE/BepInEx/core/BepInEx.Preloader.dll")"
 echo "Starting Lethal Company ($PROFILE) for the self-test..."
 "$STEAM" -applaunch 1966720 --doorstop-enabled true --doorstop-target-assembly "$PRELOADER" --ce-selftest $EXTRA >/dev/null 2>&1 </dev/null &   # if this starts Steam itself, Steam must not hold our output open

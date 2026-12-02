@@ -31,15 +31,19 @@ namespace CrewExpendable
             var harmony = new Harmony(Guid);
             harmony.PatchAll(typeof(Plugin).Assembly);
             RemnantsMod.Setup(harmony);
+#if DEBUG // the self-test is only in Debug builds (tools/selftest.sh); release builds have no test code
             var runner = new UnityEngine.GameObject("CrewExpendable.Runner");
             DontDestroyOnLoad(runner);
             runner.hideFlags = UnityEngine.HideFlags.HideAndDontSave;
             SelfTest.Start(runner.AddComponent<Runner>()); // only with --ce-selftest
+#endif
             Log.LogInfo($"{Name} {Version} loaded");
         }
     }
 
+#if DEBUG
     internal class Runner : UnityEngine.MonoBehaviour { }
+#endif
 
     internal enum ListMode { Blacklist, Whitelist }
 
