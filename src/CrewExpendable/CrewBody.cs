@@ -278,8 +278,10 @@ namespace CrewExpendable
         /// <summary>Lying still, with its look and pose known.</summary>
         internal bool Settled => Look?.Pose != null && model != null && !limp && !dropping;
 
+#if DEBUG
         /// <summary>For the self-test: is it hanging from your hands?</summary>
         internal bool HangingLimp => limp && holdBy != null && holdBy.isKinematic && parts.Any(p => p != null && p != holdBy.transform && !p.GetComponent<Rigidbody>().isKinematic);
+#endif
 
         /// <summary>Other players: the host's look and pose arrived.</summary>
         public void Show(BodyLook look, float[] at)

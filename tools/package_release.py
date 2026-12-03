@@ -6,6 +6,24 @@ import glob, json, os, re, struct, subprocess, sys, zipfile
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 at = lambda *p: os.path.join(R, *p)
 src = at("src", "CrewExpendable")
+
+# Test code that must never ship (Thunderstore's rule): the self-test and everything only it uses, all compiled only in
+# Debug builds. Searched for in the whole decompiled DLL, not just its class list.
+TEST_CODE = [r"\bSelfTest", r"selftest", r"--ce-", r"\bclass Runner\b", r"\bPretend\b", r"\bHangingLimp\b",
+             r"\bTheirGearStep\b", r"\bTestGear\b", r"\bCharges\b", r"\bbool Showing\b", r"\bbool Right\b",
+             r"\bstring Words\b", r"\bint (Count|Colliders|Hats|Worn)\("]
+
+def test_code_in(dll):
+    """Every test-code pattern found in the decompiled DLL."""
+    ilspy = os.path.join(os.path.expanduser("~"), ".dotnet", "tools", "ilspycmd")
+    code = subprocess.run([ilspy, dll], capture_output=True, text=True, check=True).stdout
+    assert "class Plugin" in code, "couldn't decompile " + dll
+    return [p for p in TEST_CODE if re.search(p, code, re.I if p.islower() else 0)]
+
+if len(sys.argv) == 3 and sys.argv[1] == "--check":   # python -I tools/package_release.py --check <dll>: only the test-code check
+    found = test_code_in(sys.argv[2])
+    if found: sys.exit("test code in " + sys.argv[2] + ": " + ", ".join(found))
+    print("no test code in", sys.argv[2]); sys.exit(0)
 version = re.search(r"<Version>([0-9.]+)</Version>", open(os.path.join(src, "CrewExpendable.csproj"), encoding="utf-8").read()).group(1)
 assert f'Version = "{version}"' in open(os.path.join(src, "Plugin.cs"), encoding="utf-8").read(), "Plugin.cs has another version"
 assert f"## {version}\n" in open(at("release", "CHANGELOG.md"), encoding="utf-8").read(), "no changelog entry for " + version
@@ -24,12 +42,9 @@ with open(at("release", "icon.png"), "rb") as f:
 
 subprocess.run(["dotnet", "build", "-c", "Release", "-nologo", "-v", "q", src], check=True)
 dll = os.path.join(src, "bin", "Release", "netstandard2.1", "CrewExpendable.dll")
-# no test harness in a release build (Thunderstore's rule): the self-test is only compiled in Debug
-ilspy = os.path.join(os.path.expanduser("~"), ".dotnet", "tools", "ilspycmd")
-classes = subprocess.run([ilspy, "-l", "c", dll], capture_output=True, text=True, check=True).stdout.splitlines()
-test_classes = [c for c in classes if any(w in c for w in ("SelfTest", "TestLog", "Runner"))]
-assert classes and not test_classes, "test code in the release DLL: " + ", ".join(test_classes)
-print("release DLL:", len(classes), "classes, no test classes")
+found = test_code_in(dll)
+if found: sys.exit("test code in the release DLL, not packaging: " + ", ".join(found))
+print("release DLL: no test code")
 sources = glob.glob(os.path.join(src, "*.cs")) + [os.path.join(src, "CrewExpendable.csproj"), os.path.join(src, "Resources", "lore.json")]
 for s in sources:
     assert os.path.getmtime(dll) >= os.path.getmtime(s), "build again: " + os.path.basename(s) + " is newer than the DLL"

@@ -98,7 +98,9 @@ namespace CrewExpendable
             var all = spots.ToList();
             var theirs = new List<Vector3>();
             var placedByIt = RemnantsMod.Bodies().Select(b => b.NetworkObjectId).ToList(); // its own, already placed
+#if DEBUG
             Charges.Clear();
+#endif
             var deaths = Moons.Deaths(level);
             if (deaths.Count > 0) Plugin.Log.LogInfo("Kinds of body here, besides the plain one: " + string.Join(", ", deaths.Select(d => $"{StartOfRound.Instance.playerRagdolls[d.kind].name} {d.weight:0.###}")));
             var table = Table();
@@ -322,16 +324,20 @@ namespace CrewExpendable
             catch (Exception e) { Plugin.Log.LogWarning($"Couldn't place {name}: {e.Message}"); return false; }
         }
 
-        /// <summary>Once the item has started up (which can set its battery), give it its charge, on every player's game.</summary>
+#if DEBUG
         /// <summary>For the self-test: the charge each item was given.</summary>
         internal static readonly Dictionary<GrabbableObject, float> Charges = new Dictionary<GrabbableObject, float>();
+#endif
 
+        /// <summary>Once the item has started up (which can set its battery), give it its charge, on every player's game.</summary>
         static IEnumerator SetCharge(GrabbableObject g, float charge)
         {
             yield return new WaitForSeconds(1f);
             if (g == null || !g.IsSpawned || g.isHeld) yield break;
             g.insertedBattery = new Battery(charge <= 0.01f, charge);
+#if DEBUG
             Charges[g] = charge;
+#endif
             g.SyncBatteryServerRpc(Mathf.RoundToInt(charge * 100f));
         }
     }

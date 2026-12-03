@@ -102,8 +102,10 @@ namespace CrewExpendable
             return new BodyLook { Suit = i >= 0 && i < all.Count ? all[i].unlockableName : null };
         }
 
+#if DEBUG
         // ---------------- for the self-test ----------------
         internal static void TheirGearStep() =>
             placeGear.Invoke(instance.FieldType.GetField("SpawnRemnantItemsBeh").GetValue(instance.GetValue(null)), new object[] { RoundManager.Instance });
+#endif
     }
 }

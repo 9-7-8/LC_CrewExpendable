@@ -174,7 +174,9 @@ namespace CrewExpendable
             Cosmetics.WearMimic(mimic, Look.Cosmetics);
         }
 
-        /// <summary>For the self-test.</summary>
+#if DEBUG
+        /// <summary>For the self-test: is it wearing the body's look?</summary>
         internal bool Right => mimic != null && mine.All(m => m != null) && Skins.Select((s, i) => s == null || s.sharedMaterial == mine[i]).All(ok => ok);
+#endif
     }
 }
