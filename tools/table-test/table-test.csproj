@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>latest</LangVersion></PropertyGroup>
-  <ItemGroup><Compile Include="..\..\src\CrewExpendable\GearTable.cs" /></ItemGroup>
-  <ItemGroup><Compile Include="..\..\src\CrewExpendable\LoreText.cs" /></ItemGroup>
-  <ItemGroup><Compile Include="..\..\src\CrewExpendable\Parts.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="..\..\src\CrewExpendable\Spawning\GearTable.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="..\..\src\CrewExpendable\Letters\LoreText.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="..\..\src\CrewExpendable\Compat\Parts.cs" /></ItemGroup>
 </Project>

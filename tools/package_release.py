@@ -45,7 +45,7 @@ dll = os.path.join(src, "bin", "Release", "netstandard2.1", "CrewExpendable.dll"
 found = test_code_in(dll)
 if found: sys.exit("test code in the release DLL, not packaging: " + ", ".join(found))
 print("release DLL: no test code")
-sources = glob.glob(os.path.join(src, "*.cs")) + [os.path.join(src, "CrewExpendable.csproj"), os.path.join(src, "Resources", "lore.json")]
+sources = glob.glob(os.path.join(src, "**", "*.cs"), recursive=True) + [os.path.join(src, "CrewExpendable.csproj"), os.path.join(src, "Resources", "lore.json")]
 for s in sources:
     assert os.path.getmtime(dll) >= os.path.getmtime(s), "build again: " + os.path.basename(s) + " is newer than the DLL"
 
