@@ -27,7 +27,7 @@ namespace CrewExpendable
         public ConfigEntry<string> DeathsByMonster;
         public ConfigEntry<bool> Letters, Lore, LoreCanon, LoreGap, LoreTheory;
         public ConfigEntry<string> NotDangerous;
-        public ConfigEntry<bool> LockedSuits, Variants, SavedSuits;
+        public ConfigEntry<bool> LockedSuits, Variants, SavedSuits, ModelReplacerSuits;
         public ConfigEntry<string> BannedSuits, List, Extra, Prices, MissingPrices;
         public ConfigEntry<ListMode> Mode;
 
@@ -59,6 +59,7 @@ namespace CrewExpendable
             const string L = "Looks";
             LockedSuits = c.Bind(L, "LockedSuits", true, "Bodies can wear suits you haven't unlocked.");
             BannedSuits = c.Bind(L, "BannedSuits", "", "Suits bodies never wear, by name, separated by semicolons.");
+            ModelReplacerSuits = c.Bind(L, "ModelReplacerSuits", false, "Bodies can wear suits that another mod turns into a different 3D model (with ModelReplacementAPI). A body is always the game's own body, so it shows only that suit's flat texture, not the model. If false, bodies only wear suits that look right on them.");
             TailorChance = F(L, "SuitTailorChance", 0.4f, 0f, 1f, "With Suit Tailor (0.2.1 or later), the chance a body wears one of its suits instead of one from the game or a suit mod.");
             SavedSuits = c.Bind(L, "SavedSuits", true, "Suit Tailor suits can include the host's saved ones, not just presets. Players' games are sent the suit's name too.");
             CosmeticsChance = F(L, "CosmeticsChance", 0.6f, 0f, 1f, "With MoreCompany, the chance a body wears cosmetics. MoreCompany's own setting for cosmetics on dead bodies still counts.");

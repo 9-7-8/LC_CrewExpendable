@@ -1,0 +1,124 @@
+ALL PASSED: 72 passed, 0 failed  (2026-12-03 13:35:15, Crew Expendable 0.1.4)
+PASS  in the ship as host
+NOTE  kinds of body: 0 PlayerRagdoll (parts 12, wears the suit True), 1 PlayerRagdollHeadBurst Variant (parts 12, wears the suit True), 2 PlayerRagdollSpring Variant (parts 10, wears the suit True), 3 PlayerRagdollElectrocuted Variant (parts 12, wears the suit True), 4 PlayerRagdollWithComedyMask Variant (parts 12, wears the suit True), 5 PlayerRagdollWithTragedyMask Variant (parts 12, wears the suit True), 6 PlayerRagdollBurnt Variant (parts 12, wears the suit False), 7 PlayerRagdollSlicedInHalf Variant (parts 17, wears the suit True), 8 PlayerRagdollHeadGone Variant (parts 12, wears the suit True), 9 RagdollPieces (parts 15, wears the suit ), 10 PlayerRagdollScratched Variant (parts 12, wears the suit True), 11 PlayerRagdollFlowers Variant (parts 12, wears the suit True)
+NOTE  gear (490 tickets): Ammo $60=16, Belt bag $45=22, Boombox $60=16, Extension ladder $60=16, Flashlight $15=66, Jetpack $900=1, Kitchen knife $5600=1, Lockpicker $20=50, Pro-flashlight $28=35, Radar-booster $60=16, Shotgun $2600=1, Shovel $30=33, Spray paint $50=20, Stun grenade $30=33, TZP-Inhalant $80=12, Walkie-talkie $10=100, Weed killer $20=50, Zap gun $400=2
+PASS  gear table: store gear, the extras, nothing else odd
+PASS  gear table: every name has one item to place, and it's the store's if the store sells it
+PASS  gear table: with the same name, a usable item is chosen over one that isn't
+PASS  bodies are in no moon's scrap list
+NOTE  MoreCompany: not installed; Suit Tailor: not usable
+PASS  works without MoreCompany and Suit Tailor
+NOTE  moons and size multipliers: Level1Experimentation 1, Level2Assurance 1, Level3Vow 1.15, CompanyBuilding 0.35, Level4March 1.75, Level10Adamance 1.18, Level5Rend 1.8, Level6Dine 1.8, Level7Offense 1.25, Level8Titan 2.2, Level9Artifice 1.8, Level12Liquidation 1.6, Level11Embrion 1.1
+PASS  land on Level1Experimentation
+NOTE  interior size 236, 16 bodies, moon's scrap total 305
+PASS  bodies: some, and no more than the maximum
+PASS  bodies: every one has settled, with a look and a pose
+PASS  bodies: lying where they were put
+PASS  bodies: frozen, and nothing ties them to a player
+PASS  bodies: the game's searches find them, and they're worth something
+PASS  no player counts as dead
+NOTE  other scrap inside adds up to 385
+PASS  bodies aren't in the moon's scrap total
+PASS  moons: every one with an interior has its own settings
+NOTE  risk: 41 Experimentation D (1x), 220 Assurance C (1.1x), 56 Vow C (1.1x), 71 Gordion Safe (1x), 61 March B (1.2x), 20 Adamance B (1.2x), 85 Rend A (1.3x), 7 Dine S (1.4x), 21 Offense B (1.2x), 8 Titan S+ (1.5x), 68 Artifice S++ (1.6x), 44 Liquidation S++ (1.6x), 5 Embrion S (1.4x)
+NOTE  kinds of body on 41 Experimentation: Electrocuted 0.17, Burnt 0.04, HeadBurst 0.02, Spring 0.02, SlicedInHalf 0.02, HeadGone 0.02, Scratched 0.02, Flowers 0.02
+NOTE  kinds of body on 220 Assurance: Electrocuted 0.23, SlicedInHalf 0.03, HeadBurst 0.02, Spring 0.02, Burnt 0.02, HeadGone 0.02, Scratched 0.02, Flowers 0.02
+NOTE  kinds of body on 56 Vow: Scratched 0.45, Electrocuted 0.21, SlicedInHalf 0.06, Spring 0.04, Burnt 0.02, HeadBurst 0.02, HeadGone 0.02, Flowers 0.02
+NOTE  kinds of body on 61 March: Electrocuted 0.38, Scratched 0.17, Spring 0.05, HeadBurst 0.02, Burnt 0.02, SlicedInHalf 0.02, HeadGone 0.02, Flowers 0.02
+NOTE  kinds of body on 20 Adamance: Flowers 0.4, Electrocuted 0.13, Spring 0.05, Burnt 0.05, SlicedInHalf 0.05, HeadBurst 0.02, HeadGone 0.02, Scratched 0.02
+NOTE  kinds of body on 85 Rend: Spring 0.12, HeadBurst 0.07, SlicedInHalf 0.05, Flowers 0.03, Electrocuted 0.02, Burnt 0.02, HeadGone 0.02, Scratched 0.02
+NOTE  kinds of body on 7 Dine: Flowers 0.14, SlicedInHalf 0.13, Spring 0.07, HeadBurst 0.05, Burnt 0.04, Electrocuted 0.02, HeadGone 0.02, Scratched 0.02
+NOTE  kinds of body on 21 Offense: Spring 0.13, Burnt 0.04, HeadBurst 0.02, Electrocuted 0.02, SlicedInHalf 0.02, HeadGone 0.02, Scratched 0.02, Flowers 0.02
+NOTE  kinds of body on 8 Titan: Spring 0.12, Burnt 0.08, HeadBurst 0.05, Electrocuted 0.02, SlicedInHalf 0.02, HeadGone 0.02, Scratched 0.02, Flowers 0.02
+NOTE  kinds of body on 68 Artifice: Burnt 0.47, Electrocuted 0.18, Spring 0.09, SlicedInHalf 0.05, HeadBurst 0.05, Flowers 0.05, HeadGone 0.02, Scratched 0.02
+NOTE  kinds of body on 44 Liquidation: Spring 0.1, HeadBurst 0.07, Electrocuted 0.02, Burnt 0.02, SlicedInHalf 0.02, HeadGone 0.02, Scratched 0.02, Flowers 0.02
+NOTE  kinds of body on 5 Embrion: Burnt 0.89, SlicedInHalf 0.13, Spring 0.1, HeadBurst 0.02, Electrocuted 0.02, HeadGone 0.02, Scratched 0.02, Flowers 0.02
+PASS  kinds of body: every one in the settings is a real kind, and every monster is in the game
+PASS  kinds of body: the one chosen for the moon is the one it has
+PASS  nobody wears the plain Tailored Suit
+NOTE  cosmetics and designs: #0 suit, 0 cosmetics; #1 suit, 0 cosmetics; #2 suit, 0 cosmetics; #3 suit, 0 cosmetics; #4 suit, 0 cosmetics; #5 suit, 0 cosmetics; #6 suit, 0 cosmetics; #7 suit, 0 cosmetics; #8 suit, 0 cosmetics; #9 suit, 0 cosmetics; #10 suit, 0 cosmetics; #11 suit, 0 cosmetics; #12 suit, 0 cosmetics; #13 suit, 0 cosmetics; #14 suit, 0 cosmetics; #15 suit, 0 cosmetics
+NOTE  looks: kind 6 in Kirby, flies 0; kind 0 in Green suit, flies 0; kind 2 in Luigi, flies 0; kind 0 in Purple Suit, flies 0; kind 0 in Pajama suit, flies 1; kind 0 in Skeleton, flies 1; kind 3 in Kirby, flies 2; kind 8 in Hazard suit, flies 1; kind 0 in Mario, flies 0; kind 2 in Orange suit, flies 0; kind 3 in Minion, flies 2; kind 1 in Bunny Suit, flies 0; kind 0 in Smile, flies 1; kind 0 in Mario, flies 1; kind 0 in Kirby, flies 0; kind 8 in Skeleton, flies 0
+PASS  flies: only on the bodies that should have them
+NOTE  gear by the bodies: Flashlight (3 %), Lockpicker, Ammo, Flashlight (1 %), Pro-flashlight (5 %), Walkie-talkie (2 %)
+PASS  gear: battery never above the maximum
+NOTE  charges given: Walkie-talkie 2.1 %, has 2.0 %, Pro-flashlight 5.3 %, has 5.0 %, Flashlight 0.6 %, has 1.0 %, Flashlight 3.4 %, has 3.0 %
+PASS  gear: has the charge it was given
+PASS  flies: really flying
+PASS  a picture of each body
+PASS  a body can be picked up
+NOTE  held: its middle is 0.56 m from your eyes, (0.05, -0.26, 0.43) in view (right, up, ahead)
+PASS  a carried body hangs limp
+PASS  a carried body stays in your hands
+PASS  totals: picking a body up doesn't count as finding scrap
+PASS  totals: bringing a body aboard doesn't count as collecting scrap
+PASS  a body that's been put down settles and freezes
+PASS  a body can be put down, and stays with what you pick up
+NOTE  8 notes
+PASS  notes: some bodies left one
+PASS  notes: not scrap, and can be seen
+NOTE  letter: tilt 0, 0.4 cm tall, 0.8 cm up|ok
+NOTE  letter: tilt 0, 0.4 cm tall, 0.8 cm up|ok
+NOTE  letter: tilt 0, 0.4 cm tall, 0.8 cm up|ok
+NOTE  letter: tilt 0, 0.4 cm tall, 0.8 cm up|ok
+NOTE  letter: tilt 0, 0.4 cm tall, 0.8 cm up|ok
+NOTE  letter: tilt 0, 0.4 cm tall, 0.8 cm up|ok
+PASS  letters lie flat on the floor
+NOTE  letter picture: the letter is at (6.13, -219.60, 80.00), its size is (0.28, 0.00, 0.20), and the camera is (0.00, 0.75, 0.75) away
+NOTE  letter picture: the letter is at (-2.13, -219.60, 127.24), its size is (0.28, 0.00, 0.20), and the camera is (0.00, 0.75, 0.75) away
+NOTE  letter picture: the letter is at (-21.32, -219.60, 115.47), its size is (0.28, 0.00, 0.20), and the camera is (0.00, 0.75, 0.75) away
+NOTE  letter picture: the letter is at (-25.66, -219.60, 123.37), its size is (0.28, 0.00, 0.20), and the camera is (0.00, 0.75, 0.75) away
+PASS  a note can be picked up
+PASS  terminal: empty until a letter is read
+PASS  using a note shows it
+PASS  terminal: reading a letter saves it
+PASS  terminal: LETTERS lists it, and LETTERS 1 shows it
+NOTE  terminal: LETTERS /  / Type LETTERS and a number to read one. /  / 1. 41 Experimentation, day 0 /    compared interviews with the c... /  / 
+PASS  terminal: reading it again doesn't save it twice
+PASS  terminal: it's still there after loading the save
+PASS  using it again puts it away
+PASS  a note always says the same thing
+PASS  notes and bodies have no battery
+NOTE  note says: if you only carry one thing out, make it the Apparatus. coming in the main entrance, about 30 m ahead, 40 m to the left, 5 m down. /  / compared interviews with the crew. same phone call. same voice. same pauses. / none of us met anybody.
+NOTE  note says: look up. they're not on the ceiling yet, but they will be, and they drop on your head. /  / it only sees you if you move. i worked that out. / then i sneezed.
+NOTE  note says: best thing in the building is the Apparatus. coming in the main entrance, about 30 m ahead, 40 m to the left, 5 m down. i won't be needing it.
+NOTE  note says: look up. they're not on the ceiling yet, but they will be, and they drop on your head. /  / found a log chip from some guy called sigurd. he says the turnover here is terrible. / our ship had five toothbrushes in it when we got it. there are four of us.
+NOTE  note says: if you only carry one thing out, make it the Apparatus. coming in the main entrance, about 30 m ahead, 40 m to the left, 5 m down. /  / pointed my flashlight past the counter. the light just stopped. / it didn't hit anything. it stopped.
+NOTE  note says: couldn't get the Apparatus out. nothing else in here is worth more. coming in the main entrance, about 30 m ahead, 40 m to the left, 5 m down. /  / we lost someone, so i called it in. the voice talked so fast. / it said it'd tell the family. it didn't ask me who that was.
+NOTE  note says: if you only carry one thing out, make it the Apparatus. coming in the main entrance, about 30 m ahead, 40 m to the left, 5 m down. /  / even sigurd wanted to know what they do with all this junk. it's in his logs. twice. / nobody answered him either.
+NOTE  note says: if you only carry one thing out, make it the Apparatus. coming in the main entrance, about 30 m ahead, 40 m to the left, 5 m down.
+NOTE  a scrap hint: best thing in the building is the Apparatus. coming in the main entrance, about 30 m ahead, 40 m to the left, 5 m down. i won't be needing it.
+PASS  a scrap hint, and no story when lore is off
+NOTE  a warning: there's slime on its way. it's slow and it opens doors. don't let it corner you. don't touch it. (promised: Blob)
+PASS  a warning made a promise
+PASS  the next monster picked is the one the note warned about
+PASS  letters: none unless something was sold to the Company
+PASS  letters: not while the receipt is showing
+NOTE  the letter came 7.0 s after the receipt: Please look after each other out there. Thank you for looking after ours. /  / - Their son
+PASS  letters: soon after the receipt goes
+PASS  letters: one after the receipt, signed
+PASS  letters: it goes away
+PASS  a saved body keeps its look
+NOTE  model-replacer suits: bobby_suit; plugin no instance, field found, names: bobby_suit
+PASS  model replacers: ModelReplacementAPI's suits are found on the rack
+PASS  model replacers: an ordinary suit isn't one
+PASS  model replacers: off (default), no body wears one
+PASS  model replacers: on, bodies can wear them
+PASS  raising: a body that can be raised, and a mimic
+PASS  raising: not bodies without a head
+PASS  raising: never when the chance is 0
+PASS  raising: a mimic raises a body it finds
+NOTE  raised: Kirby, 0 cosmetics
+PASS  raising: the body is gone, and there's one more mimic
+PASS  raising: no more than the limit
+PASS  raising: doesn't use up the moon's monster limit
+PASS  raising: it looks like the body did
+PASS  raising: it can be seen, and knows it's inside
+PASS  raising: without Mirage, it keeps its look if something changes it
+NOTE  Mirage on the raised body: not installed
+PASS  raising: it can be killed, and that doesn't change the moon's limit
+PASS  with Mirage: another body to raise
+PASS  with Mirage: none raised at its limit
+PASS  with Mirage: raised up to its limit, and no further
+PASS  with Mirage: the player and suit it chose are left alone
+NOTE  size: Level1Experimentation (size multiplier 1, interior type 0): 236 points, 69 rooms, 5167 m2 of floor
+PASS  no Crew Expendable errors in the log

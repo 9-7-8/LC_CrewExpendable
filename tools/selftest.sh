@@ -8,6 +8,7 @@ EXTRA=""; [ "$2" = "mods" ] && EXTRA="--ce-withmods"   # expects MoreCompany and
 [ "$2" = "mirage" ] && EXTRA="--ce-withmods --ce-mirage"   # expects Mirage (and what it needs) in the profile too
 [ "$2" = "remnants" ] && EXTRA="--ce-withmods --ce-remnants"   # expects Remnants in the profile too
 [ "$2" = "rnd" ] && EXTRA="--ce-withmods --ce-rnd"   # expects Company R&D 0.5.2 or later in the profile too
+[ "$2" = "mrapi" ] && EXTRA="--ce-mrapi"   # expects ModelReplacementAPI and a suit it replaces (e.g. TsuShi-Bobby_Bearhug with More Suits)
 [ "$2" = "pack" ] && EXTRA="--ce-withmods --ce-pack"   # a copy of a whole modpack, which takes much longer to load
 [ "$4" = "measure" ] && EXTRA="$EXTRA --ce-measure"   # then visits five moons and measures their interiors
 [ -n "$3" ] && EXTRA="$EXTRA --ce-moon=$3"      # a scene name, like Level8Titan

@@ -83,6 +83,7 @@ in `Config/Cfg.cs` (`Cfg`), 74 fixed settings.
 |---|---|---|---|---|
 | `LockedSuits` | bool | `true` |  | Bodies can wear suits you haven't unlocked. |
 | `BannedSuits` | string | (empty) |  | Suits bodies never wear, by name, separated by semicolons. |
+| `ModelReplacerSuits` | bool | `false` |  | Bodies can wear suits that another mod turns into a different 3D model (ModelReplacementAPI). A body is always the game's own body, so it shows only that suit's flat texture. Found by reading ModelReplacementAPI's own list of suits (`ModelReplacement.ModelReplacementAPI.RegisteredModelReplacements`, by name; it isn't needed). |
 | `SuitTailorChance` | float | `0.4` | 0 to 1 | With Suit Tailor (0.2.1 or later), the chance a body wears one of its suits instead of one from the game or a suit mod. |
 | `SavedSuits` | bool | `true` |  | Suit Tailor suits can include the host's saved ones, not just presets. Players' games are sent the suit's name too. |
 | `CosmeticsChance` | float | `0.6` | 0 to 1 | With MoreCompany, the chance a body wears cosmetics. MoreCompany's own setting for cosmetics on dead bodies still counts. |

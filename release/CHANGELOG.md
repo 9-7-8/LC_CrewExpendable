@@ -2,6 +2,7 @@
 
 ## 0.1.4
 
+- **New setting: `ModelReplacerSuits`** (Looks, off by default). Bodies no longer wear suits that another mod turns into a different 3D model (ModelReplacementAPI), because a body is always the game's own body and showed only that suit's flat texture. Turn it on to allow them again.
 - Fixed MoreCompany logging "Failed to find transform of type" errors when a body was given cosmetics. The cosmetics now go on the body's bones straight away.
 
 ## 0.1.3
