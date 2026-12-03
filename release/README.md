@@ -6,60 +6,98 @@
 ![who needs it: everyone](https://img.shields.io/badge/who%20needs%20it-everyone-b3261e?style=flat-square&labelColor=1d1f24)
 [![licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-b3261e?style=flat-square&labelColor=1d1f24)](https://github.com/9-7-8/LC_CrewExpendable/blob/HEAD/LICENSE)
 
-**You're not the first crew sent here.** Find the **dead bodies of earlier crews** inside the moons' buildings, along with their gear and the letters they left behind. Bring them home, or leave them for the mimics.
+**You're not the first crew the Company sent here, and you won't be the last.** Crew Expendable fills the buildings of every Lethal Company moon with the **dead bodies of earlier crews**: their half-drained gear, the letters they left behind, and the families who want them home. Every landing becomes a little story, and a little more dangerous, on Lethal Company v81.
 
-## What you'll find
+![A dead crew member in a yellow suit, lying on a concrete floor](https://raw.githubusercontent.com/9-7-8/LC_CrewExpendable/main/docs/pictures/body.jpg)
 
-- **Bodies:** up to 16 on a moon, with more in bigger buildings and on riskier moons. They can wear **any suit**, so one might pass for a crewmate. Some are fresh, and some have already attracted flies. How they died can hint at the monsters that live there. Carry them back and sell them.
-- **Their gear:** up to 4 items by each body, from the store (modded items too), plus the shotgun, shells, kitchen knife and some items from other mods. Expensive gear is rarer. Batteries have 20% charge at most. Further from the main entrance, you'll find more gear, with less charge.
-- **Letters on the ground:** half the bodies have one nearby. Each says where the **most valuable scrap** is, or warns about a **dangerous monster that hasn't come out yet**. Letters you've read are saved to the ship's terminal (type `LETTERS`).
-- **Letters from their families:** sell a body to the Company, and after the receipt, a family member or friend writes to thank you.
-- **Mimics:** a mimic (Masked) that finds a body can **raise it**, even in your ship while it's landed. You have a few seconds to pick up the body, or kill or stun the mimic. At most 3 rise after each landing.
-- **Lore:** some letters add to the game's story. The game's mysteries stay unsolved, so anything the game doesn't say is a worker's guess or this mod's own idea. You can turn it all off, or only parts of it.
+## Why it makes runs more fun
 
-Bodies and gear are separate from the moon's scrap. They don't use its spawns or count in its scrap totals.
+- **Was that your crewmate?** Bodies can wear **any suit in the game**, locked or not, so the shape on the floor ahead might be your friend... or a stranger who got here first. Some are fresh, some already have flies, and how they died can hint at what lives in the building.
+- **Scavenge what they left.** Up to 4 pieces of gear lie by each body: flashlights, walkie-talkies, shovels, and on a lucky day a shotgun or a jetpack. Batteries are nearly dead (20% at most), and the deeper you go, the more gear you'll find and the less charge it has.
+- **Letters that help you survive.** Half the bodies have a letter nearby. It either points you to the **most valuable scrap** in the building, or warns you about a **dangerous monster that hasn't come out yet**. The warnings are honest: that monster is already in a vent or is the next one coming inside. Read letters are saved on the ship's terminal (type `LETTERS`).
+- **Bring them home.** Carry a body back to the ship and sell it to the Company. After the receipt, their husband, daughter, brother or friend writes to thank you.
+- **Don't leave them near a mimic.** A Masked that finds a body can **raise it**, even inside your ship while it's landed. You have a few seconds to grab the body, or kill or stun the mimic.
+- **More of the Company's world.** Optional lore in the letters makes the moons feel like a big, dangerous place where many crews came before you, and many of them failed.
 
-**Warnings are honest:** the monster named is already waiting in a vent, or will be the next one the game picks to come inside. No extra monsters are added. The game's limits still apply, so it won't come if nothing more can spawn or you leave first.
+![A body raised by a mimic: a green suit and a mask, with a Bunker Spider behind it](https://raw.githubusercontent.com/9-7-8/LC_CrewExpendable/main/docs/pictures/raised-body.jpg)
+
+## Problems this solves
+
+- **Lethal Company feels the same every run?** Bodies, gear and letters are different on every landing, on every moon, including modded moons.
+- **Want more loot without breaking the economy?** Bodies and their gear are separate from the moon's scrap: they don't use its spawns or count in its scrap totals, and expensive gear is rare.
+- **Want more immersion and lore** in Lethal Company, not just more items.
+- **Want the Masked to be scarier?** Every body on the map is something a mimic can use.
+- **Using Remnants or Mirage already?** Crew Expendable works alongside both (see below).
 
 ## Make it yours
 
-Almost everything can be changed, and the host's settings count for everyone:
+Nearly everything is a setting, and the host's settings count for everyone (all of them show in LethalConfig's in-game menu, if you have it):
 
-- how many bodies there are, with separate settings for **each moon, including modded moons**
-- how far bodies are from the main entrance and fire exits
-- suits, flies and causes of death, including which monsters cause them
-- chances, prices and battery charge for gear, and a **blacklist or whitelist**
+- how many bodies, with separate settings for **each moon, including modded moons**
+- how far from the main entrance and fire exits they lie
+- suits, flies, causes of death, and which monsters cause them
+- gear chances, prices and battery charge, plus a **blacklist or whitelist**
 - whether mimics can raise bodies, how often, how many, and whether they can in the ship
-- both kinds of letter, and which kinds of lore to use
+- both kinds of letter, and which kinds of lore to use (or none)
 
-**How gear is chosen:** each item gets 1000 / price tickets, rounded down, and at least 1. Items the store doesn't sell use 100 times their average sale value. Items with no price or value can be given a price.
-
-## With other mods
+## Works with your other mods
 
 All of these are optional:
 
-| Mod | What happens |
+| Mod | What you get |
 |---|---|
 | **MoreCompany** | Bodies can wear its cosmetics |
-| **Suit Tailor** (0.2.1 or later) | Bodies can wear its presets and the host's saved suits. Everyone is sent the suit's design, including its name. You can turn off saved suits |
-| **Company R&D** (0.5.2 or later) | Its carried gear can be found. By default, that's only gear you've unlocked |
-| **Mirage** | Mirage decides how raised bodies look and sound, and nothing is raised if that would go over its limit on mimics. You can change which mod does what |
-| **Remnants** (made for 1.4.4) | Choose whose bodies and gear to use, in any mix. Its bodies can also have letters and be raised. These settings can't turn off Remnants' gear if its own `Use legacy spawning` is on |
+| **Suit Tailor** (0.2.1 or later) | Bodies can wear its presets and the host's saved suits |
+| **Company R&D** (0.5.2 or later) | Its gear can be found on bodies (by default, only gear you've unlocked) |
+| **Mirage** | Mirage decides how raised bodies look and sound, and its limit on mimics is respected |
+| **Remnants** (made for 1.4.4) | Choose whose bodies and gear to use, in any mix; Remnants' bodies can have letters and be raised too |
 | **GeneralImprovements** | Bodies are kept out of its scrap total, so they don't lower your grade |
-| **Other item mods** | Store items can be found if you use them while carrying them. Some weapons and tools from Boom_Scraps, PremiumScraps, TerrasScrap, ReindogAndFriends, Bozoros, SCP500B and Wesley's enemy variants can be found too, as listed in `ExtraItems`. UsualScrap's are listed as well, but most weren't found in our test and may not appear |
+| **Other item mods** | Store items from any mod can turn up, plus some weapons and tools from Boom_Scraps, PremiumScraps, TerrasScrap, ReindogAndFriends, Bozoros, SCP500B and Wesley's enemy variants |
 
-**Everyone playing needs this mod, and should have the same version.**
+**Everyone playing needs this mod, with the same version.** Multiplayer hasn't been played by people yet (see Testing), so please tell us how it goes.
 
-## Testing
+## Links
 
-So far only our own automated checks have run: in the game, on Lethal Company v81, with one player (the host). They covered placing bodies and their gear, letters, mimics raising bodies, and working with Mirage, Remnants, Company R&D, MoreCompany and Suit Tailor. **Multiplayer hasn't been tested yet:** nobody has played it with other people. Every check and its result is in [TESTING.md on GitHub](https://github.com/9-7-8/LC_CrewExpendable/blob/main/TESTING.md).
-
-**If something breaks,** please [report it on GitHub](https://github.com/9-7-8/LC_CrewExpendable/issues) and include your `LogOutput.log`. Check it for anything private first.
-
-## Licence
-
-GPL-3.0. The source code is [on GitHub](https://github.com/9-7-8/LC_CrewExpendable). No code from Mirage, Remnants or MoreCompany is included. This is an unofficial fan mod, not connected to the game's developer. Most of it was made with Claude, an AI.
+- Source code and full test notes: [LC_CrewExpendable on GitHub](https://github.com/9-7-8/LC_CrewExpendable)
+- Something broke? [Report it on GitHub](https://github.com/9-7-8/LC_CrewExpendable/issues) with your `LogOutput.log` (check it for anything private first).
 
 ## Making a video?
 
 **We'd love to see our mods in YouTube videos!** If you use one, please [open an issue on GitHub](https://github.com/9-7-8/LC_CrewExpendable/issues/new) and leave us a comment with the link, so we can watch it.
+
+## Licence
+
+GPL-3.0. No code from Mirage, Remnants or MoreCompany is included. This is an unofficial fan mod, not connected to the game's developer. Most of it was made with Claude, an AI.
+
+## Testing
+
+**Nobody has played it with other people yet: human multiplayer play hasn't been done.** So far there are only our own automated checks in the game, on Lethal Company v81, with one player (the host): a self-test that places bodies and gear, reads letters, does a pretend sale, has mimics raise bodies, and checks it with Mirage, Remnants, Company R&D, MoreCompany, Suit Tailor and a copy of a 171-plugin modpack. Versions 0.1.0 and 0.1.1 went through the full self-test; 0.1.2 (LethalConfig support) had a shorter smoke test. 0.1.3 is the same code as 0.1.2 without the test code; the 0.1.3 release build hasn't been run in the game.
+
+On 2026-12-02 there were also two automated two-client LAN checks (two copies of the game on one PC, driven by a test plugin; not human play): 0.1.2 alone passed, with only the errors every session that day showed; in the combined pack of all our mods the client couldn't join because of another mod (the Diversity v81 Patch). Their logs are in [test-logs on GitHub](https://github.com/9-7-8/LC_CrewExpendable/tree/main/test-logs).
+
+<details><summary>Every test run (20)</summary>
+
+| Date | Mod version | Game | Players | Other mods installed | What was done | Result |
+|---|---|---|---|---|---|---|
+| 2026-11-28 | 0.1.0 (in development) | v81 | 1 | MoreCompany, Suit Tailor | Self-test on Experimentation: bodies, looks, gear, charge | 23/23. Pictures showed bodies away from their grab point; fixed |
+| 2026-11-28 | 0.1.0 (in development) | v81 | 1 | None (LethalLib only) | Self-test on Titan | 15/18: a body made of loose pieces vanished; that kind was removed |
+| 2026-11-28 | 0.1.0 (in development) | v81 | 1 | MoreCompany, Suit Tailor | Self-test on Titan, then measuring the interiors of 5 moons | 27/27 |
+| 2026-11-28 | 0.1.0 (in development) | v81 | 1 | MoreCompany, Suit Tailor | Self-test on Titan, with letters and lore | 40/41: a letter couldn't be used twice (new items need a battery by default); fixed |
+| 2026-11-28 | 0.1.0 (in development) | v81 | 1 | MoreCompany, Suit Tailor | Self-test on Titan, with mimics raising bodies | 57/57 |
+| 2026-11-28 | 0.1.0 (in development) | v81 | 1 | MoreCompany, Suit Tailor | Self-test on Titan, with the `LETTERS` terminal page | 48/50: the test grabbed a ladder instead of a body, so the terminal checks were skipped; test fixed |
+| 2026-11-28 | 0.1.0 (in development) | v81 | 1 | MoreCompany, Suit Tailor | Self-test on Titan, terminal letters and a pretend Mirage | 66/66 |
+| 2026-11-28 | 0.1.0 (in development) | v81 | 1 | Mirage 1.29.1 and what it needs, MaskFixes, MaskedInvisFix, MoreCompany, Suit Tailor | Self-test on Titan with the real Mirage | 65/66: a second body was raised at Mirage's limit on mimics; fixed |
+| 2026-11-28 | 0.1.0 (in development) | v81 | 1 | Same as above | Self-test on Titan with the real Mirage | 72/72 |
+| 2026-11-28 | 0.1.0 (in development) | v81 | 1 | Remnants 1.4.4, MoreCompany, Suit Tailor | Self-test on Titan with the Remnants settings | 72/73: every Remnants check passed; the failure was the test's own order (fixed, not run again) |
+| 2026-11-28 | 0.1.0 (in development) | v81 | 1 | Mirage 1.29.1 and the others above | Self-test on Titan with the Mirage settings | Stopped for low memory after landing, before any Mirage checks: no result |
+| 2026-11-28 | 0.1.0 (in development) | v81 | 1 | Same as above | Self-test on Titan with the Mirage settings | 77/77 |
+| 2026-11-28 | 0.1.0 (in development) | v81 | 1 | Company R&D 0.5.2, MoreCompany, Suit Tailor | Self-test on Titan with Company R&D's gear | 81/81 |
+| 2026-11-28 | 0.1.0 (in development) | v81 | 1 | Same as above | Self-test on Titan, after a change to how gear is chosen | 83/83 |
+| 2026-11-28 | 0.1.0 (in development) | v81 | 1 | A copy of a whole modpack (171 plugins) | Self-test on Experimentation | 60/63: GeneralImprovements counted bodies in the scrap total, MoreCompany holster cosmetics caused physics errors, 7 UsualScrap items missing from the item list. The first two were fixed |
+| 2026-11-28 | 0.1.0 | v81 | 1 | Same as above | Self-test on Experimentation, the release build | 63/64: only the 7 UsualScrap items, which are skipped |
+| 2026-11-29 | 0.1.1 (before the version number changed) | v81 | 1 | Without Mirage (the rest not recorded) | Self-test, with pictures | 67/67 |
+| 2026-11-29 | 0.1.1 (before the version number changed) | v81 | 1 | Without Mirage (the rest not recorded) | Self-test, to retake the letter picture | 67/67. A letter's size showed it standing on its edge; fixed |
+| 2026-11-29 | 0.1.1 (before the version number changed) | v81 | 1 | Without Mirage (the rest not recorded) | Self-test, with a check that every letter lies flat | 68/68 |
+| 2026-12-01 | 0.1.2 | v81 | 1 | LethalConfig, Coroner, Company R&D 0.5.4, Pegasus in a Jar 0.1.1, Collider Fix 0.1.1, Firing & Team Wipe Patcher 0.1.1 | Smoke test: menu, new save, land on Experimentation, die, take off, back in orbit; LethalConfig settings | 6/6 steps, 0 errors, 0 exceptions; 98 settings registered with LethalConfig |
+
+</details>
