@@ -67,7 +67,7 @@ All of these are optional:
 
 ## Licence
 
-GPL-3.0. No code from Mirage, Remnants or MoreCompany is included. This is an unofficial fan mod, not connected to the game's developer. Most of it was made with Claude, an AI.
+GPL-3.0. No code from Mirage, Remnants or MoreCompany is included. This is an unofficial fan mod, not connected to the game's developer.
 
 ## Testing
 
