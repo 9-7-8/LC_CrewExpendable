@@ -55,7 +55,7 @@ Taken in the game (v81) by the Debug self-test, with an extra light. The suits, 
 
 `BepInEx/config/nine78.crewexpendable.cfg`. **Only the host's values are used**: the host decides everything and sends
 the results (looks, poses, values, letter text) to the other players. The tables below are generated from the `Bind` calls
-in `Plugin.cs` (`Cfg`), 74 fixed settings.
+in `Config/Cfg.cs` (`Cfg`), 74 fixed settings.
 
 #### [Bodies]
 
@@ -193,23 +193,50 @@ With LethalConfig installed, the 0.1.2 smoke test registered 98 settings (the 74
 
 ### Source files (`src/CrewExpendable/`)
 
+One class per file (a few small nested patch classes stay with the class they serve), grouped in folders by feature. Every
+file uses the one namespace `CrewExpendable`.
+
 | File | Job |
 |---|---|
-| `Plugin.cs` | `BaseUnityPlugin`: binds the config (`Cfg`), registers LethalConfig items, registers the two items, runs `Harmony.PatchAll`, sets up the Remnants patches. In Debug builds only, also creates the self-test runner. |
-| `CrewBody.cs` | `BodyLook` (what a body looks like, sent as JSON), `CrewBody` (the body item: model, settle/freeze, limp carrying, pose sync, save data), `Findable` (clears LethalLib's `HideFlags` on spawned copies so the game's object searches, such as ship saving, find them), and the `StartOfRound.Start` patch. |
+| `Plugin.cs` | `BaseUnityPlugin`: binds the config, registers LethalConfig items, registers the two items, runs `Harmony.PatchAll`, sets up the Remnants patches. In Debug builds only, also creates the self-test runner. |
+| **`Config/`** | |
+| `Cfg.cs` | Every fixed setting (`Cfg`), and the `ListMode` and `RnDGear` choices. Only the host's settings count. |
+| `LethalConfigSupport.cs` | Optional LethalConfig registration: sliders for ranged numbers, dropdowns for enums, checkboxes, text fields. Only touches LethalConfig types when it is installed. |
+| **`Core/`** | |
+| `Net.cs` | Named messages between host and clients (see [Networking](#networking)). |
+| `StartPatch.cs` | The `StartOfRound.Start` patch: per-lobby setup. |
+| `Findable.cs` | Clears LethalLib's `HideFlags` on spawned copies so the game's object searches, such as ship saving, find them. |
+| **`Bodies/`** | |
+| `BodyLook.cs` | What a body looks like (sent as JSON). |
+| `CrewBody.cs` | The body item: model, settle/freeze, limp carrying, pose sync, save data. |
 | `Looks.cs` | Host: chooses a look from a seed (suit, Suit Tailor design, kind of body, cosmetics, flies). Everyone: builds the model from `StartOfRound.playerRagdolls`, adds flies. |
-| `Spawner.cs` | `Uncounted` (keeps bodies and found gear out of the day's scrap numbers) and `Spawner` (host: counts the interior's floor area from the NavMesh, works out spots by walking distance from the main entrance and fire exits, places bodies, letters and gear, sets charge). |
+| `Raise.cs` | Host: watches once a second for a Masked near a body, then raises it. Everyone: `Apply` puts the look on the new Masked. |
+| `RaisedLook.cs` | Marks a raised body and keeps its look there. |
+| **`Spawning/`** | |
+| `Spawner.cs` | The landing patch, and placing bodies, letters and gear (host). |
+| `Spots.cs` | Where bodies can go: the interior's floor area from the NavMesh, spots by walking distance from the main entrance and fire exits, picking one by weight, a place beside a body. |
+| `GearSpawner.cs` | The gear that can be found (store, Company R&D, ExtraItems), and placing it with its charge. |
 | `GearTable.cs` | Pure maths with no game types: ticket table, number of gear pieces, charge, number of bodies, risk step, seed packing. Compiled into `tools/table-test` as well. |
 | `Moons.cs` | Per-moon settings, risk bonus, and the weight of each kind of body from the moon's spawn tables and `DeathsByMonster`. |
-| `Words.cs` | Letter text (scrap hints, warnings, lore), the vent-pick patches that keep a warning true, the sale and receipt patches, showing family letters, the `CrewNote` item and the `LetterHeight` patch. |
+| `Uncounted.cs` | Keeps bodies and found gear out of the day's scrap numbers (two patches). |
+| **`Letters/`** | |
+| `CrewNote.cs` | The found-letter item (`CrewNote`): reading it, saving its lore. |
+| `LetterHeight.cs` | The `FallToGround` patch that keeps letters on the floor. |
+| `Words.cs` | A found letter's text: scrap hints and lore. Holds the random generator and lore filter the other letter classes share. |
+| `Warnings.cs` | A found letter's warning about a monster, and the vent-pick patches that keep it true. |
+| `FamilyLetters.cs` | The sale and receipt patches, and showing family letters after the receipt. |
+| `Paper.cs` | The sheet of paper letters are shown on. |
 | `LoreText.cs` | Loads and picks from `lore.json` (embedded as `CrewExpendable.lore.json`). Also compiled into `tools/table-test`. |
 | `LetterLog.cs` | Read letters: saved with ES3 in the current save file under the key `CrewExpendable.Letters`, synced to clients, and the terminal patches for `LETTERS`. |
-| `Raise.cs` | Host: watches once a second for a Masked near a body, then raises it. Everyone: `Apply` puts the look on the new Masked; `RaisedLook` keeps it there. |
-| `Net.cs` | Named messages between host and clients (see [Networking](#networking)). |
-| `Compat.cs` | Optional integrations found by reflection: Suit Tailor, Mirage, Company R&D, MoreCompany. |
-| `RemnantsMod.cs`, `Parts.cs` | Remnants integration and the pure logic of which mod's bodies and gear are used (also in `tools/table-test`). |
-| `LethalConfigSupport.cs` | Optional LethalConfig registration: sliders for ranged numbers, dropdowns for enums, checkboxes, text fields. Only touches LethalConfig types when it is installed. |
-| `SelfTest.cs` | The in-game self-test. **Debug builds only** (`<Compile Remove>` in Release, plus `#if DEBUG` around its hooks). |
+| **`Compat/`** | Optional integrations, each found by its BepInEx GUID and used by reflection or behind `NoInlining`, so none is needed. |
+| `SuitTailor.cs` | Suit Tailor's designs (`Tailor`). |
+| `Mirage.cs` | Mirage: who decides looks, voices and the mimic limit. |
+| `CompanyRnD.cs` | Company R&D's carried gear (`CompanyRnDMod`). |
+| `MoreCompany.cs` | MoreCompany cosmetics (`Cosmetics`). |
+| `RemnantsMod.cs`, `Parts.cs` | Remnants integration and the pure logic of which mod's bodies and gear are used (`Parts` is also in `tools/table-test`). |
+| **`Tests/`** | **Debug builds only** (`<Compile Remove="Tests\**">` in Release, plus `#if DEBUG` around the test hooks elsewhere). |
+| `SelfTest.cs` | The in-game self-test's driver and results; its checks are in `SelfTest.Bodies.cs`, `SelfTest.Letters.cs`, `SelfTest.Raising.cs` and `SelfTest.OtherMods.cs` (one partial class). |
+| `Runner.cs` | The object the self-test runs on. |
 
 ### Load
 
@@ -337,13 +364,13 @@ Generated from the built **Release** DLL (0.1.3) with a Mono.Cecil patch invento
 | `GrabbableObject::EquipItem` | Prefix | No | `Uncounted.EquipPatch` | Sets `hasBeenHeld = true` on bodies and found gear before the game adds a first-time-held item's value to the day's "scrap found". |
 | `RoundManager::SyncScrapValuesClientRpc` | Postfix (`Priority.Last`, `HarmonyAfter` GeneralImprovements) | No | `Uncounted.TotalPatch` | Only acts if GeneralImprovements has a postfix there (it recounts all scrap outside the ship): subtracts bodies' and found gear's value from `totalScrapValueInLevel` again. |
 | `RoundManager::GeneratedFloorPostProcessing` | Postfix (`Priority.Last`) | No | `Spawner.LandingPatch` | Per-landing reset; on the host, starts placing bodies, letters and gear. |
-| `RoundManager::AssignRandomEnemyToVent` | Prefix | No | `Words.AssignPatch` | Sets a flag while a vent is being assigned and a letter has promised a monster. |
-| `RoundManager::AssignRandomEnemyToVent` | Postfix | No | `Words.AssignPatch` | Clears the promise once a vent got the promised type. |
-| `RoundManager::AssignRandomEnemyToVent` | Finalizer | No (returns nothing, rethrows nothing) | `Words.AssignPatch` | Clears the flag even if the method throws. |
-| `RoundManager::GetRandomWeightedIndex` | Postfix | No (overrides `__result`) | `Words.PickPatch` | Only during `AssignRandomEnemyToVent` with a promise: returns the promised monster's index if the game would allow it to spawn. The original's random draw still runs. |
-| `DepositItemsDesk::SellItemsOnServer` | Prefix | No | `Words.SalePatch` | Host: marks that a real sale happened, so family letters never follow a receipt shown for any other reason. |
-| `HUDManager::DisplayCreditsEarning` | Prefix | No | `Words.ReceiptPatch` | Records when the receipt opened, so letters show after it. |
-| `HUDManager::DisplayCreditsEarning` | Postfix | No | `Words.ReceiptPatch` | Host, after a real sale: counts bodies in `objectsSold`, picks family letters and sends them. |
+| `RoundManager::AssignRandomEnemyToVent` | Prefix | No | `Warnings.AssignPatch` | Sets a flag while a vent is being assigned and a letter has promised a monster. |
+| `RoundManager::AssignRandomEnemyToVent` | Postfix | No | `Warnings.AssignPatch` | Clears the promise once a vent got the promised type. |
+| `RoundManager::AssignRandomEnemyToVent` | Finalizer | No (returns nothing, rethrows nothing) | `Warnings.AssignPatch` | Clears the flag even if the method throws. |
+| `RoundManager::GetRandomWeightedIndex` | Postfix | No (overrides `__result`) | `Warnings.PickPatch` | Only during `AssignRandomEnemyToVent` with a promise: returns the promised monster's index if the game would allow it to spawn. The original's random draw still runs. |
+| `DepositItemsDesk::SellItemsOnServer` | Prefix | No | `FamilyLetters.SalePatch` | Host: marks that a real sale happened, so family letters never follow a receipt shown for any other reason. |
+| `HUDManager::DisplayCreditsEarning` | Prefix | No | `FamilyLetters.ReceiptPatch` | Records when the receipt opened, so letters show after it. |
+| `HUDManager::DisplayCreditsEarning` | Postfix | No | `FamilyLetters.ReceiptPatch` | Host, after a real sale: counts bodies in `objectsSold`, picks family letters and sends them. |
 | `GrabbableObject::FallToGround` | Postfix | No | `LetterHeight` | Letters only (`CrewNote`), not on the just-spawned call: adds the 4 cm the game adds for dropped items but not for spawned ones, so letters don't sink into the floor. |
 
 **Other mods' methods** (patched at run time only when Remnants is loaded, via `harmony.Patch`; not in the attribute list,
@@ -396,8 +423,8 @@ Any of them can be overridden on the command line or as environment variables, e
 
 | Configuration | Contents | Used by |
 |---|---|---|
-| **Release** | What ships. `SelfTest.cs` is removed from compilation and every test hook is behind `#if DEBUG`. | `tools/package_release.py` |
-| **Debug** | Release plus the in-game self-test (`SelfTest.cs`, the `Runner` object, `Mirage.Pretend` and the other test helpers). | `tools/selftest.sh` |
+| **Release** | What ships. `Tests/` is removed from compilation and every test hook is behind `#if DEBUG`. | `tools/package_release.py` |
+| **Debug** | Release plus the in-game self-test (`Tests/`: `SelfTest`, the `Runner` object, `Mirage.Pretend` and the other test helpers). | `tools/selftest.sh` |
 
 No debug symbols are produced (`DebugType none`, so no local paths end up in the DLL), and **the build never copies the
 DLL into a profile**; only `tools/selftest.sh` copies a Debug build into the test profile it names.
@@ -432,7 +459,7 @@ automated checks, not human play, and don't count as a multiplayer test.
 1. `sh tools/selftest.sh [profile] [mods|mirage|remnants|rnd|pack|plain] [moon]` builds the mod in **Debug**, copies it
    into the named test profile and starts the game through Steam with `--ce-selftest` (plus flags for the chosen mix of
    mods). It refuses to start if the game is already running, or with less than 5.5 GB of memory free.
-2. The driver (`src/CrewExpendable/SelfTest.cs`) hosts a LAN game on a throwaway save and lands on a moon: Titan for most
+2. The driver (`src/CrewExpendable/Tests/SelfTest*.cs`) hosts a LAN game on a throwaway save and lands on a moon: Titan for most
    runs, Experimentation for the modpack runs.
 3. It checks from inside the game: how many bodies were placed and where, their looks (saved and loaded again), their gear
    and charge, carrying them, found letters (written when read, saved to `LETTERS`, lying flat), a simulated sale at the
