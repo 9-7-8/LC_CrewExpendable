@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using HarmonyLib;
 using LethalLib.Modules;
 using Unity.Netcode;
 using UnityEngine;
@@ -9,20 +8,6 @@ using NetworkPrefabs = LethalLib.Modules.NetworkPrefabs;
 
 namespace CrewExpendable
 {
-    /// <summary>What one body looks like: chosen by the host and sent to everyone.</summary>
-    internal class BodyLook
-    {
-        public int Seed;
-        public int Kind;        // place in the game's list of player bodies (StartOfRound.playerRagdolls)
-        public string Suit;     // the suit's name (the list's order can differ between players)
-        public string Tailor;   // a Suit Tailor share code, worn instead of Suit
-        public System.Collections.Generic.List<string> Cosmetics; // MoreCompany cosmetic ids
-        public int Flies;       // 0 fresh, 1 some, 2 a lot
-        public float[] Pose;    // where each part of the body came to rest: 7 numbers each (position, rotation), inside the item
-
-        public BodyLook WithoutPose() { var l = (BodyLook)MemberwiseClone(); l.Pose = null; return l; }
-    }
-
     /// <summary>A body from an earlier crew. The game's own bodies each belong to a player, so this is our own item: it
     /// copies a game body's model and joints, but not DeadBodyInfo, so the game never takes it for a real player's.
     ///
@@ -402,18 +387,5 @@ namespace CrewExpendable
                 parts[i].rotation = transform.rotation * new Quaternion(p[i * 7 + 3], p[i * 7 + 4], p[i * 7 + 5], p[i * 7 + 6]);
             }
         }
-    }
-
-    /// <summary>LethalLib hides the prefabs it makes, and copies inherit that, so the game's searches (saving the ship's
-    /// items, clearing a moon...) miss them. This takes it off each copy; the prefab itself never wakes up.</summary>
-    internal class Findable : MonoBehaviour
-    {
-        void Awake() { gameObject.hideFlags = HideFlags.None; }
-    }
-
-    [HarmonyPatch(typeof(StartOfRound), "Start")]
-    internal static class StartPatch
-    {
-        static void Postfix() { Net.Init(); CrewBody.Borrow(); CrewNote.Borrow(); StartOfRound.Instance.StartCoroutine(Raise.Watch()); LetterLog.Begin(); Moons.AddSettings(); }
     }
 }
