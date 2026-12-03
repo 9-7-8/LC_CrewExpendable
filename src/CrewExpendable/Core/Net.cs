@@ -60,7 +60,7 @@ namespace CrewExpendable
             {
                 if (IsHost || who != NetworkManager.ServerClientId) return;
                 var m = Read(r);
-                if (m?.Letters != null) StartOfRound.Instance.StartCoroutine(Words.ShowLetters(m.Letters, m.Seconds));
+                if (m?.Letters != null) StartOfRound.Instance.StartCoroutine(FamilyLetters.ShowLetters(m.Letters, m.Seconds));
             });
             cm.RegisterNamedMessageHandler(MAsk, (who, r) =>
             {
@@ -112,7 +112,7 @@ namespace CrewExpendable
         public static void SendLetters(System.Collections.Generic.List<string> letters, float seconds)
         {
             ToOthers(MLetters, new Msg { Letters = letters, Seconds = seconds });
-            StartOfRound.Instance.StartCoroutine(Words.ShowLetters(letters, seconds));
+            StartOfRound.Instance.StartCoroutine(FamilyLetters.ShowLetters(letters, seconds));
         }
 
         /// <summary>Host: this new mimic is a raised body, with this look.</summary>
