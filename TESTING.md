@@ -14,7 +14,7 @@ These are our own automated checks in the game (a self-test driver that only exi
 | 2026-11-29 | 0.1.1 | Without Mirage | 67/67 twice. The size of a letter in the game showed it was standing on its edge; fixed, then 68/68 with a check that every letter lies flat |
 | 2026-12-01 | 0.1.2 | LethalConfig, Coroner, Company R&D 0.5.4, Pegasus in a Jar 0.1.1, Collider Fix 0.1.1, Firing & Team Wipe Patcher 0.1.1 | Smoke test: 6 of 6 steps, 0 errors, 0 exceptions. All 98 Crew Expendable settings were registered with LethalConfig. The full self-test wasn't run again |
 
-## Every test run (20)
+## Every test run (24)
 
 | Date | Mod version | Game | Players | Other mods installed | What was done | Result |
 |---|---|---|---|---|---|---|
@@ -38,3 +38,7 @@ These are our own automated checks in the game (a self-test driver that only exi
 | 2026-11-29 | 0.1.1 (before the version number changed) | v81 | 1 | Without Mirage (the rest not recorded) | Self-test, to retake the letter picture | 67/67. A letter's size showed it standing on its edge; fixed |
 | 2026-11-29 | 0.1.1 (before the version number changed) | v81 | 1 | Without Mirage (the rest not recorded) | Self-test, with a check that every letter lies flat | 68/68 |
 | 2026-12-01 | 0.1.2 | v81 | 1 | LethalConfig, Coroner, Company R&D 0.5.4, Pegasus in a Jar 0.1.1, Collider Fix 0.1.1, Firing & Team Wipe Patcher 0.1.1 | Smoke test: menu, new save, land on Experimentation, die, take off, back in orbit; LethalConfig settings | 6/6 steps, 0 errors, 0 exceptions; 98 settings registered with LethalConfig |
+| 2026-12-03 | 0.1.3 | v81 | 2 (two copies on one PC, LAN, automated) | Company R&D 0.5.5, Pegasus in a Jar 0.1.2, Collider Fix 0.1.2, Suit Tailor 0.2.1, LazyMoons 0.1.0, MoreCompany | Two-client LAN smoke test with all six of our mods | Pass, 0 host/client differences. 5 MoreCompany "Failed to find transform" errors on each side; fixed in 0.1.4 |
+| 2026-12-03 | 0.1.4 (in development) | v81 | 1 | MoreCompany, Suit Tailor | Self-test on Experimentation, cosmetics fix (bones found before cosmetics go on) | 68/69 and 74/75: carrying checks failed (cosmetic physics joined the body's parts); fixed. 0 transform errors |
+| 2026-12-03 | 0.1.4 (in development) | v81 | 1 | MoreCompany, Suit Tailor | Same, without the fix (baseline) | 75/75, 15 transform errors |
+| 2026-12-03 | 0.1.4 | v81 | 1 | MoreCompany, Suit Tailor | Self-test twice, with cosmetics' own physics removed | 75/75 both times, 0 transform errors |
