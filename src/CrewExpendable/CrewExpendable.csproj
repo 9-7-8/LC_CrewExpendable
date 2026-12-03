@@ -14,6 +14,10 @@
     <GameManaged>C:\Program Files (x86)\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed</GameManaged>
     <!-- LethalConfig (soft dependency, not shipped): any profile that has it -->
     <LethalConfigDll Condition="'$(LethalConfigDll)' == ''">$(APPDATA)\Thunderstore Mod Manager\DataFolder\LethalCompany\profiles\MB-PreV81\BepInEx\plugins\AinaVT-LethalConfig\LethalConfig\LethalConfig.dll</LethalConfigDll>
+    <!-- if that profile is gone (Perdix), the copy in the 2026.11.27.01 pack: only read from, never written to -->
+    <LethalConfigDll Condition="!Exists('$(LethalConfigDll)')">$(APPDATA)\Thunderstore Mod Manager\DataFolder\LethalCompany\profiles\2026.11.27.01\BepInEx\plugins\AinaVT-LethalConfig\LethalConfig\LethalConfig.dll</LethalConfigDll>
+    <MoreCompanyDll Condition="'$(MoreCompanyDll)' == ''">$(APPDATA)\Thunderstore Mod Manager\DataFolder\LethalCompany\cache\notnotnotswipez-MoreCompany\1.14.0\BepInEx\plugins\MoreCompany.dll</MoreCompanyDll>
+    <MoreCompanyDll Condition="!Exists('$(MoreCompanyDll)')">$(APPDATA)\Thunderstore Mod Manager\DataFolder\LethalCompany\profiles\HomeBase-dev\BepInEx\plugins\notnotnotswipez-MoreCompany\MoreCompany.dll</MoreCompanyDll>
     <Profile>$(APPDATA)\Thunderstore Mod Manager\DataFolder\LethalCompany\profiles\HomeBase-dev</Profile>
   </PropertyGroup>
 
@@ -42,7 +46,7 @@
     <Reference Include="Unity.RenderPipelines.HighDefinition.Runtime"><HintPath>$(GameManaged)\Unity.RenderPipelines.HighDefinition.Runtime.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.AudioModule"><HintPath>$(GameManaged)\UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
     <!-- only for building: the mod works without MoreCompany -->
-    <Reference Include="MoreCompany"><HintPath>$(APPDATA)\Thunderstore Mod Manager\DataFolder\LethalCompany\cache\notnotnotswipez-MoreCompany\1.14.0\BepInEx\plugins\MoreCompany.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MoreCompany"><HintPath>$(MoreCompanyDll)</HintPath><Private>false</Private></Reference>
     <Reference Include="LethalLib"><HintPath>$(Profile)\BepInEx\plugins\Evaisa-LethalLib\LethalLib\LethalLib.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Newtonsoft.Json"><HintPath>$(GameManaged)\Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine"><HintPath>$(GameManaged)\UnityEngine.dll</HintPath><Private>false</Private></Reference>

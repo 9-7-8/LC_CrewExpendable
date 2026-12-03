@@ -59,11 +59,15 @@ namespace CrewExpendable
     /// mimics spawn. Nothing here patches it, and the only thing it's asked to do is stop a raised body's voice.</summary>
     internal static class Mirage
     {
+        static bool Present => Chainloader.PluginInfos.ContainsKey("qwbarch.Mirage");
 #if DEBUG
         /// <summary>For the self-test: act as if it's installed.</summary>
         internal static bool Pretend;
+        public static bool Installed => Pretend || Present;
+        static bool WarnIfMissing => Present && !Pretend; // a pretend Mirage has none of its parts
 #else
-        const bool Pretend = false; // only the self-test (Debug builds) pretends
+        public static bool Installed => Present;
+        static bool WarnIfMissing => Present;
 #endif
         /// <summary>Does Mirage decide how raised bodies look?</summary>
         public static bool DecidesLook => Installed && Plugin.C.MirageLook.Value == LookFrom.Mirage;
@@ -80,7 +84,7 @@ namespace CrewExpendable
         {
             var copier = Copier(m);
             var stop = copier?.GetType().GetMethod("ResetMimicPlayer", Type.EmptyTypes);
-            if (stop == null) { if (Installed && !Pretend) Plugin.Log.LogWarning("Couldn't find how to stop Mirage's voice on a raised body"); return; }
+            if (stop == null) { if (WarnIfMissing) Plugin.Log.LogWarning("Couldn't find how to stop Mirage's voice on a raised body"); return; }
             try { stop.Invoke(copier, null); }
             catch (Exception e) { Plugin.Log.LogWarning($"Couldn't stop Mirage's voice on a raised body: {(e.InnerException ?? e).Message}"); }
         }
@@ -98,8 +102,6 @@ namespace CrewExpendable
                 .SelectMany(l => l.Enemies).FirstOrDefault(e => SameKind(e?.enemyType, mimic));
             return (entry?.enemyType ?? mimic).MaxCount;
         }
-
-        public static bool Installed => Pretend || Chainloader.PluginInfos.ContainsKey("qwbarch.Mirage");
     }
 
     /// <summary>Company R&D's carried gear, if it's installed (0.5.2 or later, which lets other mods ask). It isn't sold in
@@ -179,14 +181,17 @@ namespace CrewExpendable
             catch (Exception e) { Plugin.Log.LogWarning($"Couldn't put MoreCompany cosmetics on a raised body: {e.Message}"); }
         }
 
+#if DEBUG
         /// <summary>For the self-test: how many cosmetics there are, and how many this body is wearing (and showing).</summary>
         public static int Count() => Available ? Inner.Count() : 0;
         public static int Colliders(GameObject body) => Available && body != null ? Inner.Colliders(body) : 0;
         public static int Hats(GameObject body) => Available && body != null ? Inner.Hats(body) : 0;
         public static int Worn(GameObject body, bool showing) => Available && body != null ? Inner.Worn(body, showing) : 0;
+#endif
 
         static class Inner
         {
+#if DEBUG // the self-test's counts
             [MethodImpl(MethodImplOptions.NoInlining)]
             public static int Count() => CosmeticRegistry.cosmeticInstances.Count;
 
@@ -204,6 +209,7 @@ namespace CrewExpendable
                 var app = body.GetComponentInChildren<CosmeticApplication>(true);
                 return app == null ? 0 : app.spawnedCosmetics.Count(c => c != null && (!showing || c.gameObject.activeInHierarchy));
             }
+#endif
 
             [MethodImpl(MethodImplOptions.NoInlining)]
             public static List<string> Choose(System.Random rng, int max, bool hats)

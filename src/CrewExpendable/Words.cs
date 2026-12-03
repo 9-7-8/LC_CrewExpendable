@@ -223,8 +223,10 @@ namespace CrewExpendable
         GameObject root; RectTransform sheet; TextMeshProUGUI words;
         Paper(Vector2 place, Color colour) { this.place = place; this.colour = colour; }
 
+#if DEBUG // what the self-test reads
         public bool Showing => root != null && root.activeSelf;
         public string Words => words != null ? words.text : "";
+#endif
         public void Hide() { if (root != null) root.SetActive(false); }
 
         public void Show(string text)
