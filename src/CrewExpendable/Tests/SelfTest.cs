@@ -255,6 +255,7 @@ namespace CrewExpendable
                 var again = Looks.Choose(first.GetItemDataToSave());
                 return again.Suit == first.Look.Suit && again.Kind == first.Look.Kind && again.Flies == first.Look.Flies && again.Tailor == first.Look.Tailor && (again.Cosmetics ?? new List<string>()).SequenceEqual(first.Look.Cosmetics ?? new List<string>()) ? null : "it changed";
             });
+            if (Environment.GetCommandLineArgs().Contains("--ce-mrapi")) RealModelReplacers();
             if (Environment.GetCommandLineArgs().Contains("--ce-rnd")) yield return RealRnD();
             if (Pack) yield return RealPack();
             else if (Environment.GetCommandLineArgs().Contains("--ce-mirage")) yield return RealMirage();

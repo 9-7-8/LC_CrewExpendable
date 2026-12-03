@@ -11,6 +11,32 @@ namespace CrewExpendable
 {
     internal static partial class SelfTest
     {
+        /// <summary>With ModelReplacementAPI and a suit it replaces with another model (--ce-mrapi): bodies skip those suits
+        /// unless ModelReplacerSuits is on.</summary>
+        static void RealModelReplacers()
+        {
+            var c = Plugin.C;
+            var suits = StartOfRound.Instance.unlockablesList.unlockables.Where(u => u != null && u.suitMaterial != null).Select(u => u.unlockableName).Distinct().ToList();
+            var replaced = suits.Where(ModelReplacers.Replaces).ToList();
+            Note("model-replacer suits: " + string.Join(", ", replaced) + "; " + ModelReplacers.State());
+            Check("model replacers: ModelReplacementAPI's suits are found on the rack", () => replaced.Count > 0 ? null : "none of the " + suits.Count + " suits");
+            Check("model replacers: an ordinary suit isn't one", () => suits.Any(s => !ModelReplacers.Replaces(s)) ? null : "every suit counts as one");
+            if (replaced.Count == 0) return;
+            bool was = c.ModelReplacerSuits.Value, locked = c.LockedSuits.Value;
+            c.Config.SaveOnConfigSet = false;
+            c.LockedSuits.Value = true;
+            try
+            {
+                c.ModelReplacerSuits.Value = false;
+                var off = Enumerable.Range(1, 400).Select(s => Looks.Choose(s * 7919).Suit).ToList();
+                Check("model replacers: off (default), no body wears one", () => off.Any(replaced.Contains) ? "a body wore " + off.First(replaced.Contains) : null);
+                c.ModelReplacerSuits.Value = true;
+                var on = Enumerable.Range(1, 400).Select(s => Looks.Choose(s * 7919).Suit).ToList();
+                Check("model replacers: on, bodies can wear them", () => on.Any(replaced.Contains) ? null : "none in 400 bodies");
+            }
+            finally { c.ModelReplacerSuits.Value = was; c.LockedSuits.Value = locked; }
+        }
+
         /// <summary>With the real Mirage: its limit counts, it decides how a raised body looks, and letters never pick a
         /// mimic. It can't check voices, which need recordings of a person talking.</summary>
         static IEnumerator RealMirage()

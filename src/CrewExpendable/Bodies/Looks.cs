@@ -20,6 +20,7 @@ namespace CrewExpendable
             if (Tailor.Available) banned.Add(GearTable.Norm(Tailor.SuitName));
             var suits = (StartOfRound.Instance.unlockablesList?.unlockables ?? new System.Collections.Generic.List<UnlockableItem>())
                 .Where(u => u != null && u.suitMaterial != null && !banned.Contains(GearTable.Norm(u.unlockableName))
+                    && (c.ModelReplacerSuits.Value || !ModelReplacers.Replaces(u.unlockableName))
                     && (c.LockedSuits.Value || u.alreadyUnlocked || u.hasBeenUnlockedByPlayer))
                 .Select(u => u.unlockableName).Distinct().OrderBy(n => n, System.StringComparer.Ordinal).ToList();
             if (suits.Count > 0) look.Suit = suits[(int)(suit * suits.Count)];
