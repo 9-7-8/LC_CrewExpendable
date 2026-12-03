@@ -491,10 +491,10 @@ namespace CrewExpendable
             // (leaving out monsters already waiting in vents, so it has to make a promise)
             var full = rm.allEnemyVents.Where(v => v.occupied).ToList();
             foreach (var v in full) v.occupied = false;
-            Words.Promised = null;
+            Warnings.Promised = null;
             c.WarningChance.Value = 1f;
             key = 0; var warning = Words.WriteNote(true, true, false, ref key);
-            var promised = Words.Promised;
+            var promised = Warnings.Promised;
             Note($"a warning: {warning.Replace("\n", " / ")} (promised: {(promised == null ? "nothing, or already in a vent" : promised.enemyName)})");
             foreach (var v in full) v.occupied = true;
             c.Lore.Value = lore; c.WarningChance.Value = warn;
@@ -503,7 +503,7 @@ namespace CrewExpendable
             if (promised != null && vent != null)
             {
                 bool ok = rm.AssignRandomEnemyToVent(vent, rm.timeScript.currentDayTime + 5000f);
-                Check("the next monster picked is the one the note warned about", () => ok && vent.enemyType == promised && Words.Promised == null ? null : $"picked {(ok ? vent.enemyType?.enemyName : "nothing")}");
+                Check("the next monster picked is the one the note warned about", () => ok && vent.enemyType == promised && Warnings.Promised == null ? null : $"picked {(ok ? vent.enemyType?.enemyName : "nothing")}");
             }
         }
 
@@ -642,18 +642,18 @@ namespace CrewExpendable
             // a mimic is the only monster a letter is allowed to warn about, and the game could spawn one
             c.NotDangerous.Value = string.Join("; ", enemies.Where(e => e?.enemyType != null && e.enemyType != type).Select(e => e.enemyType.enemyName));
             c.Lore.Value = false; c.WarningChance.Value = 1f;
-            Words.Promised = null;
+            Warnings.Promised = null;
             bool could = !rm.InsideEnemyCannotBeSpawned(at, rm.currentEnemyPower) && rm.enemyRushIndex == -1 && !rm.SpawnedEnemies.Any(e => e != null && e.enemyType == type);
             int key = 0; var said = Words.WriteNote(true, true, false, ref key);
             Check("Mirage: (the game could have spawned a mimic, so the next check means something)", () => could ? null : "it couldn't");
-            Check("Mirage: a letter never makes the next monster a mimic", () => Words.Promised == null && said.Contains("main entrance") ? null : $"promised {Words.Promised?.enemyName}: {said}");
+            Check("Mirage: a letter never makes the next monster a mimic", () => Warnings.Promised == null && said.Contains("main entrance") ? null : $"promised {Warnings.Promised?.enemyName}: {said}");
             c.MirageLetters.Value = true;
             key = 0; said = Words.WriteNote(true, true, false, ref key);
-            Check("Mirage settings: LettersCanPickMimics lets a letter pick one", () => Mirage.SameKind(Words.Promised, type) && said.Contains("mask") ? null : $"promised {Words.Promised?.enemyName ?? "nothing"}: {said}");
-            c.MirageLetters.Value = false; Words.Promised = null;
+            Check("Mirage settings: LettersCanPickMimics lets a letter pick one", () => Mirage.SameKind(Warnings.Promised, type) && said.Contains("mask") ? null : $"promised {Warnings.Promised?.enemyName ?? "nothing"}: {said}");
+            c.MirageLetters.Value = false; Warnings.Promised = null;
             rm.allEnemyVents[0].occupied = true; rm.allEnemyVents[0].enemyType = type; type.numberSpawned = 1;
             key = 0; said = Words.WriteNote(true, true, false, ref key);
-            Check("Mirage: a letter can warn about a mimic already in a vent", () => Words.Promised == null && said.Contains("mask") ? null : said);
+            Check("Mirage: a letter can warn about a mimic already in a vent", () => Warnings.Promised == null && said.Contains("mask") ? null : said);
             foreach (var (v, occupied, enemy) in vents) { v.occupied = occupied; v.enemyType = enemy; }
             type.numberSpawned = spawned; rm.currentEnemyPower = power; rm.cannotSpawnMoreInsideEnemies = full;
             c.NotDangerous.Value = banned; c.Lore.Value = lore; c.WarningChance.Value = warn;
@@ -705,7 +705,7 @@ namespace CrewExpendable
 
             var vent = rm.allEnemyVents[0];
             var had = (vent.occupied, vent.enemyType, type.numberSpawned);
-            c.WarningChance.Value = 1f; c.Lore.Value = false; Words.Promised = null;
+            c.WarningChance.Value = 1f; c.Lore.Value = false; Warnings.Promised = null;
             c.NotDangerous.Value = string.Join("; ", enemies.Where(e => e?.enemyType != null && e.enemyType != type).Select(e => e.enemyType.enemyName));
             vent.occupied = true; vent.enemyType = type; type.numberSpawned = 1;
             key = 0; said = Words.WriteNote(true, true, false, ref key);
@@ -956,11 +956,11 @@ namespace CrewExpendable
             if (sold != null)
             {
                 var credits = Object.FindObjectOfType<Terminal>().groupCredits;
-                c.RemnantsFamily.Value = false; Words.Sold = true;
+                c.RemnantsFamily.Value = false; FamilyLetters.Sold = true;
                 HUDManager.Instance.DisplayCreditsEarning(1, new[] { sold }, credits);
                 yield return Until(() => Paper.Letter.Showing, 11f);
                 Check("Remnants: FamilyLettersForTheirBodies off shows none", () => Paper.Letter.Showing ? "there was one" : null);
-                c.RemnantsFamily.Value = true; Words.Sold = true;
+                c.RemnantsFamily.Value = true; FamilyLetters.Sold = true;
                 HUDManager.Instance.DisplayCreditsEarning(1, new[] { sold }, credits);
                 yield return Until(() => Paper.Letter.Showing, 12f);
                 Check("Remnants: selling its body shows a family letter", () => Paper.Letter.Showing ? null : "no letter");
@@ -1115,7 +1115,7 @@ namespace CrewExpendable
             hud.DisplayCreditsEarning(b.scrapValue, new GrabbableObject[] { b }, credits);
             yield return new WaitForSecondsRealtime(12f);
             Check("letters: none unless something was sold to the Company", () => Paper.Letter.Showing ? "there was one" : null);
-            Words.Sold = true; // what selling at the counter does
+            FamilyLetters.Sold = true; // what selling at the counter does
             hud.DisplayCreditsEarning(b.scrapValue, new GrabbableObject[] { b }, credits);
             float start = Time.realtimeSinceStartup;
             yield return new WaitForSecondsRealtime(2f);
