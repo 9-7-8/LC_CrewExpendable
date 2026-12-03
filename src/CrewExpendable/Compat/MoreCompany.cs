@@ -93,10 +93,16 @@ namespace CrewExpendable
                 // cosmetics on dead bodies still decides whether they show.
                 var app = body.GetComponent<CosmeticApplication>() ?? body.AddComponent<CosmeticApplication>();
                 app.parentType = ParentType.DeadBody;
+                // the body is built inside a switched-off object, so Unity hasn't run Awake yet, and Awake is what finds the
+                // bones; without them MoreCompany logs "Failed to find transform of type" for every cosmetic
+                if (app.head == null) app.Awake();
                 app.ClearCosmetics();
                 foreach (var id in ids) if (CosmeticRegistry.cosmeticInstances.ContainsKey(id)) app.ApplyCosmetic(id, false);
                 // just for show: some have shapes the game can't simulate on a falling body, and bodies turn theirs on and off
                 foreach (var c in app.spawnedCosmetics.Where(c => c != null).SelectMany(c => c.GetComponentsInChildren<Collider>(true))) UnityEngine.Object.DestroyImmediate(c);
+                // they're on its bones now, before the body collects its parts: physics of their own would make them parts too
+                foreach (var j in app.spawnedCosmetics.Where(c => c != null).SelectMany(c => c.GetComponentsInChildren<Joint>(true))) UnityEngine.Object.DestroyImmediate(j);
+                foreach (var r in app.spawnedCosmetics.Where(c => c != null).SelectMany(c => c.GetComponentsInChildren<Rigidbody>(true))) UnityEngine.Object.DestroyImmediate(r);
                 foreach (var c in app.spawnedCosmetics) if (c != null) c.transform.localScale *= CosmeticRegistry.COSMETIC_PLAYER_SCALE_MULT;
                 app.UpdateAllCosmeticVisibilities(false);
             }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+
+- Fixed MoreCompany logging "Failed to find transform of type" errors when a body was given cosmetics. The cosmetics now go on the body's bones straight away.
+
 ## 0.1.3
 
 - Test code is no longer included in the release build. No changes to how the mod plays.
