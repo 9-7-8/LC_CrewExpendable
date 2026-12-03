@@ -100,7 +100,7 @@ namespace CrewExpendable
             Note("kinds of body: " + string.Join(", ", sor.playerRagdolls.Select((k, i) => $"{i} {k.name} (parts {k.GetComponentsInChildren<Rigidbody>(true).Length}, wears the suit {k.GetComponent<DeadBodyInfo>()?.setMaterialToPlayerSuit})")));
 
             // the gear table, from the game's real store
-            var table = Spawner.Table();
+            var table = GearSpawner.Table();
             Note($"gear ({table.Total} tickets): " + string.Join(", ", table.Rows.Select(r => $"{r.Name} ${r.Price:0}={r.Tickets}")));
             Check("gear table: store gear, the extras, nothing else odd", () =>
             {
@@ -113,7 +113,7 @@ namespace CrewExpendable
                 var sold = Object.FindObjectOfType<Terminal>().buyableItemsList.Where(i => i != null).ToList();
                 return table.Rows.Select(r =>
                 {
-                    if (!Spawner.Chosen.TryGetValue(GearTable.Norm(r.Name), out var item) || item == null) return r.Name + " has none";
+                    if (!GearSpawner.Chosen.TryGetValue(GearTable.Norm(r.Name), out var item) || item == null) return r.Name + " has none";
                     var same = sold.Where(i => i.itemName == r.Name).ToList();
                     return same.Count > 0 && !same.Contains(item) ? r.Name + " isn't the store's" : null;
                 }).FirstOrDefault(x => x != null);
@@ -127,8 +127,8 @@ namespace CrewExpendable
                 fake.spawnPrefab = CrewNote.Item.spawnPrefab.transform.Find("Sheet").gameObject; // nothing that can be used
                 fake.creditsWorth = 5;
                 all.Insert(0, fake);
-                try { Spawner.Table(); return Spawner.Chosen["shotgun"] == usable ? null : "the fake one was chosen"; }
-                finally { all.Remove(fake); Object.Destroy(fake); table = Spawner.Table(); }
+                try { GearSpawner.Table(); return GearSpawner.Chosen["shotgun"] == usable ? null : "the fake one was chosen"; }
+                finally { all.Remove(fake); Object.Destroy(fake); table = GearSpawner.Table(); }
             });
             Check("bodies are in no moon's scrap list", () =>
             {
@@ -233,10 +233,10 @@ namespace CrewExpendable
                 return bad.Count == 0 ? null : string.Join(", ", bad);
             });
 
-            Note("charges given: " + string.Join(", ", Spawner.Charges.Where(c => c.Key != null).Select(c => $"{c.Key.itemProperties.itemName} {c.Value:P1}, has {c.Key.insertedBattery?.charge:P1}")));
+            Note("charges given: " + string.Join(", ", GearSpawner.Charges.Where(c => c.Key != null).Select(c => $"{c.Key.itemProperties.itemName} {c.Value:P1}, has {c.Key.insertedBattery?.charge:P1}")));
             Check("gear: has the charge it was given", () =>
             {
-                var bad = Spawner.Charges.Where(c => c.Key != null && !c.Key.isBeingUsed && Mathf.Abs((c.Key.insertedBattery?.charge ?? -1f) - c.Value) > 0.011f).Select(c => $"{c.Key.itemProperties.itemName} {c.Value:P1} -> {c.Key.insertedBattery?.charge:P1}").ToList();
+                var bad = GearSpawner.Charges.Where(c => c.Key != null && !c.Key.isBeingUsed && Mathf.Abs((c.Key.insertedBattery?.charge ?? -1f) - c.Value) > 0.011f).Select(c => $"{c.Key.itemProperties.itemName} {c.Value:P1} -> {c.Key.insertedBattery?.charge:P1}").ToList();
                 return bad.Count == 0 ? null : string.Join(", ", bad);
             });
             Check("flies: really flying", () => Bad(bodies.Where(b => b.Look.Flies > 0).ToList(), b => b.GetComponentsInChildren<ParticleSystem>().Any(p => p.isPlaying) ? null : "not playing"));
@@ -291,7 +291,7 @@ namespace CrewExpendable
         {
             var rm = RoundManager.Instance;
             var rooms = rm.dungeonGenerator?.Generator?.CurrentDungeon?.AllTiles?.Count ?? -1;
-            int floor = Spawner.Floor(rm.insideAINodes?.Length ?? 0);
+            int floor = Spots.Floor(rm.insideAINodes?.Length ?? 0);
             return $"{StartOfRound.Instance.currentLevel.sceneName} (size multiplier {StartOfRound.Instance.currentLevel.factorySizeMultiplier:0.##}, interior type {rm.currentDungeonType}): {rm.insideAINodes?.Length} points, {rooms} rooms, {floor} m2 of floor";
         }
 
@@ -758,7 +758,7 @@ namespace CrewExpendable
             c.RaiseChance.Value = 0f;
             sor.allowLocalPlayerDeath = false;
             Note($"{BepInEx.Bootstrap.Chainloader.PluginInfos.Count} plugins, {sor.allItemsList.itemsList.Count} items, {sor.levels.Length} moons");
-            var rows = Spawner.Table().Rows;
+            var rows = GearSpawner.Table().Rows;
             var wanted = c.Extra.Value.Split(';').Select(n => n.Trim()).Where(n => n != "").ToList();
             var there = new List<string>(); var missing = new List<string>();
             foreach (var n in wanted)
@@ -766,7 +766,7 @@ namespace CrewExpendable
                 var row = rows.FirstOrDefault(r => GearTable.Norm(r.Name) == GearTable.Norm(n));
                 if (row == null) { missing.Add(n); continue; }
                 there.Add(row.Name);
-                var item = Spawner.Chosen[GearTable.Norm(n)];
+                var item = GearSpawner.Chosen[GearTable.Norm(n)];
                 Note($"extra item: {row.Name} ${row.Price:0} = {row.Tickets}, {item.spawnPrefab.GetComponent<GrabbableObject>()?.GetType().FullName}");
             }
             foreach (var n in missing) // where is it, if it's anywhere?
@@ -775,7 +775,7 @@ namespace CrewExpendable
                 Note($"missing {n}: {loaded.Count} loaded ({string.Join("; ", loaded.Select(i => $"{i.name}, prefab {(i.spawnPrefab != null ? i.spawnPrefab.name : "none")}, value {i.minValue}-{i.maxValue}, in the game's list {sor.allItemsList.itemsList.Contains(i)}"))})");
             }
             Check("pack: every extra item is there", () => missing.Count == 0 ? null : "missing: " + string.Join(", ", missing));
-            Check("pack: the Bomb is the one that can be used", () => Spawner.Chosen.TryGetValue("bomb", out var bomb) && bomb.spawnPrefab.GetComponent<GrabbableObject>().GetType() != typeof(PhysicsProp) ? null : "it isn't");
+            Check("pack: the Bomb is the one that can be used", () => GearSpawner.Chosen.TryGetValue("bomb", out var bomb) && bomb.spawnPrefab.GetComponent<GrabbableObject>().GetType() != typeof(PhysicsProp) ? null : "it isn't");
 
             var problems = new List<string>();
             Application.LogCallback listen = (msg, stack, type) => { if (type == LogType.Exception) problems.Add(msg.Split('\n')[0] + " | " + (stack ?? "").Split('\n').FirstOrDefault()?.Trim()); };
@@ -790,9 +790,9 @@ namespace CrewExpendable
                 var had = new HashSet<GrabbableObject>(Object.FindObjectsOfType<GrabbableObject>());
                 problems.Clear();
                 Application.logMessageReceived += listen;
-                bool ok = Spawner.TestGear(name, at);
+                bool ok = GearSpawner.TestGear(name, at);
                 yield return new WaitForSecondsRealtime(1.5f);
-                var made = Object.FindObjectsOfType<GrabbableObject>().FirstOrDefault(g => !had.Contains(g) && g.itemProperties == Spawner.Chosen[GearTable.Norm(name)]);
+                var made = Object.FindObjectsOfType<GrabbableObject>().FirstOrDefault(g => !had.Contains(g) && g.itemProperties == GearSpawner.Chosen[GearTable.Norm(name)]);
                 if (!ok || made == null || !made.IsSpawned) bad.Add(name + " wasn't placed");
                 else if (problems.Count > 0) bad.Add($"{name}: {problems[0]}");
                 if (made != null && guns.Contains(GearTable.Norm(name)))
@@ -866,7 +866,7 @@ namespace CrewExpendable
             var unlocked = CompanyRnDMod.Gear();
             Note("Company R&D, unlocked: " + string.Join(", ", unlocked.Select(g => $"{g.Key} ${g.Value}")));
             Check("Company R&D: unlocking gear adds it", () => unlocked.Count == before + 2 && unlocked.ContainsKey("Scare Horn") && unlocked.ContainsKey("Arc Rifle") ? null : $"{before} -> {unlocked.Count}");
-            var rows = Spawner.Table().Rows;
+            var rows = GearSpawner.Table().Rows;
             Check("Company R&D: unlocked gear is in the table at its price", () => rows.Any(r => r.Name == "Scare Horn" && r.Price == unlocked["Scare Horn"]) && rows.Any(r => r.Name == "Arc Rifle" && r.Price == unlocked["Arc Rifle"]) ? null : "missing, or the wrong price");
             Check("Company R&D: nothing locked is in the table", () => rows.Any(r => r.Name == "Freeze Ray") ? "the Freeze Ray is" : null);
             c.RnDGear.Value = RnDGear.All;
@@ -875,22 +875,22 @@ namespace CrewExpendable
             var items = StartOfRound.Instance.allItemsList.itemsList;
             Check("Company R&D: All adds locked gear, and it's all real items with prices", () => everything.Count <= unlocked.Count || !everything.ContainsKey("Freeze Ray") ? "no more than Unlocked"
                 : everything.Where(g => g.Value <= 0 || !items.Any(i => i != null && i.itemName == g.Key && i.spawnPrefab != null)).Select(g => g.Key).FirstOrDefault());
-            Check("Company R&D: the shotgun uses its price there", () => Spawner.Table().Rows.First(r => r.Name == "Shotgun").Price == everything["Shotgun"] ? null : $"${Spawner.Table().Rows.First(r => r.Name == "Shotgun").Price}, not ${everything["Shotgun"]}");
+            Check("Company R&D: the shotgun uses its price there", () => GearSpawner.Table().Rows.First(r => r.Name == "Shotgun").Price == everything["Shotgun"] ? null : $"${GearSpawner.Table().Rows.First(r => r.Name == "Shotgun").Price}, not ${everything["Shotgun"]}");
             c.RnDGear.Value = RnDGear.None;
-            Check("Company R&D: None leaves it all out", () => Spawner.Table().Rows.Any(r => r.Name == "Scare Horn" || r.Name == "Arc Rifle") ? "some is still there" : null);
+            Check("Company R&D: None leaves it all out", () => GearSpawner.Table().Rows.Any(r => r.Name == "Scare Horn" || r.Name == "Arc Rifle") ? "some is still there" : null);
             c.RnDGear.Value = RnDGear.Unlocked;
-            Spawner.Table(); // so it knows which items to place
+            GearSpawner.Table(); // so it knows which items to place
 
             var at = RoundManager.Instance.insideAINodes[0].transform.position;
             var had = new HashSet<GrabbableObject>(Object.FindObjectsOfType<GrabbableObject>());
-            bool placed = Spawner.TestGear("Scare Horn", at) & Spawner.TestGear("Arc Rifle", at);
+            bool placed = GearSpawner.TestGear("Scare Horn", at) & GearSpawner.TestGear("Arc Rifle", at);
             yield return new WaitForSecondsRealtime(3f);
             var made = Object.FindObjectsOfType<GrabbableObject>().Where(g => !had.Contains(g)).ToList();
             var horn = made.FirstOrDefault(g => g.itemProperties.itemName == "Scare Horn");
             var gun = made.FirstOrDefault(g => g.itemProperties.itemName == "Arc Rifle");
             Check("Company R&D: its gear can be placed", () => placed && horn != null && gun != null ? null : "it wasn't");
-            Check("Company R&D: a battery gun gets the charge it was given", () => gun != null && Spawner.Charges.TryGetValue(gun, out var given) && Mathf.Abs(gun.insertedBattery.charge - given) <= 0.011f && given <= c.MaxCharge.Value ? null : $"{gun?.insertedBattery?.charge:P1}");
-            Check("Company R&D: gear without real charge is left alone", () => horn != null && !Spawner.Charges.ContainsKey(horn) ? null : "it was given charge");
+            Check("Company R&D: a battery gun gets the charge it was given", () => gun != null && GearSpawner.Charges.TryGetValue(gun, out var given) && Mathf.Abs(gun.insertedBattery.charge - given) <= 0.011f && given <= c.MaxCharge.Value ? null : $"{gun?.insertedBattery?.charge:P1}");
+            Check("Company R&D: gear without real charge is left alone", () => horn != null && !GearSpawner.Charges.ContainsKey(horn) ? null : "it was given charge");
             foreach (var g in new[] { horn, gun }) if (g != null && g.IsSpawned) g.NetworkObject.Despawn(true);
         }
 
