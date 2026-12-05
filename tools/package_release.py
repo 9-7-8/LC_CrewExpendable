@@ -10,7 +10,7 @@ src = at("src", "CrewExpendable")
 # Test code that must never ship (Thunderstore's rule): the self-test and everything only it uses, all compiled only in
 # Debug builds. Searched for in the whole decompiled DLL, not just its class list.
 TEST_CODE = [r"\bSelfTest", r"selftest", r"--ce-", r"\bclass Runner\b", r"\bPretend\b", r"\bHangingLimp\b",
-             r"\bTheirGearStep\b", r"\bTestGear\b", r"\bCharges\b", r"\bGearCheck\b", r"GEARCHECK", r"\bPlacedBy\b", r"\bbool Showing\b", r"\bbool Right\b",
+             r"\bTheirGearStep\b", r"\bTestGear\b", r"\bCharges\b", r"\bGearCheck\b", r"GEARCHECK", r"\bPlacedBy\b", r"\bNoDoorFix\b",r"\bbool Showing\b", r"\bbool Right\b",
              r"\bstring Words\b", r"\bint (Count|Colliders|Hats|Worn)\("]
 
 def test_code_in(dll):
