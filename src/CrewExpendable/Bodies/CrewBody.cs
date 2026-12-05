@@ -164,6 +164,14 @@ namespace CrewExpendable
             {
                 if (!limp) GoLimp();
                 MatchHolder();
+                // carried through a door (the game moves the player and the item a long way at once): the rest of the body comes
+                // too, or its parts would stay behind, stretched across the gap
+                var jump = transform.position - holdBy.transform.position;
+                if (jump.sqrMagnitude > 9f)
+                {
+                    model.transform.position += jump;
+                    foreach (var r in model.GetComponentsInChildren<Rigidbody>(true)) if (!r.isKinematic) r.velocity = r.angularVelocity = Vector3.zero;
+                }
                 holdBy.position = transform.position; holdBy.rotation = transform.rotation;
                 holdBy.transform.SetPositionAndRotation(transform.position, transform.rotation);
             }
@@ -219,7 +227,7 @@ namespace CrewExpendable
             Freeze();
             if (!Net.IsHost) yield break; // the host's pose is on its way
             if (onCounter || OnCounter()) LieFlat(); // it mustn't roll off the counter
-            else Rest();
+            else Rest(carried: true);
         }
 
         /// <summary>On the Company's counter, waiting to be sold.</summary>
@@ -246,14 +254,14 @@ namespace CrewExpendable
 
         // ---------------- where it lies ----------------
         /// <summary>Host: it has stopped moving. Freeze it and tell everyone.</summary>
-        void Rest()
+        void Rest(bool carried = false)
         {
             Freeze();
             MoveToBody();
             // fell out of the map, or somewhere odd: start again from the plain pose
             if ((parts[0].position - transform.position).sqrMagnitude > 9f)
             {
-                Plugin.Log.LogWarning($"A body ended up {Vector3.Distance(parts[0].position, transform.position):0.0} m away; laid it flat instead");
+                Plugin.Log.LogWarning($"A body ended up {Vector3.Distance(parts[0].position, transform.position):0.0} m away {(carried ? "after being carried" : "as it landed")} (item at {transform.position}, body at {parts[0].position}); laid it flat instead");
                 Build(physics: false);
             }
             Look.Pose = ReadPose();
@@ -336,6 +344,9 @@ namespace CrewExpendable
         /// <summary>The middle of the body, between its chest and hips.</summary>
         internal Vector3 Middle => parts == null || parts.Length == 0 || parts[0] == null ? transform.position
             : parts.Length > 1 && parts[1] != null ? (parts[0].position + parts[1].position) / 2f : parts[0].position;
+
+        /// <summary>Where each of its parts is now (nothing until it's been made).</summary>
+        internal List<Vector3> PartPositions => parts == null ? new List<Vector3>() : parts.Where(p => p != null).Select(p => p.position).ToList();
 
         /// <summary>Host: it fell away from its item, so put the item (what you look at to pick it up) under it.</summary>
         void MoveToBody()

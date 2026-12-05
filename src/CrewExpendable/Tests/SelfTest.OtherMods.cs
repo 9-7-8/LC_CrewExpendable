@@ -350,6 +350,7 @@ namespace CrewExpendable
                     }
                     catch (Exception e) { error = e; }
                     yield return new WaitForSecondsRealtime(1f);
+                    yield return Until(() => GearSpawner.Busy == 0, 15f); // our bodies' letters and gear go down once they've come to rest
                     int our = Object.FindObjectsOfType<CrewBody>().Length, their = RemnantsMod.Bodies().Count, letters = Object.FindObjectsOfType<CrewNote>().Length;
                     var made = Object.FindObjectsOfType<GrabbableObject>().Where(g => !before.Contains(g) && g.itemProperties != null && store.Contains(g.itemProperties.itemName)).ToList();
                     int ourGear = made.Count(g => !g.itemProperties.isScrap), theirGear = made.Count(g => g.itemProperties.isScrap);
@@ -368,6 +369,7 @@ namespace CrewExpendable
             RemnantsMod.Place(new List<Vector3> { nodes[0] });
             Spawner.Place();
             yield return null;
+            yield return Until(() => GearSpawner.Busy == 0, 15f);
             Check("Remnants: LettersByTheirBodies off leaves none", () => RemnantsMod.Bodies().Count > 0 && Object.FindObjectsOfType<CrewNote>().Length == 0 ? null : $"{Object.FindObjectsOfType<CrewNote>().Length} letters, {RemnantsMod.Bodies().Count} bodies");
             c.RemnantsLetters.Value = true;
 

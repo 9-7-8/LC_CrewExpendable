@@ -17,7 +17,11 @@ namespace CrewExpendable
         {
             // after the interior, its scrap and its traps have been made
             [HarmonyPriority(Priority.Last)]
-            static void Postfix() { Landing++; Warnings.Promised = null; FamilyLetters.Sold = false; Raise.NewLanding(); if (Net.IsHost) StartOfRound.Instance.StartCoroutine(Run()); }
+            static void Postfix() { Landing++; Warnings.Promised = null; FamilyLetters.Sold = false; Raise.NewLanding(); if (Net.IsHost) StartOfRound.Instance.StartCoroutine(Run());
+#if DEBUG
+                StartOfRound.Instance.StartCoroutine(GearCheck.Log(Landing)); // every player's game: what's by each body
+#endif
+            }
         }
 
         static IEnumerator Run()
@@ -53,21 +57,36 @@ namespace CrewExpendable
             var placedByIt = RemnantsMod.Bodies().Select(b => b.NetworkObjectId).ToList(); // its own, already placed
 #if DEBUG
             GearSpawner.Charges.Clear();
+            GearSpawner.PlacedBy.Clear();
 #endif
             var deaths = Moons.Deaths(level);
             if (deaths.Count > 0) Plugin.Log.LogInfo("Kinds of body here, besides the plain one: " + string.Join(", ", deaths.Select(d => $"{StartOfRound.Instance.playerRagdolls[d.kind].name} {d.weight:0.###}")));
             var table = GearSpawner.Table();
             var copies = new Dictionary<string, int>();
             var chances = new[] { c.One.Value, c.Two.Value, c.Three.Value, c.Four.Value };
-            int bodies = 0, gear = 0, notes = 0;
-            void AddGear(Spot s)
+            int bodies = 0, notes = 0;
+            var gear = new List<string>();
+            var waiting = new List<GearSpawner.ByBody>();
+            List<string> Draw(Spot s)
             {
+                var names = new List<string>();
                 for (int n = GearTable.Pieces(rng, chances, s.Far, c.FarBonus.Value); n > 0; n--)
                 {
                     var name = table.Draw(rng, i => c.MaxCopies.Value == 0 || !copies.TryGetValue(i, out var k) || k < c.MaxCopies.Value);
                     if (name == null) break;
-                    if (!GearSpawner.SpawnGear(rng, name, s)) continue;
-                    copies.TryGetValue(name, out var had); copies[name] = had + 1; gear++;
+                    copies.TryGetValue(name, out var had); copies[name] = had + 1;
+                    names.Add(name);
+                }
+                return names;
+            }
+            // by a body that's already lying still (Remnants'): put it down now
+            void AddGear(Spot s)
+            {
+                var taken = new List<Vector3>();
+                foreach (var name in Draw(s))
+                {
+                    var at = Spots.Beside(rng, s.At, null, taken);
+                    if (GearSpawner.SpawnGear(rng, name, at, s.Far) != null) { gear.Add(name); taken.Add(at); }
                 }
             }
 
@@ -85,8 +104,10 @@ namespace CrewExpendable
                 int lo = Math.Min(c.MinValue.Value, c.MaxValue.Value), hi = Math.Max(c.MinValue.Value, c.MaxValue.Value);
                 var body = CrewBody.Spawn(s.At, GearTable.SeedWithKind(rng.Next(), GearTable.PickKind(rng, c.PlainChance.Value, deaths)), rng.Next(lo, hi + 1));
                 bodies++;
-                if (rng.NextDouble() < c.NoteChance.Value) { CrewNote.Spawn(Spots.Beside(rng, s.At), body, Landing); notes++; }
-                if (parts.OurGear) AddGear(s);
+                // its letter and gear go down once it has fallen and come to rest (PlaceBy)
+                var by = new GearSpawner.ByBody { Body = body, Spot = s, Note = rng.NextDouble() < c.NoteChance.Value };
+                if (parts.OurGear) by.Gear = Draw(s);
+                if (by.Note || by.Gear.Count > 0) waiting.Add(by);
             }
 
             // Remnants' bodies: the ones it placed by its gear, and any it's placing for us now
@@ -101,7 +122,13 @@ namespace CrewExpendable
                     AddGear(new Spot { At = at, Far = all.Count == 0 ? 0.5f : all.OrderBy(o => (o.At - at).sqrMagnitude).First().Far });
             }
             if (RemnantsMod.Installed) Plugin.Log.LogInfo($"Remnants (bodies: {c.RemnantsBodies.Value}, gear: {c.RemnantsGear.Value}): {near} of its bodies here, {theirs.Count} of them where ours would be");
-            Plugin.Log.LogInfo($"Placed {bodies} bodies with {notes} notes and {gear} pieces of gear: {string.Join(", ", copies.OrderBy(k => k.Key).Select(k => $"{k.Key} x{k.Value}"))}");
+            void Done(List<string> later, int laterNotes)
+            {
+                var kinds = gear.Concat(later).GroupBy(n => n).OrderBy(g => g.Key).Select(g => $"{g.Key} x{g.Count()}");
+                Plugin.Log.LogInfo($"Placed {bodies} bodies with {notes + laterNotes} notes and {gear.Count + later.Count} pieces of gear: {string.Join(", ", kinds)}");
+            }
+            if (waiting.Count == 0) Done(new List<string>(), 0);
+            else StartOfRound.Instance.StartCoroutine(GearSpawner.PlaceBy(waiting, new System.Random(rng.Next()), Landing, Done));
         }
     }
 }

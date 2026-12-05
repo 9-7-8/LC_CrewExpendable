@@ -90,12 +90,36 @@ namespace CrewExpendable
             return spots.Last(s => s.Weight > 0);
         }
 
-        /// <summary>Within reach of a body, on the floor.</summary>
-        internal static Vector3 Beside(System.Random rng, Vector3 body)
+        /// <summary>How far gear and letters are from the middle of their body, and how far from any of its parts.</summary>
+        internal const float Near = 0.8f, Far = 1.4f, Clear = 0.6f, Apart = 0.4f;
+
+        /// <summary>Within reach of a body, on the floor where people walk (on the same floor, not through a wall) and clear of it:
+        /// at least Clear from every one of its parts and Apart from what's already been put there, so the body doesn't hide it.
+        /// If nowhere fits, the place that comes closest.</summary>
+        internal static Vector3 Beside(System.Random rng, Vector3 body, IList<Vector3> parts = null, IList<Vector3> taken = null)
         {
-            double turn = rng.NextDouble() * Math.PI * 2, away = 0.7 + rng.NextDouble() * 0.8;
-            var at = body + new Vector3((float)(Math.Cos(turn) * away), 0f, (float)(Math.Sin(turn) * away));
-            return NavMesh.SamplePosition(at, out var hit, 1.5f, NavMesh.AllAreas) ? hit.position : body;
+            var mask = StartOfRound.Instance != null ? StartOfRound.Instance.collidersAndRoomMaskAndDefault : Physics.DefaultRaycastLayers;
+            Vector3 best = body; float bestScore = float.NegativeInfinity;
+            for (int i = 0; i < 32; i++)
+            {
+                double turn = rng.NextDouble() * Math.PI * 2, away = Near + rng.NextDouble() * (Far - Near);
+                var want = body + new Vector3((float)(Math.Cos(turn) * away), 0f, (float)(Math.Sin(turn) * away));
+                Vector3 at;
+                if (NavMesh.SamplePosition(want, out var hit, 0.6f, NavMesh.AllAreas)) at = hit.position;
+                else if (Physics.Raycast(want + Vector3.up, Vector3.down, out var floor, 2f, mask, QueryTriggerInteraction.Ignore)) at = floor.point; // floor nobody walks on, still floor
+                else continue;
+                if (Mathf.Abs(at.y - body.y) > 0.8f || Flat(at - body) < Near - 0.25f) continue; // another floor, or back by the body
+                if (Physics.Linecast(body + Vector3.up * 0.4f, at + Vector3.up * 0.4f, mask, QueryTriggerInteraction.Ignore)) continue; // a wall between
+                float clear = parts == null || parts.Count == 0 ? Clear : parts.Min(p => Flat(p - at));
+                float apart = taken == null || taken.Count == 0 ? Apart : taken.Min(p => Flat(p - at));
+                if (clear >= Clear && apart >= Apart) return at;
+                float score = Mathf.Min(clear - Clear, apart - Apart);
+                if (score > bestScore) { bestScore = score; best = at; }
+            }
+            return best;
         }
+
+        /// <summary>Distance along the floor, ignoring height.</summary>
+        internal static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
     }
 }

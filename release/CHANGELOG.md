@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Fix: gear and letters are easy to find next to their body.** They used to go down at the same moment as the body, which could then fall on top of them and hide them. Now they wait until the body has come to rest and are put on the floor beside it, clear of its arms and legs.
+- **Fix: a body carried through a door comes along whole.** Its limbs used to stay behind on the other side, so it looked stretched and was laid flat when put down ("A body ended up 200 m away").
+- No more "Bomb has no price or value" warning every landing with Lategame Upgrades: its Bomb is a contract item, not gear, so it's simply left out.
+
 ## 0.1.4
 
 - **New setting: `ModelReplacerSuits`** (Looks, off by default). Bodies no longer wear suits that another mod turns into a different 3D model (ModelReplacementAPI), because a body is always the game's own body and showed only that suit's flat texture. Turn it on to allow them again.
