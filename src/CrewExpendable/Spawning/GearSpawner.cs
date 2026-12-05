@@ -33,6 +33,9 @@ namespace CrewExpendable
         /// gear), so the one that's placed has to be the one that was priced.</summary>
         internal static readonly Dictionary<string, Item> Chosen = new Dictionary<string, Item>();
 
+        /// <summary>Names already reported as not being gear (once per game, not every landing).</summary>
+        static readonly HashSet<string> NotGear = new HashSet<string>();
+
         /// <summary>Everything that can be found, with its price. If several have the same name, the first is used: the
         /// store's, then ones that do something when used, then ones with a price or value.</summary>
         static IEnumerable<(Item item, float price)> Found()
@@ -54,7 +57,13 @@ namespace CrewExpendable
                 float price = prices.TryGetValue(key, out var p) ? p : rnd.TryGetValue(i.itemName, out var r) && r > 0 ? r : i.creditsWorth > 0 ? i.creditsWorth
                     : (i.minValue + i.maxValue) / 2f * RoundManager.Instance.scrapValueMultiplier * 100f;
                 if (price <= 0f && missing.TryGetValue(key, out var m)) price = m;
-                if (price <= 0f) { Plugin.Log.LogWarning($"{i.itemName} has no price or value, so it can't be found. Add one to MissingPrices, like {i.itemName}=60"); continue; }
+                if (price <= 0f)
+                {
+                    // an ExtraItems name that here only matches something that isn't gear (Lategame Upgrades' Bomb is a contract's
+                    // bomb to defuse, not the throwable one ExtraItems means): it's simply not gear, so nothing needs pricing
+                    if (!UsedWhileCarried(i)) { if (NotGear.Add(key)) Plugin.Log.LogInfo($"{i.itemName}: the only item called that here can't be used and has no price or value, so it isn't gear and can't be found"); continue; }
+                    Plugin.Log.LogWarning($"{i.itemName} has no price or value, so it can't be found. Add one to MissingPrices, like {i.itemName}=60"); continue;
+                }
                 yield return (i, price);
             }
         }
@@ -70,14 +79,72 @@ namespace CrewExpendable
 
 #if DEBUG
         /// <summary>For the self-test: put one piece of gear here.</summary>
-        internal static bool TestGear(string name, Vector3 at) => SpawnGear(new System.Random(1), name, new Spot { At = at, Far = 0f });
+        internal static bool TestGear(string name, Vector3 at) => SpawnGear(new System.Random(1), name, Spots.Beside(new System.Random(1), at), 0f) != null;
 #endif
 
-        internal static bool SpawnGear(System.Random rng, string name, Spot s)
+        /// <summary>One body's letter and gear, to be put down once it has come to rest.</summary>
+        internal class ByBody { public CrewBody Body; public Spot Spot; public bool Note; public List<string> Gear = new List<string>(); }
+
+        /// <summary>Host: waits for the bodies to come to rest, then puts each one's letter and gear on the floor beside it, clear of
+        /// its arms and legs (put down earlier, a body could fall on top of them and hide them). Then tells done what was placed.</summary>
+        internal static IEnumerator PlaceBy(List<ByBody> waiting, System.Random rng, int landing, Action<List<string>, int> done)
+        {
+            Busy++;
+            try
+            {
+                // a body settles within about 6 seconds; one that's been picked up already won't
+                for (float t = 0f; t < 12f && waiting.Any(w => w.Body != null && !w.Body.Settled && !w.Body.isHeld); t += 0.25f)
+                    yield return new WaitForSeconds(0.25f);
+                if (landing != Spawner.Landing || StartOfRound.Instance == null || StartOfRound.Instance.inShipPhase) yield break; // gone already
+                var placed = new List<string>();
+                int notes = 0;
+                foreach (var w in waiting)
+                {
+                    try
+                    {
+                        bool resting = w.Body != null && w.Body.Settled && !w.Body.isHeld;
+                        var at = resting ? w.Body.transform.position : w.Spot.At; // a resting body's item is on the floor under its middle
+                        var parts = resting ? w.Body.PartPositions : new List<Vector3>();
+                        var taken = new List<Vector3>();
+                        if (w.Note)
+                        {
+                            var spot = Spots.Beside(rng, at, parts, taken);
+                            var note = CrewNote.Spawn(spot, w.Body, landing); notes++; taken.Add(spot);
+#if DEBUG
+                            if (note != null) PlacedBy.Add((w.Body, note));
+#endif
+                        }
+                        foreach (var name in w.Gear)
+                        {
+                            var spot = Spots.Beside(rng, at, parts, taken);
+                            var g = SpawnGear(rng, name, spot, w.Spot.Far);
+                            if (g == null) continue;
+                            placed.Add(name); taken.Add(spot);
+#if DEBUG
+                            PlacedBy.Add((w.Body, g));
+#endif
+                        }
+                    }
+                    catch (Exception e) { Plugin.Log.LogWarning($"Couldn't put a body's letter or gear beside it: {e.Message}"); }
+                }
+                done(placed, notes);
+            }
+            finally { Busy--; }
+        }
+
+#if DEBUG
+        /// <summary>For the tests: each letter and piece of gear put down by a body, with its body.</summary>
+        internal static readonly List<(CrewBody body, GrabbableObject item)> PlacedBy = new List<(CrewBody, GrabbableObject)>();
+#endif
+
+        /// <summary>How many PlaceBy are still waiting for bodies to rest.</summary>
+        internal static int Busy;
+
+        /// <summary>Host: puts one piece of gear here (it drops to the floor), with its value and charge. Null if it couldn't.</summary>
+        internal static GrabbableObject SpawnGear(System.Random rng, string name, Vector3 at, float far)
         {
             var c = Plugin.C;
-            if (!Chosen.TryGetValue(GearTable.Norm(name), out var item) || item == null || item.spawnPrefab == null) return false;
-            var at = Spots.Beside(rng, s.At);
+            if (!Chosen.TryGetValue(GearTable.Norm(name), out var item) || item == null || item.spawnPrefab == null) return null;
             try
             {
                 var go = Object.Instantiate(item.spawnPrefab, at + Vector3.up * 0.3f, Quaternion.identity, RoundManager.Instance.spawnedScrapContainer);
@@ -92,10 +159,10 @@ namespace CrewExpendable
                     Net.SendValue(g, value);
                 }
                 if (item.requiresBattery && CompanyRnDMod.HasCharge(item.itemName))
-                    StartOfRound.Instance.StartCoroutine(SetCharge(g, GearTable.Charge(rng, c.MaxCharge.Value, c.FarCharge.Value, s.Far)));
-                return true;
+                    StartOfRound.Instance.StartCoroutine(SetCharge(g, GearTable.Charge(rng, c.MaxCharge.Value, c.FarCharge.Value, far)));
+                return g;
             }
-            catch (Exception e) { Plugin.Log.LogWarning($"Couldn't place {name}: {e.Message}"); return false; }
+            catch (Exception e) { Plugin.Log.LogWarning($"Couldn't place {name}: {e.Message}"); return null; }
         }
 
 #if DEBUG

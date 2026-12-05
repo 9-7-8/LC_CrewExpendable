@@ -265,8 +265,15 @@ the raise count). On the host, waits 2 s, then `Spawner.Place()`:
    fire exits (straight-line distance in the mineshaft, where the elevator breaks the path). Spots too close to an
    entrance are dropped; the rest are weighted by the four `Weight*` settings and picked with `Spacing` between them.
 3. Each body: `CrewBody.Spawn` with a seed that also packs the chosen kind of body (top 4 bits); a letter by `Chance`;
-   gear by `GearTable.Pieces` and the ticket table. Scrap gear gets a value and is marked uncounted; battery gear gets its
-   charge one second after spawning (`SyncBatteryServerRpc`).
+   gear by `GearTable.Pieces` and the ticket table. The letter and gear are chosen now but put down later
+   (`GearSpawner.PlaceBy`): it waits (up to 12 s) for the bodies to fall and come to rest, then puts each piece on the floor
+   0.8-1.4 m from where the body lies (`Spots.Beside`: on the NavMesh or a floor below, the same floor, no wall in between),
+   at least 0.6 m from every one of the body's bones and 0.4 m from the other pieces. Before 0.1.5 they went down at the same
+   time as the body, which could then fall on top of them and hide them. Scrap gear gets a value and is marked uncounted;
+   battery gear gets its charge one second after spawning (`SyncBatteryServerRpc`). Gear is an ordinary networked item, so
+   every player's game gets it from the host when it's spawned.
+   An `ExtraItems` name that here only matches an item that can't be used and has no price or value (Lategame Upgrades' Bomb,
+   a contract bomb) isn't gear: it's left out with one info line per game, instead of a warning every landing.
 4. Remnants' bodies are placed or annotated according to `Parts` (see [Other mods](#other-mods)).
 
 The random generator is seeded from `StartOfRound.randomMapSeed`, never the game's own `System.Random`s, so the moon's
@@ -278,7 +285,9 @@ The host lets a new body fall as a ragdoll, then freezes it (kinematic rigidbodi
 7 floats per bone (local position and rotation inside the item). The look and pose go to everyone in a `Look` message.
 Clients ask (`Ask`) every 2 s until they have it, which also covers late joiners. Frozen bodies cannot jitter or end up
 differently on different machines. Carried, a body hangs limp from one bone (local only); dropped, it falls locally and
-the host sends the new resting pose. Only the seed is saved (`GetItemDataToSave`); the host recomputes the look from it
+the host sends the new resting pose. When the carrier goes through a door (the game moves player and item a long way at
+once), the whole limp body is moved with them; before 0.1.5 its other bones stayed behind, and the body "ended up" about
+200 m from its item when it was put down. Only the seed is saved (`GetItemDataToSave`); the host recomputes the look from it
 on load, so a body keeps its kind of death even if loaded on another moon.
 
 ### Letters and warnings

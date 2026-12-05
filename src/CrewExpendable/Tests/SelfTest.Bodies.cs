@@ -98,6 +98,20 @@ namespace CrewExpendable
             int aboard = RoundManager.Instance.scrapCollectedInLevel;
             p.SetItemInElevator(false, false, b);
             Check("totals: bringing a body aboard doesn't count as collecting scrap", () => aboard == collected && RoundManager.Instance.scrapCollectedInLevel == collected ? null : $"{collected} -> {aboard} -> {RoundManager.Instance.scrapCollectedInLevel}");
+            // through the main entrance and back, as a door moves you (the friends' 2026-12-04 game: a body carried out ended up 193 m away)
+            var inside = p.transform.position;
+            var outDoor = Object.FindObjectsOfType<EntranceTeleport>().FirstOrDefault(d => d.isEntranceToBuilding && d.entranceId == 0 && d.entrancePoint != null);
+            if (outDoor != null)
+            {
+                p.isInsideFactory = false; p.TeleportPlayer(outDoor.entrancePoint.position);
+                yield return new WaitForSecondsRealtime(2f);
+                float outside = Vector3.Distance(b.Middle, b.transform.position);
+                p.isInsideFactory = true; p.TeleportPlayer(inside);
+                yield return new WaitForSecondsRealtime(2f);
+                float back = Vector3.Distance(b.Middle, b.transform.position);
+                Check("a carried body comes along through a door, and back", () => outside < 1.5f && back < 1.5f ? null : $"{outside:0.0} m from your hands outside, {back:0.0} m back inside");
+            }
+            else Note("no main entrance found outside: the door check was skipped");
             p.DiscardHeldObject();
             yield return new WaitForSecondsRealtime(6f);
             cam.rotation = Quaternion.LookRotation(b.Middle - cam.position);

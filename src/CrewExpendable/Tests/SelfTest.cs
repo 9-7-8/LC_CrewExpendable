@@ -228,6 +228,19 @@ namespace CrewExpendable
             var gear = Object.FindObjectsOfType<GrabbableObject>().Where(g => !g.isInShipRoom && tableNames.Contains(g.itemProperties.itemName)
                 && bodies.Any(b => Vector3.Distance(b.transform.position, g.transform.position) < 4f)).ToList();
             Note("gear by the bodies: " + (gear.Count == 0 ? "none this time" : string.Join(", ", gear.Select(g => g.itemProperties.itemName + (g.itemProperties.requiresBattery ? $" ({g.insertedBattery?.charge:P0})" : "")))));
+            var put = GearSpawner.PlacedBy.Where(x => x.body != null && x.item != null && !x.item.isHeld && !x.body.isHeld).Select(x =>
+            {
+                var parts = x.body.PartPositions;
+                return (name: x.item.itemProperties.itemName, away: Spots.Flat(x.item.transform.position - x.body.transform.position),
+                    clear: parts.Count == 0 ? -1f : parts.Min(p => Spots.Flat(p - x.item.transform.position)), up: x.item.transform.position.y - x.body.transform.position.y);
+            }).ToList();
+            Note("letters and gear by bodies (away from the middle / clear of its parts / height, m): " + string.Join(", ", put.Select(p => $"{p.name} {p.away:0.00}/{p.clear:0.00}/{p.up:+0.00;-0.00}")));
+            Check("letters and gear: put down by their bodies once they've come to rest", () => put.Count > 0 && GearSpawner.Busy == 0 ? null : $"{put.Count} put down, {GearSpawner.Busy} still waiting");
+            Check("letters and gear: beside their body on its floor, not under it", () =>
+            {
+                var bad = put.Where(p => p.away < 0.5f || p.away > 2.1f || p.clear < 0.3f || Mathf.Abs(p.up) > 1f).Select(p => $"{p.name} {p.away:0.00}/{p.clear:0.00}/{p.up:+0.00}").ToList();
+                return bad.Count == 0 ? null : string.Join(", ", bad);
+            });
             Check("gear: battery never above the maximum", () =>
             {
                 var bad = gear.Where(g => g.itemProperties.requiresBattery && CompanyRnDMod.HasCharge(g.itemProperties.itemName) && (g.insertedBattery == null || g.insertedBattery.charge > Plugin.C.MaxCharge.Value + 0.011f)).Select(g => g.itemProperties.itemName).ToList();
