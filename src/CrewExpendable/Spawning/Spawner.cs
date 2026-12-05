@@ -17,11 +17,7 @@ namespace CrewExpendable
         {
             // after the interior, its scrap and its traps have been made
             [HarmonyPriority(Priority.Last)]
-            static void Postfix() { Landing++; Warnings.Promised = null; FamilyLetters.Sold = false; Raise.NewLanding(); if (Net.IsHost) StartOfRound.Instance.StartCoroutine(Run());
-#if DEBUG
-                StartOfRound.Instance.StartCoroutine(GearCheck.Log(Landing)); // every player's game: what's by each body
-#endif
-            }
+            static void Postfix() { Landing++; Warnings.Promised = null; FamilyLetters.Sold = false; Raise.NewLanding(); if (Net.IsHost) StartOfRound.Instance.StartCoroutine(Run()); }
         }
 
         static IEnumerator Run()
