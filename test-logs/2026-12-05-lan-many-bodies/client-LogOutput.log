@@ -1,0 +1,600 @@
+[Message:   BepInEx] BepInEx 5.4.23.5 - Lethal Company (4/5/2026 11:32:50 AM)
+[Info   :   BepInEx] Running under Unity v2022.3.62.7762112
+[Info   :   BepInEx] CLR runtime version: 4.0.30319.42000
+[Info   :   BepInEx] Supports SRE: True
+[Info   :   BepInEx] System platform: Bits64, Windows
+[Message:   BepInEx] Preloader started
+[Info   :   BepInEx] Loaded 1 patcher method from [BepInEx.Preloader 5.4.23.5]
+[Info   :   BepInEx] Loaded 1 patcher method from [0.com.github.MonoDetour.BepInEx.5 0.7.19.0]
+[Info   :   BepInEx] Loaded 1 patcher method from [BepInEx.MonoMod.HookGenPatcher 1.2.1.0]
+[Info   :   BepInEx] 3 patcher plugins loaded
+[Info   :HookGenPatcher] Previous MMHOOK location found. Using that location to save instead.
+[Info   :HookGenPatcher] Already ran for this version, reusing that file.
+[Info   :HookGenPatcher] Previous MMHOOK location found. Using that location to save instead.
+[Info   :HookGenPatcher] Already ran for this version, reusing that file.
+[Info   :HookGenPatcher] Previous MMHOOK location found. Using that location to save instead.
+[Info   :HookGenPatcher] Already ran for this version, reusing that file.
+[Info   :HookGenPatcher] Previous MMHOOK location found. Using that location to save instead.
+[Info   :HookGenPatcher] Already ran for this version, reusing that file.
+[Info   :HookGenPatcher] Previous MMHOOK location found. Using that location to save instead.
+[Info   :HookGenPatcher] Already ran for this version, reusing that file.
+[Info   :HookGenPatcher] Previous MMHOOK location found. Using that location to save instead.
+[Info   :HookGenPatcher] Already ran for this version, reusing that file.
+[Info   :   BepInEx] Patching [UnityEngine.CoreModule] with [BepInEx.Chainloader]
+[Message:   BepInEx] Preloader finished
+[Message:   BepInEx] Chainloader ready
+[Message:   BepInEx] Chainloader started
+[Info   :   BepInEx] 4 plugins to load
+[Info   :   BepInEx] Loading [LethalLib 1.2.0]
+[Info   : LethalLib] LethalLib loaded!!
+[Info   :   BepInEx] Loading [Modpack Builder smoke test 1.0.0]
+[Info   :   BepInEx] Loading [Blame Finder 0.1.1]
+[Info   :Blame Finder] Blame Finder 0.1.1 loaded. Report: BepInEx/BlameFinder-report.txt
+[Info   :   BepInEx] Loading [Crew Expendable 0.1.4]
+[Info   :Crew Expendable] Crew Expendable 0.1.4 loaded
+[Message:   BepInEx] Chainloader startup complete
+[Info   :Blame Finder] Indexed 4 plugins in 8 ms on the main thread.
+[Info   :Blame Finder] Missing method scan: 4 DLLs checked in 0.11 s on a background thread, 0 problem(s).
+[Info   : Unity Log] Saving changed settings
+[Warning: Unity Log] dxgi: swapchain SetFullscreenState failed (887a0022).
+[Warning: Unity Log] Failed to apply requested ExclusiveFullScreen resolution (800x600)...will try again
+[Info   : Unity Log] Facepunch transport is disabled.
+[Warning: Unity Log] Unable to apply requested ExclusiveFullScreen resolution again (800x600)...reverting to current display resolution: 1920x1080
+[Warning: Unity Log] Failed to change display to ExclusiveFullscreen...reverting to FullscreenWindow
+[Error  : Unity Log] NullReferenceException: Object reference not set to an instance of an object
+Stack trace:
+IngamePlayerSettings+<waitToLoadSettings>d__21.MoveNext () (at <aca1e98d6f844d3f85cd22b6f7be2f9b>:IL_0065)
+UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <c39a522eee05469b8171a6cfeb646c59>:IL_0026)
+
+[Warning:Blame Finder] NullReferenceException in IngamePlayerSettings.waitToLoadSettings (coroutine) (first seen starting up): no mod code in the stack (only the game, Unity or BepInEx). Full list: BepInEx/BlameFinder-report.txt
+[Info   : Unity Log] Returning week num: 155
+[Info   : Unity Log] week num: 155
+[Info   : Unity Log] Clicked allow remote connections
+[Info   : Unity Log] Game version: 81
+[Info   : Unity Log] Started a client
+[Info   : Unity Log] Displaying menu message
+[Info   : Unity Log] Enabling connection callbacks in StartOfRound
+[Info   : Unity Log] Began listening to SceneManager_OnLoadComplete1 on this client
+[Info   : LethalLib] Adding 0 unlockables to unlockables list
+[Info   : LethalLib] Adding 0 items to terminal
+[Info   : Unity Log] item awake: LightSwitchContainer; id: 11
+[Info   : Unity Log] placedPosition: (0.00, 0.00, 0.00)
+[Info   : Unity Log] item awake: Bunkbeds; id: 15
+[Info   : Unity Log] placedPosition: (0.00, 0.00, 0.00)
+[Info   : Unity Log] item awake: FileCabinet; id: 8
+[Info   : Unity Log] placedPosition: (0.00, 0.00, 0.00)
+[Info   : Unity Log] item awake: StorageCloset; id: 7
+[Info   : Unity Log] placedPosition: (0.00, 0.00, 0.00)
+[Info   : Unity Log] item awake: Terminal; id: 16
+[Info   : Unity Log] placedPosition: (0.00, 0.00, 0.00)
+[Info   :MB terminal check] before Terminal.Start: checked 155 keywords
+[Warning: Unity Log] damageTrigger is disabled! Netcode for GameObjects does not support spawning disabled NetworkBehaviours! The InteractTrigger component was skipped during spawn!
+[Info   : Unity Log] item awake: ChangableSuit(Clone); id: -1
+[Info   : Unity Log] Client connected callback in gamenetworkmanager
+[Info   : LethalLib] Found 0 prefabs to fix
+[Info   : Unity Log] 1107298560
+[Info   : Unity Log] 1107298560
+[Info   : Unity Log] planet mold states length: 13
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/HangarShip/LightSwitchContainer/PlacementCollider"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/HangarShip/Cube"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/HangarShip/AnimatedShipDoor/HangarDoorLeft (1)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/HangarShip/ShipBottomColliders/Cube (1)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/HangarShip/ControlDesk.001"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/HangarShip/ShipBottomColliders/Cube (3)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/HangarShip/ShipBottomColliders/Cube (7)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/HangarShip/StorageCloset/Cube.000/Cube"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/HangarShip/ShipBottomColliders/Cube (6)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/HangarShip/ShipBottomColliders/Cube (8)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/HangarShip/ShipBottomColliders/Cube (5)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/HangarShip/ShipBottomColliders/Cube (4)"
+[Info   : Unity Log] soumdmanager: True; False
+[Info   : Unity Log] soumdmanager: True; False
+[Info   : Unity Log] soumdmanager: True; False
+[Info   :MB terminal check] after Terminal.Start: checked 155 keywords
+[Info   : Unity Log] soumdmanager: True; False
+[Warning: Unity Log] [Dissonance:Recording] (15:21:58.823) CapturePipelineManager: Detected a frame skip, forcing capture pipeline reset (Delta Time:0.5166998)
+[Info   : Unity Log] soumdmanager: True; False
+[Info   : Unity Log] soumdmanager: True; False
+[Info   : Unity Log] NEW CLIENT JOINED THE SERVER!!; clientId: 1
+[Info   : Unity Log] adding value to ClientPlayerList at value of index 0: 0
+[Info   : Unity Log] adding value to ClientPlayerList at value of index 1: 1
+[Info   : Unity Log] Skipping at index 2
+[Info   : Unity Log] Skipping at index 3
+[Info   : Unity Log] ClientId already in ClientPlayerList!
+[Info   : Unity Log] clientplayerlist count for client: 2
+[Info   : Unity Log] level id: 0
+[Info   : Unity Log] Changing level
+[Info   : Unity Log] Item sales percentages #0: 0
+[Info   : Unity Log] Item sales percentages #1: 0
+[Info   : Unity Log] Item sales percentages #2: 0
+[Info   : Unity Log] Item sales percentages #3: 0
+[Info   : Unity Log] Item sales percentages #4: 0
+[Info   : Unity Log] Item sales percentages #5: 0
+[Info   : Unity Log] Item sales percentages #6: 0
+[Info   : Unity Log] Item sales percentages #7: 0
+[Info   : Unity Log] Item sales percentages #8: 0
+[Info   : Unity Log] Item sales percentages #9: 0
+[Info   : Unity Log] Item sales percentages #10: 0
+[Info   : Unity Log] Item sales percentages #11: 0
+[Info   : Unity Log] Item sales percentages #12: 0
+[Info   : Unity Log] Item sales percentages #13: 0
+[Info   : Unity Log] Item sales percentages #14: 0
+[Info   : Unity Log] Item sales percentages #15: 0
+[Info   : Unity Log] Weather chance: 0.4527435; 1
+[Info   : Unity Log] april 1 date: Wednesday, April 1, 2026
+[Info   : Unity Log] DateTime.Today: Saturday, December 5, 2026
+[Info   : Unity Log] New player: Player (1)
+[Info   : Unity Log] Connected players (joined clients) amount after connection: 1
+[Info   : Unity Log] Asking server to sync already-held objects. Our client id: 1
+[Info   : Unity Log] Taking control of player Player (1) and enabling camera!
+[Info   : Unity Log] Switch camera to 'MainCamera'
+[Info   : Unity Log] !!!! ENABLING CAMERA FOR PLAYER: Player (1)
+[Info   : Unity Log] !!!! connectedPlayersAmount: 1
+[Warning: Unity Log] [Dissonance:Recording] (15:21:59.124) CapturePipelineManager: Detected a frame skip, forcing capture pipeline reset (Delta Time:0.1833564)
+[Info   : Unity Log] Suits: 1
+[Info   : Unity Log] Suit #0: 0
+[Info   : Unity Log] pos: (-2.45, 2.75, -8.41); rot: (0.00, 90.00, 0.00)
+[Info   : Unity Log] syncing unlockables...
+[Info   : Unity Log] Index: 0 position: (10.14, 1.88, -13.13); (270.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 1 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 2 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 3 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 4 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 5 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 6 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 7 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Found existing object 3 with unlockable id 7: StorageCloset. Synced position: (0.00, 0.00, 0.00) with rotation (0.00, 0.00, 0.00).
+[Info   : Unity Log] Index: 8 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Found existing object 4 with unlockable id 8: FileCabinet. Synced position: (0.00, 0.00, 0.00) with rotation (0.00, 0.00, 0.00).
+[Info   : Unity Log] Index: 9 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 10 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 11 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Found existing object 2 with unlockable id 11: LightSwitchContainer. Synced position: (0.00, 0.00, 0.00) with rotation (0.00, 0.00, 0.00).
+[Info   : Unity Log] Index: 12 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 13 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 14 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 15 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Found existing object 0 with unlockable id 15: Bunkbeds. Synced position: (0.00, 0.00, 0.00) with rotation (0.00, 0.00, 0.00).
+[Info   : Unity Log] Index: 16 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Found existing object 1 with unlockable id 16: Terminal. Synced position: (0.00, 0.00, 0.00) with rotation (0.00, 0.00, 0.00).
+[Info   : Unity Log] Index: 17 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 18 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 19 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 20 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 21 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 22 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 23 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 24 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 25 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 26 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 27 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 28 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 29 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 30 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 31 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 32 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Index: 33 position: (0.00, 0.00, 0.00); (0.00, 0.00, 0.00)
+[Info   : Unity Log] Refreshing voice playback objects. Number of voice objects found: 1
+[Info   : Unity Log] Found a match for voice object #0 and player object #0
+[Info   : Unity Log] player voice chat audiosource: Player 1c3f3b66-3661-4213-8d05-50ff43d10a50 voice comms (UnityEngine.AudioSource); set audiomixer to VoicePlayer0 (UnityEngine.AudioMixerGroup) ; VoicePlayer0 (UnityEngine.AudioMixerGroup) ; 0
+[Info   : Unity Log] Skipping player #2 as they are not controlled or dead
+[Info   : Unity Log] Skipping player #3 as they are not controlled or dead
+[Info   : Unity Log] level id: 0
+[Info   : Unity Log] Changing level
+[Info   : Unity Log] Level id: 0
+[Info   : Unity Log] Current level null?: False
+[Info   : Unity Log] Current level planet name: 41 Experimentation
+[Info   : Unity Log] Loading scene
+[Info   : Unity Log] Scene that began loading: Level1Experimentation
+[Warning: Unity Log] One Static Lighting Sky component was already set for baking, only the latest one will be used.
+[Info   :MB terminal check] before Terminal.Start: checked 155 keywords
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/AlleyBeams/LargePipeSupportBeam (6)/Collision/Cube (47)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/ChainlinkFence (8)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/LargePipeSupportBeam (7)/Collision (1)/Cube (48)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/ChainlinkFence (3)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/LargePipeSupportBeam/Collision (6)/Cube (47)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (37)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (4)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/LargePipeSupportBeam (1)/Collision (5)/Cube (47)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (41)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/ChainlinkFence (6)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (11)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (59)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (55)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/AlleyBeams/LargePipeSupportBeam (4)/Collision (2)/Cube (48)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (56)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/AlleyBeams/LargePipeSupportBeam (5)/Collision (1)/Cube (48)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/LargePipeSupportBeam (3)/Collision (3)/Cube (48)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (27)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (57)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/LargePipeSupportBeam (2)/Collision (4)/Cube (47)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (35)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/LargePipeSupportBeam (4)/Collision (4)/Cube (47)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (34)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/LargePipeSupportBeam (7)/Collision (1)/Cube (47)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (26)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/AlleyBeams/LargePipeSupportBeam (4)/Collision (2)/Cube (47)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/ChainlinkFence (18)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (38)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (60)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (49)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (51)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/LargePipeSupportBeam (4)/Collision (4)/Cube (48)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/ChainlinkFence (15)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/AlleyBeams/LargePipeSupportBeam (6)/Collision/Cube (48)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/ChainlinkFence (5)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/LargePipeSupportBeam (2)/Collision (4)/Cube (48)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/ChainlinkFence (7)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (10)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (48)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/LargePipeSupportBeam (1)/Collision (5)/Cube (48)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/ChainlinkFence (17)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/LargePipeSupportBeam/Collision (6)/Cube (48)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (5)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (39)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/CatwalkStairsAlley/Collision/Cube (36)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/AlleyBeams/LargePipeSupportBeam (5)/Collision (1)/Cube (47)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/ChainlinkFence (9)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Environment/Map/ModelsIntroScene/LargePipeSupportBeam (3)/Collision (3)/Cube (47)"
+[Info   :MB terminal check] after Terminal.Start: checked 155 keywords
+[Info   : Unity Log] Roundmanager: Refreshed OutsideAINodes list!: 36
+[Info   : Unity Log] Roundmanager: Refreshed OutsideAINodes list!: 36
+[Info   : Unity Log] RANDOM MAP SEED - 15787727
+Client #1
+Moon: 41 Experimentation
+[Info   : Unity Log] Now listening to dungeon generator status.
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Props/LungDockingStation2/LungSocketMachine/BigSocket/Collisions/Cube (7)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Props/LungDockingStation/LungSocketMachine/BigSocket/Collisions/Cube (6)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Pipes/Pipe7 (1)/Cube (39)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Pipes/Pipe7 (1)/Cube (38)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Pipes/Pipe7 (1)/Cube (37)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Pipes/Pipe6 (1)/Cube (34)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Props/LungDockingStation/LungSocketMachine/BigSocket/Collisions/Cube (5)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Props/LungDockingStation/LungSocketMachine/BigSocket/Collisions/Cube (2)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Props/LungDockingStation/LungSocketMachine/BigSocket/Collisions/Cube (1)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Props/LungDockingStation/LungSocketMachine/BigSocket/Collisions/Cube (3)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Props/LungDockingStation/LungSocketMachine/BigSocket/Collisions/Cube"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Props/LungDockingStation/LungSocketMachine/BigSocket/Collisions/Cube (4)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Pipes/Pipe6 (1)/Cube (36)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Pipes/Pipe6 (1)/Cube (35)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Props/LungDockingStation/LungSocketMachine/BigSocket/Collisions/Cube (7)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Props/LungDockingStation2/LungSocketMachine/BigSocket/Collisions/Cube (6)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Props/LungDockingStation2/LungSocketMachine/BigSocket/Collisions/Cube"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Props/LungDockingStation2/LungSocketMachine/BigSocket/Collisions/Cube (4)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Props/LungDockingStation2/LungSocketMachine/BigSocket/Collisions/Cube (1)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Props/LungDockingStation2/LungSocketMachine/BigSocket/Collisions/Cube (3)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Props/LungDockingStation2/LungSocketMachine/BigSocket/Collisions/Cube (2)"
+[Warning: Unity Log] BoxCollider does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "Systems/LevelGeneration/LevelGenerationRoot/DoubleDoorRoom(Clone)/Props/LungDockingStation2/LungSocketMachine/BigSocket/Collisions/Cube (5)"
+[Info   : Unity Log] Dungeon has finished generating on this client after multiple frames
+[Warning: Unity Log] [Dissonance:Recording] (15:22:29.793) BasicMicrophoneCapture: Insufficient buffer space, requested 86880, clamped to 16383 (dropping 70497 samples)
+[Warning: Unity Log] [Dissonance:Recording] (15:22:29.858) BasePreprocessingPipeline: Lost 480 samples in the preprocessor (buffer full), injecting silence to compensate
+[Warning: Unity Log] [Dissonance:Recording] (15:22:29.929) BasePreprocessingPipeline: Lost 480 samples in the preprocessor (buffer full), injecting silence to compensate
+[Warning: Unity Log] [Dissonance:Recording] (15:22:30.050) BasePreprocessingPipeline: Lost 480 samples in the preprocessor (buffer full), injecting silence to compensate
+[Warning: Unity Log] [Dissonance:Recording] (15:22:30.105) CapturePipelineManager: Detected a frame skip, forcing capture pipeline reset (Delta Time:1.73353)
+[Warning: Unity Log] [Dissonance:Recording] (15:22:30.310) CapturePipelineManager: Detected a frame skip, forcing capture pipeline reset (Delta Time:0.3166875)
+[Info   : Unity Log] BigDoor(Clone) creating doorcode object in parent MapScreenUIWorldSpace (UnityEngine.RectTransform): DoorCodeUIObject(Clone)
+[Info   : Unity Log] BigDoor(Clone) creating doorcode object in parent MapScreenUIWorldSpace (UnityEngine.RectTransform): DoorCodeUIObject(Clone)
+[Info   : Unity Log] BigDoor(Clone) creating doorcode object in parent MapScreenUIWorldSpace (UnityEngine.RectTransform): DoorCodeUIObject(Clone)
+[Info   : Unity Log] BigDoor(Clone) creating doorcode object in parent MapScreenUIWorldSpace (UnityEngine.RectTransform): DoorCodeUIObject(Clone)
+[Info   : Unity Log] BigDoor(Clone) creating doorcode object in parent MapScreenUIWorldSpace (UnityEngine.RectTransform): DoorCodeUIObject(Clone)
+[Info   : Unity Log] BigDoor(Clone) creating doorcode object in parent MapScreenUIWorldSpace (UnityEngine.RectTransform): DoorCodeUIObject(Clone)
+[Info   : Unity Log] Setting door BigDoor(Clone) with code j6 to open
+[Info   : Unity Log] setting big door open for door BigDoor(Clone); True; True
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Info   : Unity Log] Setting door BigDoor(Clone) with code j6 to open
+[Info   : Unity Log] setting big door open for door BigDoor(Clone); True; True
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Info   : Unity Log] Setting door BigDoor(Clone) with code c2 to open
+[Info   : Unity Log] setting big door open for door BigDoor(Clone); True; True
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Info   : Unity Log] Current lobby is null. (Attempted to close lobby at game start)
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Info   : Unity Log] startofround: 0; 0
+[Info   : Unity Log] Turning lights on at start
+[Warning: Unity Log] Only custom filters can be played. Please add a custom filter or an audioclip to the audiosource (Target).
+[Info   : Unity Log] clientRPC scrap values length: 10
+[Info   :Crew Expendable] [GEARCHECK] client: 16 bodies, 25 other items on the floor
+[Info   :Crew Expendable] [GEARCHECK] client body #83 at (3.05, -219.61, 112.05), pose yes: nothing within 2.5 m
+[Info   :Crew Expendable] [GEARCHECK] client body #84 at (-18.62, -219.61, 112.84), pose yes: nothing within 2.5 m
+[Info   :Crew Expendable] [GEARCHECK] client body #85 at (-42.68, -225.86, 187.64), pose yes: nothing within 2.5 m
+[Info   :Crew Expendable] [GEARCHECK] client body #86 at (-22.10, -219.61, 129.34), pose yes: nothing within 2.5 m
+[Info   :Crew Expendable] [GEARCHECK] client body #87 at (-16.06, -219.61, 159.47), pose yes: nearest Letter #99 1.34 m; within 2.5 m: Letter #99 1.34 m (height +0.01, clear of its parts 0.63 m, shown yes)
+[Info   :Crew Expendable] [GEARCHECK] client body #88 at (-12.83, -219.61, 128.60), pose yes: nearest Lockpicker #100 0.82 m; within 2.5 m: Lockpicker #100 0.82 m (height +0.14, clear of its parts 0.60 m, shown yes)
+[Info   :Crew Expendable] [GEARCHECK] client body #89 at (-31.46, -219.61, 138.59), pose yes: nearest Lockpicker #102 1.01 m; within 2.5 m: Lockpicker #102 1.01 m (height +0.14, clear of its parts 0.80 m, shown yes), Letter #101 1.02 m (height +0.01, clear of its parts 0.64 m, shown yes)
+[Info   :Crew Expendable] [GEARCHECK] client body #90 at (-11.55, -219.10, 75.62), pose yes: nearest Letter #103 0.85 m; within 2.5 m: Letter #103 0.85 m (height +0.01, clear of its parts 0.64 m, shown yes)
+[Info   :Crew Expendable] [GEARCHECK] client body #91 at (-21.87, -219.61, 120.03), pose yes: nothing within 2.5 m
+[Info   :Crew Expendable] [GEARCHECK] client body #92 at (-9.15, -219.61, 122.82), pose yes: nearest Letter #104 1.27 m; within 2.5 m: Letter #104 1.27 m (height +0.01, clear of its parts 0.86 m, shown yes)
+[Info   :Crew Expendable] [GEARCHECK] client body #93 at (-41.50, -225.86, 193.86), pose yes: nothing within 2.5 m
+[Info   :Crew Expendable] [GEARCHECK] client body #94 at (19.81, -219.58, 142.02), pose yes: nothing within 2.5 m
+[Info   :Crew Expendable] [GEARCHECK] client body #95 at (2.81, -219.61, 179.49), pose yes: nothing within 2.5 m
+[Info   :Crew Expendable] [GEARCHECK] client body #96 at (-5.06, -219.61, 192.85), pose yes: nearest Lockpicker #108 1.05 m; within 2.5 m: Lockpicker #108 1.05 m (height +0.14, clear of its parts 0.69 m, shown yes), Letter #105 1.12 m (height +0.01, clear of its parts 0.76 m, shown yes), Walkie-talkie #106 1.22 m (height +0.10, clear of its parts 0.67 m, shown yes), Belt bag #107 1.39 m (height +0.10, clear of its parts 0.69 m, shown yes)
+[Info   :Crew Expendable] [GEARCHECK] client body #97 at (35.28, -219.61, 144.65), pose yes: nearest Zap gun #109 0.94 m; within 2.5 m: Zap gun #109 0.94 m (height +0.16, clear of its parts 0.75 m, shown yes)
+[Info   :Crew Expendable] [GEARCHECK] client body #98 at (8.81, -219.61, 71.67), pose yes: nearest Letter #110 1.28 m; within 2.5 m: Letter #110 1.28 m (height +0.01, clear of its parts 0.70 m, shown yes)
+[Info   : Unity Log] Picked up scrap Flask was not in the normal places; reparenting it now
+[Info   : Unity Log] Picked up scrap Flask is not in the elevator; parenting it to spawnedScrapContainer
+[Info   : Unity Log] playerHeldBy on grabbed object: Player (GameNetcodeStuff.PlayerControllerB)
+[Info   : Unity Log] clip index: 6; current planet: 41 Experimentation
+[Info   : Unity Log] Current ship ambience clips length: 12
+[Info   : Unity Log] clip index: 11; current planet: 41 Experimentation
+[Info   : Unity Log] Current ship ambience clips length: 12
+[Info   : Unity Log] clip index: 6; current planet: 41 Experimentation
+[Info   : Unity Log] Current ship ambience clips length: 12
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Warning: Unity Log] Audio source failed to initialize audio spatializer. An audio spatializer is specified in the audio project settings, but the associated plugin was not found or initialized properly. Please make sure that the selected spatializer is compatible with the target.
+[Info   : Unity Log] clip index: 1; current planet: 41 Experimentation
+[Info   : Unity Log] Current ship ambience clips length: 12
+[Info   : Unity Log] Interact trigger destroying! name: Trigger
+[Info   : Unity Log] Interact trigger destroying! name: KillTrigger
+[Info   : Unity Log] Interact trigger destroying! name: EntranceTeleportA
+[Info   : Unity Log] Interact trigger destroying! name: EntranceTeleportB
+[Info   : Unity Log] Interact trigger destroying! name: Cube
+[Info   : Unity Log] Interact trigger destroying! name: LadderTrigger
+[Info   : Unity Log] Interact trigger destroying! name: LadderTrigger
+[Info   : Unity Log] Interact trigger destroying! name: LadderTrigger
+[Info   : Unity Log] Interact trigger destroying! name: LadderTrigger
+[Info   : Unity Log] Interact trigger destroying! name: LadderTrigger
+[Info   : Unity Log] Interact trigger destroying! name: LadderTrigger
+[Info   : Unity Log] Interact trigger destroying! name: LadderTrigger
+[Info   : Unity Log] Interact trigger destroying! name: Cube
+[Info   : Unity Log] Interact trigger destroying! name: StoryLogCollectable
+[Info   : Unity Log] Interact trigger destroying! name: StoryLogCollectable (2)
+[Info   : Unity Log] Interact trigger destroying! name: Cube
+[Info   : Unity Log] Interact trigger destroying! name: Cube
+[Info   : Unity Log] Interact trigger destroying! name: Cube
+[Info   : Unity Log] Interact trigger destroying! name: Cube
+[Info   : Unity Log] Interact trigger destroying! name: Cube
+[Info   : Unity Log] Interact trigger destroying! name: Cube
+[Info   : Unity Log] Interact trigger destroying! name: BreakerSwitch1
+[Info   : Unity Log] Interact trigger destroying! name: BreakerSwitch2
+[Info   : Unity Log] Interact trigger destroying! name: BreakerSwitch3
+[Info   : Unity Log] Interact trigger destroying! name: BreakerSwitch4
+[Info   : Unity Log] Interact trigger destroying! name: BreakerSwitch5
+[Info   : Unity Log] Interact trigger destroying! name: PowerBoxDoor
+[Info   : Unity Log] Interact trigger destroying! name: Cube
+[Info   : Unity Log] Interact trigger destroying! name: EntranceTeleportB(Clone)
+[Info   : Unity Log] Interact trigger destroying! name: Cube
+[Info   : Unity Log] Interact trigger destroying! name: Cube
+[Info   : Unity Log] Interact trigger destroying! name: EntranceTeleportA(Clone)
+[Info   : Unity Log] Interact trigger destroying! name: Cube
+[Info   : Unity Log] Interact trigger destroying! name: KillTrigger
+[Info   : Unity Log] Interact trigger destroying! name: KillTrigger (1)
+[Info   : Unity Log] Interact trigger destroying! name: KillTrigger
+[Info   : Unity Log] Scrap collected: 23
+[Info   : Unity Log] Interact trigger destroying! name: InteractTrigger
+[Info   : Unity Log] clip index: 4; current planet: 41 Experimentation
+[Info   : Unity Log] Current ship ambience clips length: 12
+[Info   : Unity Log] clip index: 7; current planet: 41 Experimentation
+[Info   : Unity Log] Current ship ambience clips length: 12
+[Info   : Unity Log] XP gain before scaling to scrap returned: 10
+[Info   : Unity Log] 0.07165109
+[Info   : Unity Log] 0.07165109
+[Info   : Unity Log] Gained no XP
+[Info   : Unity Log] Reviving players A
+[Info   : Unity Log] Reviving players B
+[Info   : Unity Log] Reviving players F
+[Info   : Unity Log] Reviving players G
+[Info   : Unity Log] Reviving players A
+[Info   : Unity Log] Reviving players B
+[Info   : Unity Log] Reviving players F
+[Info   : Unity Log] Refreshing voice playback objects. Number of voice objects found: 1
+[Info   : Unity Log] Found a match for voice object #0 and player object #0
+[Info   : Unity Log] player voice chat audiosource: Player 1c3f3b66-3661-4213-8d05-50ff43d10a50 voice comms (UnityEngine.AudioSource); set audiomixer to VoicePlayer0 (UnityEngine.AudioMixerGroup) ; VoicePlayer0 (UnityEngine.AudioMixerGroup) ; 0
+[Info   : Unity Log] Skipping player #2 as they are not controlled or dead
+[Info   : Unity Log] Skipping player #3 as they are not controlled or dead
+[Info   : Unity Log] Reviving players G
+[Info   : Unity Log] Reviving players A
+[Info   : Unity Log] Reviving players A
+[Info   : Unity Log] Reviving players H
+[Info   : Unity Log] Weather chance: 0.3974735; 1
+[Info   : Unity Log] Disconnecting and setting networkobjects to destroy with owner
+[Info   : Unity Log] Shutting down and disconnecting from server. Is host?: False
+[Info   : Unity Log] Disconnect callback called
+[Info   : Unity Log] Is server: False; ishost: False; isConnectedClient: True
+[Info   : Unity Log] Interact trigger destroying! name: ChangableSuit(Clone)
+[Info   : Unity Log] Resetting unlockables list!
+[Info   : Unity Log] Scene manager is null
+[Info   : Unity Log] Terminal disabled, disabling ESC key listener
+[Info   : Unity Log] Interact trigger destroying! name: Cube
+[Info   : Unity Log] Interact trigger destroying! name: Cube
+[Info   : Unity Log] Interact trigger destroying! name: Cube
+[Info   : Unity Log] Interact trigger destroying! name: Cube (1)
+[Info   : Unity Log] Interact trigger destroying! name: Cube (2)
+[Info   : Unity Log] Interact trigger destroying! name: Cube (3)
+[Info   : Unity Log] Interact trigger destroying! name: LadderTrigger
+[Info   : Unity Log] Interact trigger destroying! name: LadderTrigger
+[Info   : Unity Log] Interact trigger destroying! name: LadderTrigger
+[Info   : Unity Log] Interact trigger destroying! name: TerminalScript
+[Info   : Unity Log] Interact trigger destroying! name: StartGameLever
+[Info   : Unity Log] Interact trigger destroying! name: Trigger
+[Info   : Unity Log] Interact trigger destroying! name: Cube
+[Info   : Unity Log] Interact trigger destroying! name: Cube (2)
+[Info   : Unity Log] Interact trigger destroying! name: Cube (2)
+[Info   : Unity Log] Interact trigger destroying! name: Cube (2)
+[Info   : Unity Log] Interact trigger destroying! name: Cube (3)
+[Info   : Unity Log] Interact trigger destroying! name: LightSwitch
+[Info   : Unity Log] Interact trigger destroying! name: KillTrigger
+[Info   : Unity Log] Interact trigger destroying! name: MagnetLever
+[Info   : Unity Log] DISABLING connection callbacks in round manager
+[Info   : Unity Log] Displaying menu notification: The server host disconnected.
+[Info   : Unity Log] Returning week num: 155
+[Info   : Unity Log] week num: 155
