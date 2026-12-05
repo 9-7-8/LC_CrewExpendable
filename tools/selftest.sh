@@ -29,6 +29,8 @@ dotnet build -c Debug -nologo -v q "$REPO/src/CrewExpendable" >/dev/null || { ec
 mkdir -p "$BASE/BepInEx/plugins/CrewExpendable"
 cp "$REPO/src/CrewExpendable/bin/Debug/netstandard2.1/CrewExpendable.dll" "$BASE/BepInEx/plugins/CrewExpendable/"
 PRELOADER="$(cygpath -w "$BASE/BepInEx/core/BepInEx.Preloader.dll")"
+# Blame Finder in every mod test (her rule, 2026-12-05); skipped with MB_NO_BLAME=1
+[ -f "$(dirname "$0")/../../blame-finder/tools/add-to-profile.sh" ] && sh "$(dirname "$0")/../../blame-finder/tools/add-to-profile.sh" "$BASE"
 echo "Starting Lethal Company ($PROFILE) for the self-test..."
 "$STEAM" -applaunch 1966720 --doorstop-enabled true --doorstop-target-assembly "$PRELOADER" --ce-selftest $EXTRA >/dev/null 2>&1 </dev/null &   # if this starts Steam itself, Steam must not hold our output open
 
