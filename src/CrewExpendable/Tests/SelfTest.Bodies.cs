@@ -110,6 +110,16 @@ namespace CrewExpendable
                 yield return new WaitForSecondsRealtime(2f);
                 float back = Vector3.Distance(b.Middle, b.transform.position);
                 Check("a carried body comes along through a door, and back", () => outside < 1.5f && back < 1.5f ? null : $"{outside:0.0} m from your hands outside, {back:0.0} m back inside");
+                // the same without the fix, to show the check above can fail (the body is then left behind, and laid flat when put down)
+                CrewBody.NoDoorFix = true;
+                p.isInsideFactory = false; p.TeleportPlayer(outDoor.entrancePoint.position);
+                yield return new WaitForSecondsRealtime(2f);
+                float without = Vector3.Distance(b.Middle, b.transform.position);
+                p.isInsideFactory = true; p.TeleportPlayer(inside);
+                yield return new WaitForSecondsRealtime(1f);
+                CrewBody.NoDoorFix = false;
+                Check("without the fix, the door check fails (the body is left behind)", () => without >= 1.5f ? null : $"only {without:0.0} m from your hands");
+                Note($"through the door: with the fix {outside:0.00} m, without it {without:0.0} m from your hands");
             }
             else Note("no main entrance found outside: the door check was skipped");
             p.DiscardHeldObject();
