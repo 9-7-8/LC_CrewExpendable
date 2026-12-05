@@ -1,0 +1,47 @@
+info      before_leaving.credits: host 60 | client 60
+info      before_leaving.enemies: host 0 | client 0
+SAME      before_leaving.item_names: host Belt bag x1, Body x16, Cash register x1, clipboard x1, Dust pan x1, Flask x2, Gift x1, Key x3, Large axle x2, Letter x6, Lockpicker x3, Metal sheet x3, Sticky note x1, Walkie-talkie x1, Zap gun x1 | client Belt bag x1, Body x16, Cash register x1, clipboard x1, Dust pan x1, Flask x2, Gift x1, Key x3, Large axle x2, Letter x6, Lockpicker x3, Metal sheet x3, Sticky note x1, Walkie-talkie x1, Zap gun x1
+SAME      before_leaving.items_total: host 43 | client 43
+SAME      before_leaving.moon: host 41 Experimentation | client 41 Experimentation
+SAME      before_leaving.players: host 2 | client 2
+SAME      before_leaving.scrap_in_ship: host 1 | client 1
+SAME      before_leaving.scrap_on_moon: host 25 | client 25
+SAME      before_leaving.scrap_on_moon_value: host 513 | client 513
+SAME      before_leaving.seed: host 15787727 | client 15787727
+info      collect.held_by_host: host True | client -
+info      collect.in_ship: host True | client -
+info      collect.item: host Flask | client -
+info      collect.scrap_in_ship_seen_by_client: host - | client Flask
+info      collect.value: host 23 | client -
+info      game_version: host 81 | client 81
+info      landed.credits: host 60 | client 60
+info      landed.enemies: host 0 | client 0
+SAME      landed.item_names: host Belt bag x1, Body x16, Cash register x1, clipboard x1, Dust pan x1, Flask x2, Gift x1, Key x3, Large axle x2, Letter x6, Lockpicker x3, Metal sheet x3, Sticky note x1, Walkie-talkie x1, Zap gun x1 | client Belt bag x1, Body x16, Cash register x1, clipboard x1, Dust pan x1, Flask x2, Gift x1, Key x3, Large axle x2, Letter x6, Lockpicker x3, Metal sheet x3, Sticky note x1, Walkie-talkie x1, Zap gun x1
+SAME      landed.items_total: host 43 | client 43
+SAME      landed.moon: host 41 Experimentation | client 41 Experimentation
+SAME      landed.players: host 2 | client 2
+SAME      landed.scrap_in_ship: host 0 | client 0
+SAME      landed.scrap_on_moon: host 26 | client 26
+SAME      landed.scrap_on_moon_value: host 536 | client 536
+SAME      landed.seed: host 15787727 | client 15787727
+info      orbit.unspawned_nested_network_objects: host  | client -
+info      orbit_end.credits: host 60 | client 60
+info      orbit_end.enemies: host 0 | client 0
+SAME      orbit_end.item_names: host clipboard x1, Flask x1, Sticky note x1 | client clipboard x1, Flask x1, Sticky note x1
+SAME      orbit_end.items_total: host 3 | client 3
+SAME      orbit_end.moon: host 41 Experimentation | client 41 Experimentation
+SAME      orbit_end.players: host 2 | client 2
+SAME      orbit_end.scrap_in_ship: host 1 | client 1
+SAME      orbit_end.scrap_on_moon: host 0 | client 0
+SAME      orbit_end.scrap_on_moon_value: host 0 | client 0
+SAME      orbit_end.seed: host 15787727 | client 15787727
+info      orbit_start.credits: host 60 | client 60
+info      orbit_start.enemies: host 0 | client 0
+SAME      orbit_start.item_names: host clipboard x1, Sticky note x1 | client clipboard x1, Sticky note x1
+SAME      orbit_start.items_total: host 2 | client 2
+SAME      orbit_start.moon: host 41 Experimentation | client 41 Experimentation
+SAME      orbit_start.players: host 2 | client 2
+SAME      orbit_start.scrap_in_ship: host 0 | client 0
+SAME      orbit_start.scrap_on_moon: host 0 | client 0
+SAME      orbit_start.scrap_on_moon_value: host 0 | client 0
+SAME      orbit_start.seed: host 80512535 | client 80512535
