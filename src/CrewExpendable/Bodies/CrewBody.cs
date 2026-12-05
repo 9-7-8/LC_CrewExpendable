@@ -167,7 +167,11 @@ namespace CrewExpendable
                 // carried through a door (the game moves the player and the item a long way at once): the rest of the body comes
                 // too, or its parts would stay behind, stretched across the gap
                 var jump = transform.position - holdBy.transform.position;
-                if (jump.sqrMagnitude > 9f)
+                if (jump.sqrMagnitude > 9f
+#if DEBUG
+                    && !NoDoorFix
+#endif
+                    )
                 {
                     model.transform.position += jump;
                     foreach (var r in model.GetComponentsInChildren<Rigidbody>(true)) if (!r.isKinematic) r.velocity = r.angularVelocity = Vector3.zero;
@@ -272,6 +276,9 @@ namespace CrewExpendable
         internal bool Settled => Look?.Pose != null && model != null && !limp && !dropping;
 
 #if DEBUG
+        /// <summary>For the self-test: switch off bringing the body along through doors, to show its check can fail.</summary>
+        internal static bool NoDoorFix;
+
         /// <summary>For the self-test: is it hanging from your hands?</summary>
         internal bool HangingLimp => limp && holdBy != null && holdBy.isKinematic && parts.Any(p => p != null && p != holdBy.transform && !p.GetComponent<Rigidbody>().isKinematic);
 #endif
