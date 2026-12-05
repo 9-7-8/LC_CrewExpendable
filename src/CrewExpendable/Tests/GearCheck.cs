@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using HarmonyLib;
 using Unity.Netcode;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -11,10 +12,16 @@ namespace CrewExpendable
     /// letter and gear it put by which body.</summary>
     internal static class GearCheck
     {
+        static int landings;
+
+        // the interior is finished on every player's game (GeneratedFloorPostProcessing, where bodies are placed, is the host's only)
+        [HarmonyPatch(typeof(RoundManager), "FinishGeneratingLevel")]
+        static class Landed { static void Postfix() { landings++; StartOfRound.Instance.StartCoroutine(Log(landings)); } }
+
         internal static IEnumerator Log(int landing)
         {
-            yield return new WaitForSeconds(30f);
-            if (landing != Spawner.Landing || StartOfRound.Instance == null || StartOfRound.Instance.inShipPhase) yield break;
+            yield return new WaitForSeconds(40f);
+            if (landing != landings || StartOfRound.Instance == null || StartOfRound.Instance.inShipPhase) yield break;
             var side = NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer ? "host" : "client";
             var items = Object.FindObjectsOfType<GrabbableObject>().Where(g => g != null && !(g is CrewBody) && !g.isHeld && !g.isInShipRoom).ToList();
             var bodies = Object.FindObjectsOfType<CrewBody>().Where(b => b != null && !b.isHeld && !b.isInShipRoom).OrderBy(b => b.NetworkObjectId).ToList();
