@@ -85,11 +85,20 @@ namespace CrewExpendable
             yield return Grab(b);
             Check("a body can be picked up", () => p.currentlyHeldObjectServer == b ? null : $"holding {p.currentlyHeldObjectServer?.itemProperties?.itemName ?? "nothing"}");
             if (p.currentlyHeldObjectServer != b) yield break;
+            // carry it to the open floor just inside the main entrance, so the checks below don't depend on where the body
+            // happened to lie (on 2026-12-06 one lay by a pit and a wall, and hung snagged on them, 1.3 m from the hands)
+            var inDoor = Object.FindObjectsOfType<EntranceTeleport>().FirstOrDefault(d => !d.isEntranceToBuilding && d.entranceId == 0 && d.entrancePoint != null);
+            if (inDoor != null) { p.isInsideFactory = true; p.TeleportPlayer(inDoor.entrancePoint.position); }
+            else Note("no main entrance found inside: the body is checked where it lay");
             yield return new WaitForSecondsRealtime(2f);
             Note($"held: its middle is {Vector3.Distance(b.Middle, cam.position):0.00} m from your eyes, {cam.InverseTransformPoint(b.Middle):F2} in view (right, up, ahead)");
             Check("a carried body hangs limp", () => b.HangingLimp ? null : "it's stiff");
             Check("a carried body stays in your hands", () => Vector3.Distance(b.Middle, b.transform.position) < 1f ? null : $"{Vector3.Distance(b.Middle, b.transform.position):0.0} m away");
-            p.allHelmetLights[0].enabled = true; // to see by
+            // a light of our own to see by: turning on the player's helmet light with no flashlight in the pocket makes the
+            // game's PlayerControllerB.LateUpdate throw every frame (it reads the pocketed flashlight's battery)
+            var lightGo = Object.Instantiate(p.allHelmetLights[0].gameObject, cam, false);
+            lightGo.transform.localPosition = Vector3.zero; lightGo.transform.localRotation = Quaternion.identity; lightGo.SetActive(true);
+            lightGo.GetComponent<Light>().enabled = true;
             yield return new WaitForSecondsRealtime(0.5f);
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, "held-first-person.png"));
             yield return new WaitForSecondsRealtime(1f);
@@ -127,7 +136,7 @@ namespace CrewExpendable
             cam.rotation = Quaternion.LookRotation(b.Middle - cam.position);
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, "put-down.png"));
             yield return new WaitForSecondsRealtime(1f);
-            p.allHelmetLights[0].enabled = false;
+            Object.Destroy(lightGo);
             Check("a body that's been put down settles and freezes", () => b.HangingLimp || b.GetComponentsInChildren<Rigidbody>().Length == 0 || b.GetComponentsInChildren<Rigidbody>().Any(r => !r.isKinematic) ? "still moving, or not with its item" : null);
             Check("a body can be put down, and stays with what you pick up", () =>
             {
