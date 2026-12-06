@@ -80,9 +80,14 @@ namespace CrewExpendable
                 && nodes.Any(n => (n - g.transform.position).sqrMagnitude < 900f)).ToList();
         }
 
+        /// <summary>The apparatus (LungProp), or a modded one named like it.</summary>
+        internal static bool IsApparatus(GrabbableObject g) =>
+            g is LungProp || (g.itemProperties.itemName ?? "").IndexOf("apparatus", System.StringComparison.OrdinalIgnoreCase) >= 0;
+
         static string ScrapHint()
         {
-            var best = Inside().OrderByDescending(g => g.scrapValue).FirstOrDefault();
+            // the apparatus is nearly always the most valuable, and everyone knows where it is: skip it and any modded copy (the user, 2026-12-05)
+            var best = Inside().Where(g => !IsApparatus(g)).OrderByDescending(g => g.scrapValue).FirstOrDefault();
             if (best == null) return null;
             var door = Object.FindObjectsOfType<EntranceTeleport>().FirstOrDefault(d => d != null && !d.isEntranceToBuilding && d.entranceId == 0);
             if (door == null) return null;
