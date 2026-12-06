@@ -27,7 +27,7 @@ game method it patches, and how it has been tested.
 | Feature | Summary |
 |---|---|
 | **Bodies** | Up to `MaxBodies` (16) per moon, scaled by the interior's walkable floor area and the moon's risk level. Each is a networked scrap item (`CrewBody`, a `PhysicsProp`) built from a copy of the game's player ragdoll **without** `DeadBodyInfo`, so the game never treats it as a real player's body. Any suit (locked or not, modded suits too), Suit Tailor designs, MoreCompany cosmetics, flies (the game's own `RandomFlyParticle` prefabs) and a cause of death (the game's own ragdoll variants, weighted by the moon's monsters). Worth `MinValue`-`MaxValue` ($5-20). |
-| **Gear** | 0 to 4 items by each body, drawn from a ticket table: every store item that does something when used, plus `ExtraItems`, plus Company R&D's carried gear. Tickets = `floor(TicketScale / price)`, minimum 1. More gear further from the main entrance; batteries get at most `MaxCharge` (20%), less further in. |
+| **Gear** | 1 to 4 items by each body by default (50% one, 30% two, 15% three, 5% four; each chance can be changed, and a body gets none only if the four leave room for it or the table runs out), drawn from a ticket table: every store item that does something when used, plus `ExtraItems`, plus Company R&D's carried gear. Tickets = `floor(TicketScale / price)`, minimum 1. `DistanceBonus` (off by default) can give more gear further from the main entrance; batteries get at most `MaxCharge` (20%), less further in. |
 | **Bodies and gear are uncounted** | Not in the moon's scrap list, its random numbers or its totals: the day's "scrap found" and "collected" numbers (which drive extra spawns and the grade) leave them out. |
 | **Found letters** | A `CrewNote` item by `Chance` (50%) of bodies. Text is written when first read: either the location of the most valuable scrap still inside (never the apparatus) (relative to the main entrance) or a warning about a dangerous monster that will come in, plus optional lore. Read letters are saved per save file and listed on the terminal (`LETTERS`, `LETTERS <n>`). |
 | **True warnings** | A warning names a monster already waiting in a vent, or "promises" one: the next indoor monster the game picks for a vent is forced to that type, within the game's own limits (power level, max count, rush days). No monsters are added. |
@@ -100,11 +100,11 @@ in `Config/Cfg.cs` (`Cfg`), 74 fixed settings.
 
 | Key | Type | Default | Range | Description (from the code) |
 |---|---|---|---|---|
-| `ChanceOfOne` | float | `0.25` | 0 to 1 | The chance a body has 1 piece of gear, at a middling distance. Whatever is left over is the chance of none. |
-| `ChanceOfTwo` | float | `0.125` | 0 to 1 | The chance of 2. |
-| `ChanceOfThree` | float | `0.0625` | 0 to 1 | The chance of 3. |
-| `ChanceOfFour` | float | `0.03125` | 0 to 1 | The chance of 4. |
-| `DistanceBonus` | float | `0.5` | 0 to 1 | How much distance from the main entrance changes those chances. 0.5 = half at the entrance, 1.5x at the furthest point. 0 = no change. |
+| `ChanceOfOne` | float | `0.5` | 0 to 1 | The chance a body has exactly 1 piece of gear (at a middling distance, if DistanceBonus is on). The four chances are separate shares; whatever the four leave over is the chance of none. The defaults add up to 1, so every body has gear. |
+| `ChanceOfTwo` | float | `0.3` | 0 to 1 | The chance of 2. |
+| `ChanceOfThree` | float | `0.15` | 0 to 1 | The chance of 3. |
+| `ChanceOfFour` | float | `0.05` | 0 to 1 | The chance of 4. |
+| `DistanceBonus` | float | `0` | 0 to 1 | How much distance from the main entrance changes those chances. 0 (default) = no change. 0.5 = half at the entrance, 1.5x at the furthest point (never more than certain in total). |
 | `TicketScale` | float | `1000` | 1 to 1000000 | Each item gets TicketScale / price tickets in the draw, rounded down, and at least 1. Higher keeps the most expensive items further apart; lower gives all expensive items the same 1 ticket. |
 | `MaxCopies` | int | `0` | 0 to 100 | The most of any one item on a moon (from this mod). 0 = no limit. |
 | `MaxCharge` | float | `0.2` | 0 to 1 | The most battery charge found gear can have (0.2 = 20%). |

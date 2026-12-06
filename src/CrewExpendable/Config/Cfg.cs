@@ -73,11 +73,11 @@ namespace CrewExpendable
             HeavyFliesChance = F(L, "HeavyFliesChance", 0.35f, 0f, 1f, "The chance that a body with flies has a lot of them.");
 
             const string G = "Gear";
-            One = F(G, "ChanceOfOne", 0.25f, 0f, 1f, "The chance a body has 1 piece of gear, at a middling distance. Whatever is left over is the chance of none.");
-            Two = F(G, "ChanceOfTwo", 0.125f, 0f, 1f, "The chance of 2.");
-            Three = F(G, "ChanceOfThree", 0.0625f, 0f, 1f, "The chance of 3.");
-            Four = F(G, "ChanceOfFour", 0.03125f, 0f, 1f, "The chance of 4.");
-            FarBonus = F(G, "DistanceBonus", 0.5f, 0f, 1f, "How much distance from the main entrance changes those chances. 0.5 = half at the entrance, 1.5x at the furthest point. 0 = no change.");
+            One = F(G, "ChanceOfOne", 0.5f, 0f, 1f, "The chance a body has exactly 1 piece of gear (at a middling distance, if DistanceBonus is on). The four chances are separate shares; whatever the four leave over is the chance of none. The defaults add up to 1, so every body has gear.");
+            Two = F(G, "ChanceOfTwo", 0.3f, 0f, 1f, "The chance of 2.");
+            Three = F(G, "ChanceOfThree", 0.15f, 0f, 1f, "The chance of 3.");
+            Four = F(G, "ChanceOfFour", 0.05f, 0f, 1f, "The chance of 4.");
+            FarBonus = F(G, "DistanceBonus", 0f, 0f, 1f, "How much distance from the main entrance changes those chances. 0 (default) = no change. 0.5 = half at the entrance, 1.5x at the furthest point (never more than certain in total).");
             TicketScale = F(G, "TicketScale", 1000f, 1f, 1000000f, "Each item gets TicketScale / price tickets in the draw, rounded down, and at least 1. Higher keeps the most expensive items further apart; lower gives all expensive items the same 1 ticket.");
             MaxCopies = I(G, "MaxCopies", 0, 0, 100, "The most of any one item on a moon (from this mod). 0 = no limit.");
             MaxCharge = F(G, "MaxCharge", 0.2f, 0f, 1f, "The most battery charge found gear can have (0.2 = 20%).");

@@ -13,7 +13,7 @@
 ## Why it makes runs more fun
 
 - **Was that your crewmate?** Bodies can wear **any suit in the game**, locked or not, so the shape on the floor ahead might be your friend... or a stranger who got here first. Some are fresh, some already have flies, and how they died can hint at what lives in the building.
-- **Scavenge what they left.** Up to 4 pieces of gear lie by each body: flashlights, walkie-talkies, shovels, and on a lucky day a shotgun or a jetpack. Batteries are nearly dead (20% at most), and the deeper you go, the more gear you'll find and the less charge it has.
+- **Scavenge what they left.** 1 to 4 pieces of gear lie by every body: flashlights, walkie-talkies, shovels, and on a lucky day a shotgun or a jetpack. Batteries are nearly dead (20% at most), and the deeper you go, the less charge it has.
 - **Letters that help you survive.** Half the bodies have a letter nearby. It either points you to the **most valuable scrap** in the building, or warns you about a **dangerous monster that hasn't come out yet**. The warnings are honest: that monster is already in a vent or is the next one coming inside. Read letters are saved on the ship's terminal (type `LETTERS`).
 - **Bring them home.** Carry a body back to the ship and sell it to the Company. After the receipt, their husband, daughter, brother or friend writes to thank you.
 - **Don't leave them near a mimic.** A Masked that finds a body can **raise it**, even inside your ship while it's landed. You have a few seconds to grab the body, or kill or stun the mimic.

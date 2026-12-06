@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
+- **Every body has gear now (new defaults).** Bodies used to have nothing beside them about half the time. The new defaults are 50% one piece, 30% two, 15% three and 5% four (`ChanceOfOne` 0.5, `ChanceOfTwo` 0.3, `ChanceOfThree` 0.15, `ChanceOfFour` 0.05), and `DistanceBonus` is 0, so how much gear a body has no longer depends on how far it is from the main entrance. **If you already have a settings file, it keeps your old values:** delete those five lines in the Gear section (or the whole file) to get the new ones.
+- **Letters no longer point you to the apparatus.** The "best thing in here" hint used to be the apparatus most of the time, which every player already knows about. It now skips the apparatus, including modded ones (anything named "Apparatice" too), and names the most valuable other scrap.
 - **Fix: gear and letters are easy to find next to their body.** They used to go down at the same moment as the body, which could then fall on top of them and hide them. Now they wait until the body has come to rest and are put on the floor beside it, clear of its arms and legs.
 - **Fix: a body carried through a door comes along whole.** Its limbs used to stay behind on the other side, so it looked stretched and was laid flat when put down ("A body ended up 200 m away").
 - No more "Bomb has no price or value" warning every landing with Lategame Upgrades: its Bomb is a contract item, not gear, so it's simply left out.
