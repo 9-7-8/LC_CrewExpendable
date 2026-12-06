@@ -80,9 +80,14 @@ namespace CrewExpendable
                 && nodes.Any(n => (n - g.transform.position).sqrMagnitude < 900f)).ToList();
         }
 
-        /// <summary>The apparatus (LungProp), or a modded one named like it.</summary>
-        internal static bool IsApparatus(GrabbableObject g) =>
-            g is LungProp || (g.itemProperties.itemName ?? "").IndexOf("apparatus", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        /// <summary>The apparatus (LungProp), or a modded one named like it ("Apparatus", or "Apparatice" as some mods call it).</summary>
+        internal static bool IsApparatus(GrabbableObject g)
+        {
+            if (g is LungProp) return true;
+            var name = g.itemProperties != null ? g.itemProperties.itemName ?? "" : "";
+            return name.IndexOf("apparatus", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || name.IndexOf("apparatice", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        }
 
         static string ScrapHint()
         {
