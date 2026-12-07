@@ -1,0 +1,13 @@
+DONE 2026-12-07 05:41:26  side=client  passed=7 failed=2
+NOTE  client: 10 letters on 41 Experimentation, ids 313,316,321,323,327,330,332,335,337,341
+PASS  client: at least two letters
+PASS  client: every letter can be seen (drawn, paper material, scan node)
+PASS  client: the host's letter is on my terminal (LETTERS lists it, LETTERS 1 shows it)
+NOTE  client terminal: LETTERS /  / Type LETTERS and a number to read one. /  / 1. 41 Experimentation, day 0 /    a spider's coming, as big as a... /  / 
+PASS  client: picked up a letter
+PASS  client: reading it shows its words
+NOTE  client read: a spider's coming, as big as a table. check the doorways for webs before you walk through.
+FAIL  client: it's saved on my terminal as letter 2  (1 letters)
+PASS  client: using it again puts it away
+PASS  client: no "Only the server can reparent" errors on this side
+FAIL  client: LETTERS lists both  (LETTERS /  / Type LETTERS and a number to read one. /  / 1. 41 Experimentation, day 0 /    a spider's coming, as big as a... /  / )

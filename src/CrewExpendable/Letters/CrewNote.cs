@@ -23,6 +23,10 @@ namespace CrewExpendable
         public static void Register()
         {
             var prefab = LethalLib.Modules.NetworkPrefabs.CreateNetworkPrefab("CrewExpendable_Note");
+            // like the game's own items: the game parents items itself on every player's game (ship, scrap container), so
+            // Netcode must not sync parents. Left on, a player's game refused the game's reparenting when they picked one up
+            // ("Only the server can reparent NetworkObjects", 5ej LAN run 2026-12-07)
+            prefab.GetComponent<Unity.Netcode.NetworkObject>().AutoObjectParentSync = false;
             int props = LayerMask.NameToLayer("Props"); if (props >= 0) prefab.layer = props;
             prefab.tag = "PhysicsProp";
             var box = prefab.AddComponent<BoxCollider>();

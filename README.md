@@ -342,7 +342,9 @@ All traffic is Netcode for GameObjects **named messages** (`CustomMessagingManag
 
 The game's `SyncScrapValuesClientRpc` is deliberately **not** used for found gear: it resets the moon's scrap totals.
 Bodies and letters are ordinary networked items otherwise (LethalLib network prefabs), so spawning, carrying and despawning
-use the game's own sync.
+use the game's own sync. Like the game's own items, their `NetworkObject` has `AutoObjectParentSync` off (since 0.2.1): the game
+parents items itself on every player's game (`GrabObjectClientRpc` moves a picked-up item under `spawnedScrapContainer` or the
+ship), and with parent sync on, Netcode refused that on clients with "Only the server can reparent NetworkObjects".
 
 **Host-only:** placing everything, choosing looks, letter text, promises, raising, sale detection, saving the letter log.
 **Everyone:** building models from the look, uncounting, showing letters, applying a raised look.
@@ -516,7 +518,7 @@ exceptions.
 | 2026-12-06 | 0.2.0 | Modpack Builder's Core essentials (MoreCompany, LethalLib, ReservedItemSlotCore, ReservedFlashlightSlot, InputUtils, LethalLevelLoader, Lategame Upgrades, HookGenPatcher, LethalConfig, FixPluginTypesSerialization, Coroner, MonoDetour, CSync, Interactive Terminal API, Modpack Harmonizer 0.1.11), Suit Tailor 0.4.0, Blame Finder; Experimentation | Self-test 79/79 after fixing two test faults (first run 77/79, see the full table), and a two-client LAN smoke test with the release build: 0 differences, no errors from Crew Expendable |
 
 <details>
-<summary>Every test run (31), copied from TESTING.md</summary>
+<summary>Every test run (35), copied from TESTING.md</summary>
 
 | Date | Mod version | Game | Players | Other mods installed | What was done | Result |
 |---|---|---|---|---|---|---|
@@ -551,6 +553,10 @@ exceptions.
 | 2026-12-06 | 0.2.0 | v81 | 1 | Modpack Builder's Core essentials (MoreCompany, LethalLib, ReservedItemSlotCore, ReservedFlashlightSlot, InputUtils, LethalLevelLoader, Lategame Upgrades, HookGenPatcher, LethalConfig, FixPluginTypesSerialization, Coroner, MonoDetour, CSync, Interactive Terminal API, Modpack Harmonizer 0.1.11), Suit Tailor 0.4.0, Blame Finder | Self-test on Experimentation | 77/79: both carrying checks failed, and the game's `PlayerControllerB.LateUpdate` threw 938 times. Both came from the test: the body lay by a pit and a wall and snagged on them, and the test turned on the helmet light with no flashlight in the pocket (the game then reads a missing flashlight's battery every frame). Test fixed |
 | 2026-12-06 | 0.2.0 | v81 | 1 | Same as above | Self-test, the held body checked on open floor, the test's own light | 79/79, 0 `LateUpdate` errors; Blame Finder: 1 error (LethalLevelLoader at startup) |
 | 2026-12-06 | 0.2.0 (release build) | v81 | 2 (two copies on one PC, LAN, automated) | Same as above | Two-client LAN smoke test: land, collect scrap, client dies, take off | Pass, 0 host/client differences, 5 bodies on both sides. Blame Finder: none from Crew Expendable (LethalLevelLoader at startup; the game's settings loader; the two copies sharing one save file; the game's own body of the dead client) |
+| 2026-12-07 | 0.2.0 code + two-player letters check | v81 | 2 (two copies on one PC, LAN, automated) | Core essentials, Modpack Harmonizer 0.1.18, Blame Finder; Found letters `Chance` 1 so every body leaves one | `--ce-mp-notes` on Experimentation: both sides check they see the same letters; the host reads one, the client reads another; both check `LETTERS` (test-logs/2026-12-07-lan-notes-run1) | Host 9/9, client 8/8: both saw the same 10 letters, each player's letter showed on both terminals. The client's log had 2 "Only the server can reparent NetworkObjects" errors, one per letter picked up (fixed in 0.2.1) |
+| 2026-12-07 | 0.2.1 build | v81 | 2 (two copies on one PC, LAN, automated) | Same as above | The same, with the fix and a live count of reparent errors (test-logs/2026-12-07-lan-notes-run2) | Host 7/10, client 7/9: the two letters read said exactly the same (two warnings about the same spider), so the terminal kept them once, as designed. The test now reads on to another letter in that case. 0 reparent errors |
+| 2026-12-07 | 0.2.1 build | v81 | 2 (two copies on one PC, LAN, automated) | Same as above | The same, with the test fix (test-logs/2026-12-07-lan-notes-run3) | Pass: host 10/10, client 9/9, 0 reparent errors, 0 host/client differences; Blame Finder: none from Crew Expendable |
+| 2026-12-07 | 0.2.1 build | v81 | 1 | Core essentials, Modpack Harmonizer 0.1.18, Blame Finder | Self-test on Experimentation (test-logs/2026-12-07-selftest-core-0.2.1) | 71/72: the one failure is the plain-profile check "works without MoreCompany and Suit Tailor" (MoreCompany is one of the Core essentials). Blame Finder: 1 error (LethalLevelLoader at startup) |
 
 </details>
 

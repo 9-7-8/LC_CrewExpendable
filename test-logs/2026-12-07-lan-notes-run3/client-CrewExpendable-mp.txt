@@ -1,0 +1,13 @@
+DONE 2026-12-07 05:46:53  side=client  passed=9 failed=0
+NOTE  client: 4 letters on 41 Experimentation, ids 303,306,308,310
+PASS  client: at least two letters
+PASS  client: every letter can be seen (drawn, paper material, scan node)
+PASS  client: the host's letter is on my terminal (LETTERS lists it, LETTERS 1 shows it)
+NOTE  client terminal: LETTERS /  / Type LETTERS and a number to read one. /  / 1. 41 Experimentation, day 0 /    clause 937: anything nobody cl... /  / 
+PASS  client: picked up a letter
+PASS  client: reading it shows its words
+NOTE  client read: look up. they're not on the ceiling yet, but they will be, and they drop on your head. /  / you get fined for losing a body. so some crews don't lose them. / they find somewhere on the ship to put them.
+PASS  client: it's saved on my terminal as letter 2
+PASS  client: using it again puts it away
+PASS  client: no "Only the server can reparent" errors on this side
+PASS  client: LETTERS lists both

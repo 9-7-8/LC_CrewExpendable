@@ -16,7 +16,7 @@ namespace CrewExpendable
     [BepInDependency("nine78.companyrnd", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.crewexpendable", Name = "Crew Expendable", Version = "0.2.0";
+        public const string Guid = "nine78.crewexpendable", Name = "Crew Expendable", Version = "0.2.1";
         internal static ManualLogSource Log;
         internal static Cfg C;
 
@@ -34,7 +34,9 @@ namespace CrewExpendable
             var runner = new UnityEngine.GameObject("CrewExpendable.Runner");
             DontDestroyOnLoad(runner);
             runner.hideFlags = UnityEngine.HideFlags.HideAndDontSave;
-            SelfTest.Start(runner.AddComponent<Runner>()); // only with --ce-selftest
+            var r = runner.AddComponent<Runner>();
+            SelfTest.Start(r);   // only with --ce-selftest
+            SelfTest.StartMp(r); // only with --ce-mp-notes (two-player letters check)
 #endif
             Log.LogInfo($"{Name} {Version} loaded");
         }

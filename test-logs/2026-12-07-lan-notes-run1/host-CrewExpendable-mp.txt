@@ -1,0 +1,12 @@
+DONE 2026-12-07 05:34:35  side=host  passed=9 failed=0
+NOTE  host: 10 letters on 41 Experimentation, ids 325,329,332,334,336,338,343,347,350,354
+PASS  host: at least two letters
+PASS  host: every letter can be seen (drawn, paper material, scan node)
+PASS  host: picked up a letter
+PASS  host: reading it shows its words
+NOTE  host read: look up. they're not on the ceiling yet, but they will be, and they drop on your head.
+PASS  host: it's saved on my terminal as letter 1
+PASS  host: using it again puts it away
+PASS  host: the letter the client read is saved here as letter 2
+PASS  host: the client's letter is the one it picked up
+PASS  host: LETTERS lists both

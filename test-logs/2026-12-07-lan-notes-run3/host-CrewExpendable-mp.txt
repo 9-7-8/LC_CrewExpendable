@@ -1,0 +1,13 @@
+DONE 2026-12-07 05:46:51  side=host  passed=10 failed=0
+NOTE  host: 4 letters on 41 Experimentation, ids 303,306,308,310
+PASS  host: at least two letters
+PASS  host: every letter can be seen (drawn, paper material, scan node)
+PASS  host: picked up a letter
+PASS  host: reading it shows its words
+NOTE  host read: best thing in the building is the Large axle. coming in the main entrance, about 50 m ahead, 30 m to the left, 35 m down. i won't be needing it. /  / clause 937: anything nobody claims belongs to the company. / read it twice. it doesn't say any *thing*.
+PASS  host: it's saved on my terminal as letter 1
+PASS  host: using it again puts it away
+PASS  host: the letter the client read is saved here as letter 2
+PASS  host: the client's letter is a different one from mine
+PASS  host: no "Only the server can reparent" errors on this side
+PASS  host: LETTERS lists both

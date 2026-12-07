@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- **Fix: no more "Only the server can reparent NetworkObjects" error when someone who isn't the host picks up a letter (or a body).** The pick-up always worked, but every player except the host got that error in their log each time. Letters and bodies now leave their parenting to the game on every player's game, the way the game's own items do.
+- Checked with two copies of the game on one PC (automated, not people playing): both players see the same letters, both can pick them up and read them, and a letter either player reads shows up on both players' terminals (`LETTERS`).
+
 ## 0.2.0
 
 - **Every body has gear now (new defaults).** Bodies used to have nothing beside them about half the time. The new defaults are 50% one piece, 30% two, 15% three and 5% four (`ChanceOfOne` 0.5, `ChanceOfTwo` 0.3, `ChanceOfThree` 0.15, `ChanceOfFour` 0.05), and `DistanceBonus` is 0, so how much gear a body has no longer depends on how far it is from the main entrance. **If you already have a settings file, it keeps your old values:** delete those five lines in the Gear section (or the whole file) to get the new ones.
