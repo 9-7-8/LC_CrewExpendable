@@ -18,6 +18,9 @@ STEAM="/c/Program Files (x86)/Steam/steam.exe"
 running() { tasklist //FI "IMAGENAME eq Lethal Company.exe" //NH | grep -qi "lethal company"; }
 
 if running; then echo "Lethal Company is already running: not starting a self-test."; exit 2; fi
+# Her settings and saves are shared by every profile: snapshot them now, put them back when this script exits (guard.sh, 2026-12-07).
+GUARD="$(dirname "$0")/../../modpack-builder/tools/smoketest/guard.sh"
+if [ -f "$GUARD" ]; then . "$GUARD"; guard_begin || exit 4; else echo "WARNING: $GUARD not found, so her settings file is NOT protected"; fi
 [ -d "$BASE" ] || { echo "No profile $PROFILE"; exit 2; }
 FREE=$(powershell -NoProfile -Command "[int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1024)" | tr -d '\r')
 echo "Memory available: $FREE MB"
