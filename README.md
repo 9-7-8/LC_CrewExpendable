@@ -219,7 +219,7 @@ file uses the one namespace `CrewExpendable`.
 | `GearSpawner.cs` | The gear that can be found (store, Company R&D, ExtraItems), and placing it with its charge. |
 | `GearTable.cs` | Pure maths with no game types: ticket table, number of gear pieces, charge, number of bodies, risk step, seed packing. Compiled into `tools/table-test` as well. |
 | `Moons.cs` | Per-moon settings, risk bonus, and the weight of each kind of body from the moon's spawn tables and `DeathsByMonster`. |
-| `Uncounted.cs` | Keeps bodies and found gear out of the day's scrap numbers (two patches). |
+| `Uncounted.cs` | Keeps bodies and found gear out of the day's scrap numbers (marks them as already held, which the game only reads in EquipItem, so no patch there since 0.2.2; one patch for GeneralImprovements' total). |
 | **`Letters/`** | |
 | `CrewNote.cs` | The found-letter item (`CrewNote`): reading it, saving its lore. |
 | `LetterHeight.cs` | The `FallToGround` patch that keeps letters on the floor. |
@@ -373,7 +373,6 @@ Generated from the built **Release** DLL (0.1.3) with a Mono.Cecil patch invento
 | `StartOfRound::Start` | Postfix | No | `StartPatch` | Per-lobby setup: message handlers, borrow icons and sounds, start the raise watcher, load or request the letter log, per-moon settings. |
 | `Terminal::Start` | Postfix | No | `LetterLog.TerminalPatch.AddToHelp` | Adds `>LETTERS` to the terminal's HELP page (once). |
 | `Terminal::ParsePlayerSentence` | Prefix | **Yes**, only when the typed word is `letter`/`letters` and no confirm/deny page is waiting; then it returns its own `TerminalNode` | `LetterLog.TerminalPatch.Parse` | The `LETTERS` and `LETTERS <n>` terminal pages. Every other input goes to the game. |
-| `GrabbableObject::EquipItem` | Prefix | No | `Uncounted.EquipPatch` | Sets `hasBeenHeld = true` on bodies and found gear before the game adds a first-time-held item's value to the day's "scrap found". |
 | `RoundManager::SyncScrapValuesClientRpc` | Postfix (`Priority.Last`, `HarmonyAfter` GeneralImprovements) | No | `Uncounted.TotalPatch` | Only acts if GeneralImprovements has a postfix there (it recounts all scrap outside the ship): subtracts bodies' and found gear's value from `totalScrapValueInLevel` again. |
 | `RoundManager::GeneratedFloorPostProcessing` | Postfix (`Priority.Last`) | No | `Spawner.LandingPatch` | Per-landing reset; on the host, starts placing bodies, letters and gear. |
 | `RoundManager::AssignRandomEnemyToVent` | Prefix | No | `Warnings.AssignPatch` | Sets a flag while a vent is being assigned and a letter has promised a monster. |

@@ -24,7 +24,7 @@ if [ -f "$GUARD" ]; then . "$GUARD"; guard_begin || exit 4; else echo "WARNING: 
 [ -d "$BASE" ] || { echo "No profile $PROFILE"; exit 2; }
 FREE=$(powershell -NoProfile -Command "[int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1024)" | tr -d '\r')
 echo "Memory available: $FREE MB"
-[ "$FREE" -ge 5500 ] || { echo "Not enough memory: not starting."; exit 3; }
+[ "$FREE" -ge "${CE_MIN_FREE:-5500}" ] || { echo "Not enough memory: not starting."; exit 3; }
 rm -f "$RESULTS"
 # test the code that's in the repo now: a Debug build (only Debug builds have the self-test), copied into the profile first
 REPO="$(cd "$(dirname "$0")/.." && pwd)"

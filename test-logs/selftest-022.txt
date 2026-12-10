@@ -1,0 +1,5 @@
+save_guard: snapshot taken (113 files)
+Memory available: 4695 MB
+Blame Finder added for this run
+Core essentials: all there
+Starting Lethal Company (CE-SelfTest-Mods) for the self-test...

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Smaller: one game patch fewer. Bodies and found gear are marked as already held when they appear, instead of patching every item pick-up. They still don't count toward the day's found scrap. No change in what you see.
+
 ## 0.2.1
 
 - **Fix: no more "Only the server can reparent NetworkObjects" error when someone who isn't the host picks up a letter (or a body).** The pick-up always worked, but every player except the host got that error in their log each time. Letters and bodies now leave their parenting to the game on every player's game, the way the game's own items do.

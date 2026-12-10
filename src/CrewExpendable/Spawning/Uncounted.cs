@@ -18,13 +18,9 @@ namespace CrewExpendable
             items.RemoveWhere(i => i == null);
             items.Add(g);
             g.scrapPersistedThroughRounds = true; // what the game calls scrap that was already counted on an earlier day
-        }
-
-        [HarmonyPatch(typeof(GrabbableObject), "EquipItem")]
-        internal static class EquipPatch
-        {
-            // the game adds an item's value to what's been found the first time it's held
-            static void Prefix(GrabbableObject __instance) { if (items.Contains(__instance)) __instance.hasBeenHeld = true; }
+            // the game adds an item's value to what's been found the first time it's held (EquipItem, the only place the
+            // game reads this): marked as held already, it never adds ours
+            g.hasBeenHeld = true;
         }
 
         const string GeneralImprovements = "ShaosilGaming.GeneralImprovements";
