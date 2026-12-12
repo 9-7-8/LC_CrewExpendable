@@ -24,14 +24,20 @@ namespace CrewExpendable
                 Chosen[key] = item;
                 items.Add((item.itemName, price));
             }
-            var table = new GearTable(items, Plugin.C.TicketScale.Value);
-            Plugin.Log.LogInfo($"Gear table ({table.Rows.Count} items, {table.Total} tickets): " + string.Join(", ", table.Rows.Select(r => $"{r.Name} ${r.Price:0} = {r.Tickets}")));
+            var table = new GearTable(items, Plugin.C.TicketScale.Value, n => Api.WeightOf(Chosen[GearTable.Norm(n)]));
+            Plugin.Log.LogInfo($"Gear table ({table.Rows.Count} items, {table.Total} tickets): " + string.Join(", ", table.Rows.Select(r => $"{r.Name} ${r.Price:0} = {r.Tickets}" + (r.Weight != 1f ? $" (x{r.Weight:0.##})" : ""))));
+            var off = items.Select(i => i.Item1).Where(n => !table.Rows.Any(r => r.Name == n)).ToList();
+            if (off.Count > 0) Plugin.Log.LogInfo("Left out by other mods (weight 0): " + string.Join(", ", off));
+            Last = table;
             return table;
         }
 
         /// <summary>Which item each name in the table is. Mods can use the same name (Lategame Upgrades has a Bomb that isn't
         /// gear), so the one that's placed has to be the one that was priced.</summary>
         internal static readonly Dictionary<string, Item> Chosen = new Dictionary<string, Item>();
+
+        /// <summary>The newest table (for Api.Chances).</summary>
+        internal static GearTable Last;
 
         /// <summary>Names already reported as not being gear (once per game, not every landing).</summary>
         static readonly HashSet<string> NotGear = new HashSet<string>();

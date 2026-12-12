@@ -1,5 +1,9 @@
 # Changelog
 
+## Not released yet
+
+- New: a public API for other mods (`CrewExpendable.Api`): make whole categories of gear (weapons, flashlights, walkie-talkies, ammo, anything with a battery, or any item class) or single items more or less likely to be found by the bodies, or never found. Nothing changes unless another mod uses it.
+
 ## 0.2.2
 
 - Smaller: one game patch fewer. Bodies and found gear are marked as already held when they appear, instead of patching every item pick-up. They still don't count toward the day's found scrap. No change in what you see.

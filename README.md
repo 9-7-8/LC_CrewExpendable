@@ -17,6 +17,7 @@ game method it patches, and how it has been tested.
 - [How it works](#how-it-works)
 - [Patched game methods](#patched-game-methods)
 - [Other mods](#other-mods)
+- [Public API (for other mods)](#public-api-for-other-mods)
 - [Building](#building)
 - [Testing](#testing)
 - [Known limits](#known-limits)
@@ -200,6 +201,7 @@ file uses the one namespace `CrewExpendable`.
 | File | Job |
 |---|---|
 | `Plugin.cs` | `BaseUnityPlugin`: binds the config, registers LethalConfig items, registers the two items, runs `Harmony.PatchAll`, sets up the Remnants patches. In Debug builds only, also creates the self-test runner. |
+| `Api.cs` | The public API: gear weights by category or item, set by other mods |
 | **`Config/`** | |
 | `Cfg.cs` | Every fixed setting (`Cfg`), and the `ListMode` and `RnDGear` choices. Only the host's settings count. |
 | `LethalConfigSupport.cs` | Optional LethalConfig registration: sliders for ranged numbers, dropdowns for enums, checkboxes, text fields. Only touches LethalConfig types when it is installed. |
@@ -417,6 +419,41 @@ Soft dependencies declared with `[BepInDependency]` set the load order.
 | Mods adding store items or `ExtraItems` | Any store item whose class overrides `ItemActivate` joins the gear table; `ExtraItems` names are matched against `StartOfRound.allItemsList` (items registered outside it, such as UsualScrap's through DawnLib, are skipped). If two items share a name, the store's wins, then usable ones, then ones with a price or value. |
 
 Everyone in a lobby needs the mod, at the same version (the named messages and the item prefabs must match).
+
+## Public API (for other mods)
+
+`CrewExpendable.Api` (public static class, since the next version after 0.2.2) lets another mod change how often each
+piece of gear is found by the bodies. Use it as a soft dependency (`[BepInDependency("nine78.crewexpendable",
+BepInDependency.DependencyFlags.SoftDependency)]`, and only touch the class when the plugin is loaded).
+
+Every body draws its gear from one ticket table (cheaper gear has more tickets: `TicketScale / price`). A weight multiplies
+an item's tickets: 2 makes it twice as likely against the rest, 0 leaves it out. It changes the mix, not how many pieces a
+body has (that's `One`..`Four` and `FarBonus`). Weights from different mods, and an item's category and item weights,
+multiply together. Changes apply from the next landing; only the host's weights count, since the host places the gear.
+
+| Member | What it does |
+|---|---|
+| `SetCategoryWeight(owner, category, multiplier)` | Weights every item in a category. `owner` is your mod's name or GUID; the same owner and category again replaces it. 0 to 10000. |
+| `SetItemWeight(owner, itemName, multiplier)` | Weights one item by `Item.itemName`. |
+| `ClearWeights(owner)` | Removes all of one owner's weights. |
+| `AddToCategory(category, itemName)` | Puts an item in a category (your own, or a built-in one, e.g. a modded weapon). |
+| `CategoriesOf(itemName)` | The categories an item is in (after the host's first landing). |
+| `WeightOf(itemName)` | The combined multiplier an item gets. |
+| `Chances()` | Each item's share of the draws in the newest table (0 to 1). |
+| `BuiltInCategories`, `Weapons`, `Ammo`, `Flashlights`, `WalkieTalkies`, `Battery` | The built-in category names. |
+
+Names are matched without case, spaces or punctuation, and a trailing "s" is ignored (`"Walkie-talkies"` = `"walkie talkie"`).
+Built-in categories: **weapons** (`Item.isDefensiveWeapon`, or a `Shovel`, `KnifeItem`, `ShotgunItem`, `PatcherTool` (zap gun)
+or `StunGrenadeItem`), **ammo** (`GunAmmo`), **flashlights** (`FlashlightItem`), **walkietalkies** (`WalkieTalkie`), **battery**
+(`Item.requiresBattery`). Every item is also in a category named after each of its item classes up to `GrabbableObject`
+(`JetpackItem`, `Shovel`, a modded class...), so modded types can be weighted without a list.
+
+```csharp
+CrewExpendable.Api.SetCategoryWeight("MyMod", CrewExpendable.Api.Weapons, 3f); // weapons 3 times as likely
+CrewExpendable.Api.SetItemWeight("MyMod", "Jetpack", 0f);                       // never a jetpack
+```
+
+The gear table in the log shows each weighted item as `(xN)`, and lists the items weight 0 left out.
 
 ## Building
 

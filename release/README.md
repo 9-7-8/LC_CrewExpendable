@@ -52,6 +52,7 @@ All of these are optional:
 | **Mirage** | Mirage decides how raised bodies look and sound, and its limit on mimics is respected |
 | **Remnants** (made for 1.4.4) | Choose whose bodies and gear to use, in any mix; Remnants' bodies can have letters and be raised too |
 | **GeneralImprovements** | Bodies are kept out of its scrap total, so they don't lower your grade |
+| **Mods that use its API** | Other mods can make some gear more likely, like weapons, or leave some out |
 | **Other item mods** | Store items from any mod can turn up, plus some weapons and tools from Boom_Scraps, PremiumScraps, TerrasScrap, ReindogAndFriends, Bozoros, SCP500B and Wesley's enemy variants |
 
 **Everyone playing needs this mod, with the same version.** Multiplayer hasn't been played by people yet (see Testing), so please tell us how it goes.

@@ -131,6 +131,42 @@ namespace CrewExpendable
                 try { GearSpawner.Table(); return GearSpawner.Chosen["shotgun"] == usable ? null : "the fake one was chosen"; }
                 finally { all.Remove(fake); Object.Destroy(fake); table = GearSpawner.Table(); }
             });
+            Check("API: built-in categories", () =>
+            {
+                var bad = new[] { ("Shovel", "weapon"), ("Shotgun", "weapon"), ("Kitchen knife", "weapon"), ("Zap gun", "weapon"), ("Flashlight", "flashlight"), ("Pro-flashlight", "flashlight"), ("Walkie-talkie", "walkietalkie"), ("Ammo", "ammo"), ("Jetpack", "jetpackitem") }
+                    .Where(x => !Api.CategoriesOf(x.Item1).Contains(x.Item2)).Select(x => $"{x.Item1} not in {x.Item2} ({string.Join(",", Api.CategoriesOf(x.Item1))})").ToList();
+                if (Api.CategoriesOf("Flashlight").Contains("weapon")) bad.Add("Flashlight is a weapon");
+                return bad.Count == 0 ? null : string.Join("; ", bad);
+            });
+            Check("API: weapons x5, Jetpack x0, then cleared", () =>
+            {
+                var before = GearSpawner.Table().Rows.ToDictionary(r => r.Name, r => r.Tickets);
+                try
+                {
+                    Api.SetCategoryWeight("SelfTest", "Weapons", 5f);
+                    Api.SetItemWeight("SelfTest", "Jetpack", 0f);
+                    Api.SetItemWeight("SelfTest", "Shovel", 2f); // with the category: x10
+                    var w = GearSpawner.Table().Rows.ToDictionary(r => r.Name, r => r.Tickets);
+                    Note("weighted: " + string.Join(", ", w.Select(kv => $"{kv.Key}={kv.Value}")) + " | chances: " + string.Join(", ", Api.Chances().Select(kv => $"{kv.Key} {kv.Value:P1}")));
+                    if (w.ContainsKey("Jetpack")) return "Jetpack still there";
+                    if (w["Shotgun"] != Math.Max(1, (int)Math.Round(before["Shotgun"] * 5.0))) return $"Shotgun {before["Shotgun"]} -> {w["Shotgun"]}, not x5";
+                    if (w["Shovel"] != Math.Max(1, (int)Math.Round(before["Shovel"] * 10.0))) return $"Shovel {before["Shovel"]} -> {w["Shovel"]}, not x10";
+                    if (w["Flashlight"] != before["Flashlight"]) return "Flashlight changed";
+                }
+                finally { Api.ClearWeights("SelfTest"); }
+                var after = GearSpawner.Table().Rows.ToDictionary(r => r.Name, r => r.Tickets);
+                return after.Count == before.Count && after.All(kv => before[kv.Key] == kv.Value) ? null : "not back to normal after ClearWeights";
+            });
+            Check("API: a mod's own category", () =>
+            {
+                try
+                {
+                    Api.AddToCategory("SelfTest lights", "Pro-flashlight");
+                    Api.SetCategoryWeight("SelfTest", "SelfTest lights", 3f);
+                    return Api.WeightOf("Pro-flashlight") == 3f && Api.WeightOf("Flashlight") == 1f ? null : $"Pro-flashlight x{Api.WeightOf("Pro-flashlight")}, Flashlight x{Api.WeightOf("Flashlight")}";
+                }
+                finally { Api.ClearWeights("SelfTest"); table = GearSpawner.Table(); }
+            });
             Check("bodies are in no moon's scrap list", () =>
             {
                 var on = sor.levels.Where(l => l?.spawnableScrap != null && l.spawnableScrap.Any(s => s?.spawnableItem == CrewBody.Item)).Select(l => l.PlanetName).ToList();

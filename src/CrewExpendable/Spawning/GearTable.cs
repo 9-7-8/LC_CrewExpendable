@@ -9,20 +9,31 @@ namespace CrewExpendable
     /// (tools/table-test).</summary>
     internal class GearTable
     {
-        public class Row { public string Name; public float Price; public int Tickets; }
+        public class Row { public string Name; public float Price; public float Weight = 1f; public int Tickets; }
         public readonly List<Row> Rows;
         public readonly long Total;
 
-        public GearTable(IEnumerable<(string name, float price)> items, float scale)
+        /// <summary>weight: each item's multiplier from other mods (Api); 0 leaves it out. None: all 1.</summary>
+        public GearTable(IEnumerable<(string name, float price)> items, float scale, Func<string, float> weight = null)
         {
             Rows = items.Where(i => i.price > 0f && Norm(i.name) != "").GroupBy(i => Norm(i.name)).Select(g => g.First())
                 .OrderBy(i => i.name, StringComparer.OrdinalIgnoreCase)
-                .Select(i => new Row { Name = i.name, Price = i.price, Tickets = TicketsFor(i.price, scale) }).ToList();
+                .Select(i => { float w = weight == null ? 1f : weight(i.name); return new Row { Name = i.name, Price = i.price, Weight = w, Tickets = TicketsFor(i.price, scale, w) }; })
+                .Where(r => r.Tickets > 0).ToList();
             Total = Rows.Sum(r => (long)r.Tickets);
         }
 
-        /// <summary>scale / price, rounded down, and at least 1.</summary>
-        public static int TicketsFor(float price, float scale) => (int)Math.Max(1.0, Math.Min(1e6, Math.Floor((double)scale / price)));
+        /// <summary>scale / price, rounded down, and at least 1; times the weight (rounded, at least 1), or 0 when the weight is 0
+        /// or less (left out).</summary>
+        public static int TicketsFor(float price, float scale, float weight = 1f)
+        {
+            if (!(weight > 0f)) return 0;
+            double t = Math.Max(1.0, Math.Floor((double)scale / price));
+            return (int)Math.Max(1.0, Math.Min(1e6, Math.Round(t * Math.Min(weight, 1e4f))));
+        }
+
+        /// <summary>Each item's share of the draws (0 to 1).</summary>
+        public Dictionary<string, double> Chances() => Rows.ToDictionary(r => r.Name, r => Total > 0 ? r.Tickets / (double)Total : 0.0);
 
         /// <summary>Draws one, or null if there's nothing to draw. "allowed" leaves out items that have reached their limit.</summary>
         public string Draw(Random rng, Func<string, bool> allowed = null)
