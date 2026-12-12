@@ -6,7 +6,7 @@ game method it patches, and how it has been tested.
 
 - **Player-facing store page text (Thunderstore):** [release/README.md](release/README.md). Changelog: [release/CHANGELOG.md](release/CHANGELOG.md).
 - **Thunderstore:** [9_7_8/CrewExpendable](https://thunderstore.io/c/lethal-company/p/9_7_8/CrewExpendable/)
-- **Plugin:** GUID `nine78.crewexpendable`, name `Crew Expendable`, version 0.3.0 (`src/CrewExpendable/Plugin.cs`, `CrewExpendable.csproj`)
+- **Plugin:** GUID `nine78.crewexpendable`, name `Crew Expendable`, version 0.3.1 (`src/CrewExpendable/Plugin.cs`, `CrewExpendable.csproj`)
 - **Hard dependency:** LethalLib (`evaisa.lethallib`; Thunderstore `Evaisa-LethalLib-1.2.0`). Everything else is optional.
 - **Licence:** GPL-3.0. **Status:** no human multiplayer play yet; see [Testing](#testing).
 

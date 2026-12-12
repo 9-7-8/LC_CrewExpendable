@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.3.1
 
 - Every shotgun a body carries now comes with 2 shells of its ammo (`ShotgunShells`), and ammo is never found on its own any more (it's useless without a gun).
 - API: no `ammo` category any more, and shotgun ammo no longer counts as a weapon (the game marks it as one).
