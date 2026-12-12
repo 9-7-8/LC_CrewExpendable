@@ -440,11 +440,12 @@ multiply together. Changes apply from the next landing; only the host's weights 
 | `CategoriesOf(itemName)` | The categories an item is in (after the host's first landing). |
 | `WeightOf(itemName)` | The combined multiplier an item gets. |
 | `Chances()` | Each item's share of the draws in the newest table (0 to 1). |
-| `BuiltInCategories`, `Weapons`, `Ammo`, `Flashlights`, `WalkieTalkies`, `Battery` | The built-in category names. |
+| `BuiltInCategories`, `Weapons`, `Flashlights`, `WalkieTalkies`, `Battery` | The built-in category names. |
 
 Names are matched without case, spaces or punctuation, and a trailing "s" is ignored (`"Walkie-talkies"` = `"walkie talkie"`).
-Built-in categories: **weapons** (`Item.isDefensiveWeapon`, or a `Shovel`, `KnifeItem`, `ShotgunItem`, `PatcherTool` (zap gun)
-or `StunGrenadeItem`), **ammo** (`GunAmmo`), **flashlights** (`FlashlightItem`), **walkietalkies** (`WalkieTalkie`), **battery**
+Ammo is never drawn on its own: each shotgun comes with `ShotgunShells` (2) of the ammo it takes (`GunAmmo.ammoType` =
+`ShotgunItem.gunCompatibleAmmoID`), so ammo has no category. Built-in categories: **weapons** (`Item.isDefensiveWeapon` except ammo, which the game marks as one, or a `Shovel`, `KnifeItem`, `ShotgunItem`, `PatcherTool` (zap gun)
+or `StunGrenadeItem`), **flashlights** (`FlashlightItem`), **walkietalkies** (`WalkieTalkie`), **battery**
 (`Item.requiresBattery`). Every item is also in a category named after each of its item classes up to `GrabbableObject`
 (`JetpackItem`, `Shovel`, a modded class...), so modded types can be weighted without a list.
 

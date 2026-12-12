@@ -1,5 +1,10 @@
 # Changelog
 
+## Not released yet
+
+- Every shotgun a body carries now comes with 2 shells of its ammo (`ShotgunShells`), and ammo is never found on its own any more (it's useless without a gun).
+- API: no `ammo` category any more, and shotgun ammo no longer counts as a weapon (the game marks it as one).
+
 ## 0.3.0
 
 - New: a public API for other mods (`CrewExpendable.Api`): make whole categories of gear (weapons, flashlights, walkie-talkies, ammo, anything with a battery, or any item class) or single items more or less likely to be found by the bodies, or never found. Nothing changes unless another mod uses it.

@@ -106,8 +106,8 @@ namespace CrewExpendable
             Check("gear table: store gear, the extras, nothing else odd", () =>
             {
                 var names = table.Rows.Select(r => GearTable.Norm(r.Name)).ToList();
-                var missing = new[] { "shovel", "flashlight", "walkietalkie", "jetpack", "zapgun", "shotgun", "ammo", "kitchenknife" }.Where(n => !names.Contains(n)).ToList();
-                return missing.Count > 0 ? "missing " + string.Join(", ", missing) : names.Contains("body") ? "bodies count as gear" : null;
+                var missing = new[] { "shovel", "flashlight", "walkietalkie", "jetpack", "zapgun", "shotgun", "kitchenknife" }.Where(n => !names.Contains(n)).ToList();
+                return missing.Count > 0 ? "missing " + string.Join(", ", missing) : names.Contains("body") ? "bodies count as gear" : names.Contains("ammo") ? "ammo can be found on its own" : null;
             });
             Check("gear table: every name has one item to place, and it's the store's if the store sells it", () =>
             {
@@ -133,9 +133,10 @@ namespace CrewExpendable
             });
             Check("API: built-in categories", () =>
             {
-                var bad = new[] { ("Shovel", "weapon"), ("Shotgun", "weapon"), ("Kitchen knife", "weapon"), ("Zap gun", "weapon"), ("Flashlight", "flashlight"), ("Pro-flashlight", "flashlight"), ("Walkie-talkie", "walkietalkie"), ("Ammo", "ammo"), ("Jetpack", "jetpackitem") }
+                var bad = new[] { ("Shovel", "weapon"), ("Shotgun", "weapon"), ("Kitchen knife", "weapon"), ("Zap gun", "weapon"), ("Flashlight", "flashlight"), ("Pro-flashlight", "flashlight"), ("Walkie-talkie", "walkietalkie"), ("Jetpack", "jetpackitem") }
                     .Where(x => !Api.CategoriesOf(x.Item1).Contains(x.Item2)).Select(x => $"{x.Item1} not in {x.Item2} ({string.Join(",", Api.CategoriesOf(x.Item1))})").ToList();
                 if (Api.CategoriesOf("Flashlight").Contains("weapon")) bad.Add("Flashlight is a weapon");
+                
                 return bad.Count == 0 ? null : string.Join("; ", bad);
             });
             Check("API: weapons x5, Jetpack x0, then cleared", () =>
@@ -166,6 +167,18 @@ namespace CrewExpendable
                     return Api.WeightOf("Pro-flashlight") == 3f && Api.WeightOf("Flashlight") == 1f ? null : $"Pro-flashlight x{Api.WeightOf("Pro-flashlight")}, Flashlight x{Api.WeightOf("Flashlight")}";
                 }
                 finally { Api.ClearWeights("SelfTest"); table = GearSpawner.Table(); }
+            });
+            Check("a shotgun comes with its shells", () =>
+            {
+                GearSpawner.ShellsPlaced.Clear();
+                var at = sor.localPlayerController.transform.position + sor.localPlayerController.transform.forward * 2f;
+                if (!GearSpawner.TestGear("Shotgun", at)) return "no shotgun placed";
+                var shells = GearSpawner.ShellsPlaced.Where(p => p.shell != null).ToList();
+                if (shells.Count != Plugin.C.ShotgunShells.Value) return $"{shells.Count} shells, not {Plugin.C.ShotgunShells.Value}";
+                var bad = shells.Where(p => !(p.shell is GunAmmo a) || a.ammoType != p.gun.gunCompatibleAmmoID || Vector3.Distance(p.shell.transform.position, p.gun.transform.position) > 2f).Select(p => p.shell.itemProperties.itemName).ToList();
+                foreach (var p in shells) { if (p.shell != null) p.shell.NetworkObject.Despawn(); }
+                foreach (var p in shells.Select(x => x.gun).Distinct()) if (p != null) p.NetworkObject.Despawn();
+                return bad.Count == 0 ? null : "wrong ammo or too far: " + string.Join(", ", bad);
             });
             Check("bodies are in no moon's scrap list", () =>
             {

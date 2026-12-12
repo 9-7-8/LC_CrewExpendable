@@ -16,7 +16,8 @@ namespace CrewExpendable
     /// </para>
     /// <para>
     /// Names are matched without case, spaces or punctuation, and a trailing "s" is ignored ("Walkie-talkies" =
-    /// "walkie talkie"). Built-in categories: weapons, ammo, flashlights, walkietalkies, battery (anything with a battery).
+    /// "walkie talkie"). Built-in categories: weapons, flashlights, walkietalkies, battery (anything with a battery). Ammo is never found on its
+    /// own (each shotgun comes with its shells), so it has no category and its weight doesn't matter.
     /// Every item is also in a category named after each of its item classes, so a modded type such as "JetpackItem" or
     /// "Shovel" (which the stop and yield signs share) works too, and mods can put items in their own categories with
     /// <see cref="AddToCategory"/>.
@@ -29,10 +30,10 @@ namespace CrewExpendable
     /// </summary>
     public static class Api
     {
-        public const string Weapons = "weapons", Ammo = "ammo", Flashlights = "flashlights", WalkieTalkies = "walkietalkies", Battery = "battery";
+        public const string Weapons = "weapons", Flashlights = "flashlights", WalkieTalkies = "walkietalkies", Battery = "battery";
 
         /// <summary>The built-in category names.</summary>
-        public static IReadOnlyList<string> BuiltInCategories => new[] { Weapons, Ammo, Flashlights, WalkieTalkies, Battery };
+        public static IReadOnlyList<string> BuiltInCategories => new[] { Weapons, Flashlights, WalkieTalkies, Battery };
 
         static readonly Dictionary<(string owner, string key), float> categoryWeights = new Dictionary<(string, string), float>();
         static readonly Dictionary<(string owner, string key), float> itemWeights = new Dictionary<(string, string), float>();
@@ -115,8 +116,7 @@ namespace CrewExpendable
         {
             var set = new HashSet<string>();
             var g = item.spawnPrefab != null ? item.spawnPrefab.GetComponent<GrabbableObject>() : null;
-            if (item.isDefensiveWeapon || g is Shovel || g is KnifeItem || g is ShotgunItem || g is PatcherTool || g is StunGrenadeItem) set.Add(Key(Weapons));
-            if (g is GunAmmo) set.Add(Key(Ammo));
+            if (!(g is GunAmmo) && item.isDefensiveWeapon || g is Shovel || g is KnifeItem || g is ShotgunItem || g is PatcherTool || g is StunGrenadeItem) set.Add(Key(Weapons));
             if (g is FlashlightItem) set.Add(Key(Flashlights));
             if (g is WalkieTalkie) set.Add(Key(WalkieTalkies));
             if (item.requiresBattery) set.Add(Key(Battery));

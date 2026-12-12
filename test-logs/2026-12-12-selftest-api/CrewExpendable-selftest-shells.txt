@@ -1,0 +1,135 @@
+ALL PASSED: 83 passed, 0 failed  (2026-12-12 09:14:24, Crew Expendable 0.3.0)
+PASS  in the ship as host
+NOTE  kinds of body: 0 PlayerRagdoll (parts 12, wears the suit True), 1 PlayerRagdollHeadBurst Variant (parts 12, wears the suit True), 2 PlayerRagdollSpring Variant (parts 10, wears the suit True), 3 PlayerRagdollElectrocuted Variant (parts 12, wears the suit True), 4 PlayerRagdollWithComedyMask Variant (parts 12, wears the suit True), 5 PlayerRagdollWithTragedyMask Variant (parts 12, wears the suit True), 6 PlayerRagdollBurnt Variant (parts 12, wears the suit False), 7 PlayerRagdollSlicedInHalf Variant (parts 17, wears the suit True), 8 PlayerRagdollHeadGone Variant (parts 12, wears the suit True), 9 RagdollPieces (parts 15, wears the suit ), 10 PlayerRagdollScratched Variant (parts 12, wears the suit True), 11 PlayerRagdollFlowers Variant (parts 12, wears the suit True)
+NOTE  gear (619 tickets): Belt bag $45=22, Boombox $60=16, Extension ladder $60=16, Flashlight $15=66, Jetpack $900=1, Kitchen knife $5600=3, Lockpicker $20=50, Medic Bag $300=3, Night Vision Goggles $380=2, Pro-flashlight $28=35, Radar-booster $60=16, Shotgun $2600=3, Shovel $30=99, Spray paint $50=20, Stun grenade $30=99, TZP-Inhalant $80=12, Walkie-talkie $10=100, Weed killer $20=50, Zap gun $400=6
+PASS  gear table: store gear, the extras, nothing else odd
+PASS  gear table: every name has one item to place, and it's the store's if the store sells it
+PASS  gear table: with the same name, a usable item is chosen over one that isn't
+PASS  API: built-in categories
+NOTE  weighted: Belt bag=22, Boombox=16, Extension ladder=16, Flashlight=66, Kitchen knife=15, Lockpicker=50, Medic Bag=3, Night Vision Goggles=2, Pro-flashlight=35, Radar-booster=16, Shotgun=15, Shovel=990, Spray paint=20, Stun grenade=495, TZP-Inhalant=12, Walkie-talkie=100, Weed killer=50, Zap gun=30 | chances: Belt bag 1.1 %, Boombox 0.8 %, Extension ladder 0.8 %, Flashlight 3.4 %, Kitchen knife 0.8 %, Lockpicker 2.6 %, Medic Bag 0.2 %, Night Vision Goggles 0.1 %, Pro-flashlight 1.8 %, Radar-booster 0.8 %, Shotgun 0.8 %, Shovel 50.7 %, Spray paint 1.0 %, Stun grenade 25.3 %, TZP-Inhalant 0.6 %, Walkie-talkie 5.1 %, Weed killer 2.6 %, Zap gun 1.5 %
+PASS  API: weapons x5, Jetpack x0, then cleared
+PASS  API: a mod's own category
+PASS  a shotgun comes with its shells
+PASS  bodies are in no moon's scrap list
+NOTE  MoreCompany: 21 cosmetics; Suit Tailor: 164 presets, 1 saved
+PASS  MoreCompany is here, with cosmetics
+PASS  Suit Tailor's suits can be used
+NOTE  moons and size multipliers: Level1Experimentation 1, Level2Assurance 1, Level3Vow 1.15, CompanyBuilding 0.35, Level4March 1.75, Level10Adamance 1.18, Level5Rend 1.8, Level6Dine 1.8, Level7Offense 1.25, Level8Titan 2.2, Level9Artifice 1.8, Level12Liquidation 1.6, Level11Embrion 1.1
+PASS  land on Level1Experimentation
+NOTE  interior size 196, 16 bodies, moon's scrap total 160
+PASS  bodies: some, and no more than the maximum
+PASS  bodies: every one has settled, with a look and a pose
+PASS  bodies: lying where they were put
+PASS  bodies: frozen, and nothing ties them to a player
+PASS  bodies: the game's searches find them, and they're worth something
+PASS  no player counts as dead
+NOTE  other scrap inside adds up to 240
+PASS  bodies aren't in the moon's scrap total
+PASS  cosmetics: none can collide with anything
+PASS  cosmetics: some bodies wear them, some don't
+PASS  cosmetics: every one chosen is on, and showing
+PASS  cosmetics: no hats on bodies without a head
+PASS  Suit Tailor: some bodies wear a design, some don't
+PASS  Suit Tailor: every one is painted, and different designs look different
+PASS  moons: every one with an interior has its own settings
+NOTE  risk: 41 Experimentation D (1x), 220 Assurance C (1.1x), 56 Vow C (1.1x), 71 Gordion Safe (1x), 61 March B (1.2x), 20 Adamance B (1.2x), 85 Rend A (1.3x), 7 Dine S (1.4x), 21 Offense B (1.2x), 8 Titan S+ (1.5x), 68 Artifice S++ (1.6x), 44 Liquidation S++ (1.6x), 5 Embrion S (1.4x)
+NOTE  kinds of body on 41 Experimentation: Electrocuted 0.17, Burnt 0.04, HeadBurst 0.02, Spring 0.02, SlicedInHalf 0.02, HeadGone 0.02, Scratched 0.02, Flowers 0.02
+NOTE  kinds of body on 220 Assurance: Electrocuted 0.23, SlicedInHalf 0.03, HeadBurst 0.02, Spring 0.02, Burnt 0.02, HeadGone 0.02, Scratched 0.02, Flowers 0.02
+NOTE  kinds of body on 56 Vow: Scratched 0.45, Electrocuted 0.21, SlicedInHalf 0.06, Spring 0.04, Burnt 0.02, HeadBurst 0.02, HeadGone 0.02, Flowers 0.02
+NOTE  kinds of body on 61 March: Electrocuted 0.38, Scratched 0.17, Spring 0.05, HeadBurst 0.02, Burnt 0.02, SlicedInHalf 0.02, HeadGone 0.02, Flowers 0.02
+NOTE  kinds of body on 20 Adamance: Flowers 0.4, Electrocuted 0.13, Spring 0.05, Burnt 0.05, SlicedInHalf 0.05, HeadBurst 0.02, HeadGone 0.02, Scratched 0.02
+NOTE  kinds of body on 85 Rend: Spring 0.12, HeadBurst 0.07, SlicedInHalf 0.05, Flowers 0.03, Electrocuted 0.02, Burnt 0.02, HeadGone 0.02, Scratched 0.02
+NOTE  kinds of body on 7 Dine: Flowers 0.14, SlicedInHalf 0.13, Spring 0.07, HeadBurst 0.05, Burnt 0.04, Electrocuted 0.02, HeadGone 0.02, Scratched 0.02
+NOTE  kinds of body on 21 Offense: Spring 0.13, Burnt 0.04, HeadBurst 0.02, Electrocuted 0.02, SlicedInHalf 0.02, HeadGone 0.02, Scratched 0.02, Flowers 0.02
+NOTE  kinds of body on 8 Titan: Spring 0.12, Burnt 0.08, HeadBurst 0.05, Electrocuted 0.02, SlicedInHalf 0.02, HeadGone 0.02, Scratched 0.02, Flowers 0.02
+NOTE  kinds of body on 68 Artifice: Burnt 0.47, Electrocuted 0.18, Spring 0.09, SlicedInHalf 0.05, HeadBurst 0.05, Flowers 0.05, HeadGone 0.02, Scratched 0.02
+NOTE  kinds of body on 44 Liquidation: Spring 0.1, HeadBurst 0.07, Electrocuted 0.02, Burnt 0.02, SlicedInHalf 0.02, HeadGone 0.02, Scratched 0.02, Flowers 0.02
+NOTE  kinds of body on 5 Embrion: Burnt 0.89, SlicedInHalf 0.13, Spring 0.1, HeadBurst 0.02, Electrocuted 0.02, HeadGone 0.02, Scratched 0.02, Flowers 0.02
+PASS  kinds of body: every one in the settings is a real kind, and every monster is in the game
+PASS  kinds of body: the one chosen for the moon is the one it has
+PASS  nobody wears the plain Tailored Suit
+NOTE  cosmetics and designs: #0 suit, 1 cosmetics; #1 suit, 0 cosmetics; #2 design, 3 cosmetics; #3 suit, 3 cosmetics; #4 suit, 0 cosmetics; #5 suit, 0 cosmetics; #6 design, 3 cosmetics; #7 suit, 0 cosmetics; #8 design, 2 cosmetics; #9 design, 2 cosmetics; #10 suit, 0 cosmetics; #11 suit, 3 cosmetics; #12 design, 3 cosmetics; #13 suit, 0 cosmetics; #14 suit, 0 cosmetics; #15 design, 3 cosmetics
+NOTE  looks: kind 10 in Shared suit 4, flies 2; kind 6 in Shared suit 54, flies 0; kind 3 in Shared suit 31, flies 1; kind 0 in Shared suit 3, flies 0; kind 8 in Shared suit 16, flies 0; kind 0 in Shared suit 26, flies 1; kind 3 in Shared suit 51, flies 0; kind 3 in Shared suit 26, flies 0; kind 3 in Shared suit 14, flies 0; kind 1 in Shared suit 22, flies 1; kind 3 in Shared suit 15, flies 0; kind 0 in Shared suit 25, flies 0; kind 0 in Shared suit 23, flies 2; kind 0 in Minion, flies 0; kind 7 in Shared suit 45, flies 1; kind 3 in Shared suit 55, flies 0
+PASS  flies: only on the bodies that should have them
+NOTE  gear by the bodies: Pro-flashlight (6 %), Weed killer, Stun grenade, Lockpicker, Stun grenade, Flashlight (0 %), Shovel, Flashlight (2 %), Flashlight (11 %), Shovel, Shovel, Stun grenade, Zap gun (7 %), Weed killer, Weed killer, Walkie-talkie (6 %), Medic Bag, Walkie-talkie (1 %), TZP-Inhalant, Weed killer, Extension ladder, Flashlight (14 %), Zap gun (2 %), Weed killer, TZP-Inhalant, Spray paint, Walkie-talkie (2 %), Zap gun (6 %), Stun grenade, Shovel, Shovel
+NOTE  letters and gear by bodies (away from the middle / clear of its parts / height, m): Letter 1.18/0.83/+0.01, Shovel 1.10/0.92/+0.10, Shovel 1.40/0.69/+0.10, Stun grenade 1.16/0.92/+0.06, Zap gun 1.19/0.75/+0.16, Walkie-talkie 1.38/0.91/+0.10, Spray paint 1.16/0.87/+0.12, Letter 0.82/0.62/+0.01, TZP-Inhalant 1.14/0.69/+0.12, Weed killer 1.09/0.79/+0.50, Zap gun 1.34/0.76/+0.16, Flashlight 0.90/0.65/+0.91, Extension ladder 1.30/0.56/+0.12, Weed killer 1.33/0.81/+0.50, TZP-Inhalant 1.15/0.65/+0.12, Walkie-talkie 1.15/0.87/+0.10, Medic Bag 1.39/0.93/+0.00, Walkie-talkie 1.26/0.64/+0.10, Letter 1.27/0.87/+0.01, Weed killer 1.25/0.65/+0.50, Weed killer 1.39/0.83/+0.50, Zap gun 1.15/0.77/+0.16, Stun grenade 1.30/0.70/+0.06, Shovel 1.21/0.86/+0.49, Shovel 1.38/0.66/+0.10, Flashlight 0.97/0.72/+0.12, Letter 1.13/0.66/+0.01, Flashlight 1.35/1.12/+0.12, Letter 1.39/0.66/+0.01, Shovel 1.28/0.63/+0.10, Flashlight 1.18/0.67/+0.12, Stun grenade 1.39/0.69/+0.06, Lockpicker 1.31/0.68/+0.14, Letter 1.11/0.71/+0.01, Stun grenade 1.10/0.70/+0.06, Weed killer 1.29/0.87/+0.50, Pro-flashlight 1.25/0.68/+0.12
+PASS  letters and gear: put down by their bodies once they've come to rest
+PASS  letters and gear: beside their body on its floor, not under it
+PASS  gear: battery never above the maximum
+NOTE  charges given: Zap gun 6.4 %, has 6.0 %, Walkie-talkie 1.6 %, has 2.0 %, Zap gun 1.6 %, has 2.0 %, Flashlight 13.9 %, has 14.0 %, Walkie-talkie 1.1 %, has 1.0 %, Walkie-talkie 5.7 %, has 6.0 %, Zap gun 6.7 %, has 7.0 %, Flashlight 11.0 %, has 11.0 %, Flashlight 2.0 %, has 2.0 %, Flashlight 0.2 %, has 0.0 %, Pro-flashlight 6.0 %, has 6.0 %
+PASS  gear: has the charge it was given
+PASS  flies: really flying
+PASS  a picture of each body
+PASS  a body can be picked up
+NOTE  held: its middle is 0.55 m from your eyes, (-0.05, -0.41, 0.27) in view (right, up, ahead)
+PASS  a carried body hangs limp
+PASS  a carried body stays in your hands
+PASS  totals: picking a body up doesn't count as finding scrap
+PASS  totals: bringing a body aboard doesn't count as collecting scrap
+PASS  a carried body comes along through a door, and back
+PASS  without the fix, the door check fails (the body is left behind)
+NOTE  through the door: with the fix 0.15 m, without it 127.3 m from your hands
+PASS  a body that's been put down settles and freezes
+PASS  a body can be put down, and stays with what you pick up
+NOTE  6 notes
+PASS  notes: some bodies left one
+PASS  notes: not scrap, and can be seen
+NOTE  letter: tilt 0, 0.4 cm tall, 0.8 cm up|ok
+NOTE  letter: tilt 0, 0.4 cm tall, 0.8 cm up|ok
+NOTE  letter: tilt 0, 0.4 cm tall, 0.8 cm up|ok
+NOTE  letter: tilt 0, 0.4 cm tall, 0.8 cm up|ok
+NOTE  letter: tilt 0, 0.4 cm tall, 0.8 cm up|ok
+NOTE  letter: tilt 0, 0.4 cm tall, 0.8 cm up|ok
+PASS  letters lie flat on the floor
+NOTE  letter picture: the letter is at (37.80, -219.60, 46.26), its size is (0.28, 0.00, 0.20), and the camera is (0.00, 0.75, 0.75) away
+NOTE  letter picture: the letter is at (6.71, -219.60, 69.44), its size is (0.28, 0.00, 0.20), and the camera is (0.00, 0.75, 0.75) away
+NOTE  letter picture: the letter is at (48.23, -219.61, 55.78), its size is (0.28, 0.00, 0.20), and the camera is (0.00, 0.75, 0.75) away
+NOTE  letter picture: the letter is at (-12.48, -225.82, 36.28), its size is (0.28, 0.00, 0.20), and the camera is (0.00, 0.75, 0.75) away
+PASS  a note can be picked up
+PASS  terminal: empty until a letter is read
+PASS  using a note shows it
+PASS  terminal: reading a letter saves it
+PASS  terminal: LETTERS lists it, and LETTERS 1 shows it
+NOTE  terminal: LETTERS /  / Type LETTERS and a number to read one. /  / 1. 41 Experimentation, day 0 /    another crew says a guy called... /  / 
+PASS  terminal: reading it again doesn't save it twice
+PASS  terminal: it's still there after loading the save
+PASS  using it again puts it away
+PASS  a note always says the same thing
+PASS  notes and bodies have no battery
+NOTE  note says: best thing in the building is the V-type engine. coming in the main entrance, about 85 m ahead, 35 m to the right. i won't be needing it. /  / another crew says a guy called desmond traced the calls. they come from a long, long way off. / so who's in the building?
+NOTE  note says: couldn't get the V-type engine out. nothing else in here is worth more. coming in the main entrance, about 85 m ahead, 35 m to the right. /  / look at it, then look away. don't look too long. it hates that. / i looked too long.
+NOTE  note says: a spider's coming, as big as a table. check the doorways for webs before you walk through. /  / jokes about the golden planet got old fast. then one of us asked what it was like there. / no one could say where they'd heard of it.
+NOTE  note says: a spider's coming, as big as a table. check the doorways for webs before you walk through. /  / compared interviews with the crew. same phone call. same voice. same pauses. / none of us met anybody.
+NOTE  note says: if you only carry one thing out, make it the V-type engine. coming in the main entrance, about 85 m ahead, 35 m to the right. /  / orange suits. numbers. nobody can leave. / i asked the others what they did to end up here. nobody could remember doing anything.
+NOTE  note says: a spider's coming, as big as a table. check the doorways for webs before you walk through. /  / you get fined for losing a body. so some crews don't lose them. / they find somewhere on the ship to put them.
+NOTE  a scrap hint: best thing in the building is the V-type engine. coming in the main entrance, about 85 m ahead, 35 m to the right. i won't be needing it.
+PASS  a scrap hint, and no story when lore is off
+NOTE  a warning: a spider's coming, as big as a table. check the doorways for webs before you walk through. (promised: Bunker Spider)
+PASS  a warning made a promise
+PASS  the next monster picked is the one the note warned about
+PASS  letters: none unless something was sold to the Company
+PASS  letters: not while the receipt is showing
+NOTE  the letter came 7.1 s after the receipt: Thank you for bringing them back to us. We can finally say goodbye. /  / - Their sister
+PASS  letters: soon after the receipt goes
+PASS  letters: one after the receipt, signed
+PASS  letters: it goes away
+PASS  a saved body keeps its look
+PASS  raising: a body that can be raised, and a mimic
+PASS  raising: not bodies without a head
+PASS  raising: never when the chance is 0
+PASS  raising: a mimic raises a body it finds
+NOTE  raised: Shared suit 55 with a design, 3 cosmetics
+PASS  raising: the body is gone, and there's one more mimic
+PASS  raising: no more than the limit
+PASS  raising: doesn't use up the moon's monster limit
+PASS  raising: it looks like the body did
+PASS  raising: it can be seen, and knows it's inside
+PASS  raising: without Mirage, it keeps its look if something changes it
+NOTE  Mirage on the raised body: not installed
+PASS  raising: it can be killed, and that doesn't change the moon's limit
+PASS  with Mirage: another body to raise
+PASS  with Mirage: none raised at its limit
+PASS  with Mirage: raised up to its limit, and no further
+PASS  with Mirage: the player and suit it chose are left alone
+NOTE  size: Level1Experimentation (size multiplier 1, interior type 0): 196 points, 60 rooms, 3348 m2 of floor
+PASS  no Crew Expendable errors in the log

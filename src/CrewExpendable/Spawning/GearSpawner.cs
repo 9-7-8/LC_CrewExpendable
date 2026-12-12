@@ -58,6 +58,7 @@ namespace CrewExpendable
                 .OrderByDescending(UsedWhileCarried).ThenByDescending(i => i.creditsWorth > 0 || i.maxValue > 0)))
             {
                 var key = GearTable.Norm(i.itemName);
+                if (IsAmmo(i)) continue; // only ever found with its gun (ShotgunShells)
                 if (Chosen.ContainsKey(key) || i.spawnPrefab == null || i == CrewBody.Item || i == CrewNote.Item || list.Contains(key) != (c.Mode.Value == ListMode.Whitelist)) continue;
                 // the normal price, not today's sale; otherwise 100 times the average of what it sells for (the game scales values down)
                 float price = prices.TryGetValue(key, out var p) ? p : rnd.TryGetValue(i.itemName, out var r) && r > 0 ? r : i.creditsWorth > 0 ? i.creditsWorth
@@ -73,6 +74,48 @@ namespace CrewExpendable
                 yield return (i, price);
             }
         }
+
+        static bool IsAmmo(Item i) => i.spawnPrefab != null && i.spawnPrefab.GetComponent<GunAmmo>() != null;
+
+        /// <summary>The item for this gun's ammo (GunAmmo.ammoType = ShotgunItem.gunCompatibleAmmoID), or null.</summary>
+        static Item AmmoFor(ShotgunItem gun)
+        {
+            foreach (var i in StartOfRound.Instance.allItemsList.itemsList)
+            {
+                var a = i != null && i.spawnPrefab != null ? i.spawnPrefab.GetComponent<GunAmmo>() : null;
+                if (a != null && a.ammoType == gun.gunCompatibleAmmoID) return i;
+            }
+            return null;
+        }
+
+        /// <summary>Host: ShotgunShells of the gun's own ammo, in a little row beside it (her ask 2026-12-12: "all shotguns always
+        /// spawn with at least 2 shells").</summary>
+        static void Shells(System.Random rng, ShotgunItem gun, Vector3 at)
+        {
+            int n = Plugin.C.ShotgunShells.Value;
+            var ammo = n > 0 ? AmmoFor(gun) : null;
+            if (ammo == null) return;
+            var side = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f) * Vector3.forward;
+            for (int k = 0; k < n; k++)
+            {
+                try
+                {
+                    var go = Object.Instantiate(ammo.spawnPrefab, at + side * (0.3f + 0.15f * k) + Vector3.up * 0.3f, Quaternion.identity, RoundManager.Instance.spawnedScrapContainer);
+                    var g = go.GetComponent<GrabbableObject>();
+                    g.fallTime = 0f;
+                    go.GetComponent<NetworkObject>().Spawn();
+                    if (ammo.isScrap) Uncounted.Mark(g);
+#if DEBUG
+                    ShellsPlaced.Add((gun, g));
+#endif
+                }
+                catch (Exception e) { Plugin.Log.LogWarning($"Couldn't place a shell by a shotgun: {e.Message}"); }
+            }
+        }
+
+#if DEBUG
+        internal static readonly List<(ShotgunItem gun, GrabbableObject shell)> ShellsPlaced = new List<(ShotgunItem, GrabbableObject)>();
+#endif
 
         /// <summary>Does it do something when you use it? (Its own code handles being used, so decorations don't count.)</summary>
         static bool UsedWhileCarried(Item i)
@@ -164,6 +207,7 @@ namespace CrewExpendable
                     Uncounted.Mark(g);
                     Net.SendValue(g, value);
                 }
+                if (g is ShotgunItem gun) Shells(rng, gun, at);
                 if (item.requiresBattery && CompanyRnDMod.HasCharge(item.itemName))
                     StartOfRound.Instance.StartCoroutine(SetCharge(g, GearTable.Charge(rng, c.MaxCharge.Value, c.FarCharge.Value, far)));
                 return g;
