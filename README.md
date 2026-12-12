@@ -6,7 +6,7 @@ game method it patches, and how it has been tested.
 
 - **Player-facing store page text (Thunderstore):** [release/README.md](release/README.md). Changelog: [release/CHANGELOG.md](release/CHANGELOG.md).
 - **Thunderstore:** [9_7_8/CrewExpendable](https://thunderstore.io/c/lethal-company/p/9_7_8/CrewExpendable/)
-- **Plugin:** GUID `nine78.crewexpendable`, name `Crew Expendable`, version 0.1.3 (`src/CrewExpendable/Plugin.cs`, `CrewExpendable.csproj`)
+- **Plugin:** GUID `nine78.crewexpendable`, name `Crew Expendable`, version 0.3.0 (`src/CrewExpendable/Plugin.cs`, `CrewExpendable.csproj`)
 - **Hard dependency:** LethalLib (`evaisa.lethallib`; Thunderstore `Evaisa-LethalLib-1.2.0`). Everything else is optional.
 - **Licence:** GPL-3.0. **Status:** no human multiplayer play yet; see [Testing](#testing).
 
@@ -422,7 +422,7 @@ Everyone in a lobby needs the mod, at the same version (the named messages and t
 
 ## Public API (for other mods)
 
-`CrewExpendable.Api` (public static class, since the next version after 0.2.2) lets another mod change how often each
+`CrewExpendable.Api` (public static class, since 0.3.0) lets another mod change how often each
 piece of gear is found by the bodies. Use it as a soft dependency (`[BepInDependency("nine78.crewexpendable",
 BepInDependency.DependencyFlags.SoftDependency)]`, and only touch the class when the plugin is loaded).
 

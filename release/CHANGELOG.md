@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.3.0
 
 - New: a public API for other mods (`CrewExpendable.Api`): make whole categories of gear (weapons, flashlights, walkie-talkies, ammo, anything with a battery, or any item class) or single items more or less likely to be found by the bodies, or never found. Nothing changes unless another mod uses it.
 

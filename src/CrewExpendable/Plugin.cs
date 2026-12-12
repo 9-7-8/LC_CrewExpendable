@@ -16,7 +16,7 @@ namespace CrewExpendable
     [BepInDependency("nine78.companyrnd", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.crewexpendable", Name = "Crew Expendable", Version = "0.2.2";
+        public const string Guid = "nine78.crewexpendable", Name = "Crew Expendable", Version = "0.3.0";
         internal static ManualLogSource Log;
         internal static Cfg C;
 
