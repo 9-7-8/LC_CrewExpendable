@@ -113,9 +113,9 @@ namespace CrewExpendable
                 // where MoreCompany puts a mimic's cosmetics itself, so there's only ever one set
                 var rig = mimic.transform.Find("ScavengerModel")?.Find("metarig");
                 if (rig == null) return;
-                var want = ids.Where(CosmeticRegistry.cosmeticInstances.ContainsKey).ToList();
                 var app = rig.GetComponent<CosmeticApplication>();
-                if (app == null && want.Count == 0 || app != null && app.spawnedCosmeticsIds.SequenceEqual(want)) return;
+                if (Wears(app, ids)) return;   // asked four times a second for every raised body: nothing is made to find that out
+                var want = ids.Where(CosmeticRegistry.cosmeticInstances.ContainsKey).ToList();
                 if (app == null) app = rig.gameObject.AddComponent<CosmeticApplication>();
                 app.parentType = ParentType.MaskedEnemy;
                 app.ClearCosmetics();
@@ -125,6 +125,21 @@ namespace CrewExpendable
                 // so they're shown and hidden along with the rest of it, as MoreCompany does
                 mimic.skinnedMeshRenderers = mimic.GetComponentsInChildren<SkinnedMeshRenderer>();
                 mimic.meshRenderers = mimic.GetComponentsInChildren<MeshRenderer>();
+            }
+
+            /// <summary>Is it already wearing exactly those of <paramref name="ids"/> that MoreCompany knows, in that order?
+            /// Nothing to wear and nothing worn counts.</summary>
+            static bool Wears(CosmeticApplication app, List<string> ids)
+            {
+                var worn = app != null ? app.spawnedCosmeticsIds : null;
+                int n = 0;
+                foreach (var id in ids)
+                {
+                    if (!CosmeticRegistry.cosmeticInstances.ContainsKey(id)) continue;
+                    if (worn == null || n >= worn.Count || worn[n] != id) return false;
+                    n++;
+                }
+                return worn == null || n == worn.Count;
             }
         }
     }

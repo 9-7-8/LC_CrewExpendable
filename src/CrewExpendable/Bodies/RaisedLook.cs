@@ -13,7 +13,13 @@ namespace CrewExpendable
         readonly Material[] mine = new Material[3];
         float next;
 
-        Renderer[] Skins => new Renderer[] { mimic.rendererLOD0, mimic.rendererLOD1, mimic.rendererLOD2 };
+        readonly Renderer[] skins = new Renderer[3];
+
+        /// <summary>Its three levels of detail, read again each time into the one array.</summary>
+        Renderer[] Skins
+        {
+            get { skins[0] = mimic.rendererLOD0; skins[1] = mimic.rendererLOD1; skins[2] = mimic.rendererLOD2; return skins; }
+        }
 
         void LateUpdate()
         {

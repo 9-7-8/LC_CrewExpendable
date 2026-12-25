@@ -16,14 +16,17 @@ namespace CrewExpendable
     [BepInDependency("nine78.companyrnd", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.crewexpendable", Name = "Crew Expendable", Version = "0.3.1";
+        public const string Guid = "nine78.crewexpendable", Name = "Crew Expendable", Version = "0.3.2";
         internal static ManualLogSource Log;
         internal static Cfg C;
 
         void Awake()
         {
             Log = Logger;
+            Config.SaveOnConfigSet = false;   // the settings file is written once, not once for each of them
             C = new Cfg(Config);
+            Config.Save();
+            Config.SaveOnConfigSet = true;
             LethalConfigSupport.TryRegister(Config, "Dead earlier crews, with their gear and letters, on the moons. Per-moon settings appear once a game has started.", Logger);
             CrewBody.Register();
             CrewNote.Register();

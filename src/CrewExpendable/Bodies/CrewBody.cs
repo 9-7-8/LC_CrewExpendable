@@ -243,8 +243,24 @@ namespace CrewExpendable
 
         internal static bool OnCounter(Transform item)
         {
-            var desk = item.parent != null ? FindObjectOfType<DepositItemsDesk>() : null;
+            var desk = item.parent != null ? Desk() : null;
             return desk != null && desk.deskObjectsContainer != null && item.IsChildOf(desk.deskObjectsContainer.transform);
+        }
+
+        static DepositItemsDesk desk;
+        static float deskLookedAt = -10f;
+
+        /// <summary>The Company's counter, or null away from the Company. Once found it's kept until its scene goes; while
+        /// there is none it's looked for at most once a second: each look searches the whole scene, and Raise.CanRise asks for
+        /// every body every second while a mimic is about.</summary>
+        static DepositItemsDesk Desk()
+        {
+            if (desk == null && Time.realtimeSinceStartup - deskLookedAt >= 1f)
+            {
+                deskLookedAt = Time.realtimeSinceStartup;
+                desk = FindObjectOfType<DepositItemsDesk>();
+            }
+            return desk;
         }
 
         void LieFlat()

@@ -6,7 +6,7 @@ game method it patches, and how it has been tested.
 
 - **Player-facing store page text (Thunderstore):** [release/README.md](release/README.md). Changelog: [release/CHANGELOG.md](release/CHANGELOG.md).
 - **Thunderstore:** [9_7_8/CrewExpendable](https://thunderstore.io/c/lethal-company/p/9_7_8/CrewExpendable/)
-- **Plugin:** GUID `nine78.crewexpendable`, name `Crew Expendable`, version 0.3.1 (`src/CrewExpendable/Plugin.cs`, `CrewExpendable.csproj`)
+- **Plugin:** GUID `nine78.crewexpendable`, name `Crew Expendable`, version 0.3.2 (`src/CrewExpendable/Plugin.cs`, `CrewExpendable.csproj`)
 - **Hard dependency:** LethalLib (`evaisa.lethallib`; Thunderstore `Evaisa-LethalLib-1.2.0`). Everything else is optional.
 - **Licence:** GPL-3.0. **Status:** no human multiplayer play yet; see [Testing](#testing).
 
@@ -415,6 +415,7 @@ Soft dependencies declared with `[BepInDependency]` set the load order.
 | Company R&D (`nine78.companyrnd`, 0.5.2+) | Its public `CompanyRnD.Api`: carried gear and CRD STORE prices for the gear table (`CompanyRnDGear`), and whether an item's battery is real charge. |
 | Mirage (`qwbarch.Mirage`) | Not patched. By default Mirage decides a raised body's look and voice, its `MaxCount` (read from the per-moon copy of the mimic `EnemyType` it makes) limits raising, and letters never promise a mimic. All five `[Mirage]` settings change this. |
 | Remnants (`KawaiiBone.Remnants`, made for 1.4.4) | Two prefixes above, `SpawnBodiesOnPositions` called directly, its bodies (`BodySuitBehaviour`) eligible for letters, family letters and raising per `[Remnants]`. A different version with missing members logs a warning and both mods run unchanged. |
+| ModelReplacementAPI (`meow.ModelReplacementAPI`) | Its private list of replaced suits (`ModelReplacement.ModelReplacementAPI.RegisteredModelReplacements`) is read the first time a body's look is chosen, so bodies skip those suits unless `ModelReplacerSuits` is on. The class is found with `Core/TypeFinder.cs` (each loaded assembly is asked for that one name; 0.3.2), not `AccessTools.TypeByName`, which lists every type of every loaded mod. Not a declared dependency. |
 | GeneralImprovements (`ShaosilGaming.GeneralImprovements`) | `Uncounted.TotalPatch` removes our items from the total it recomputes. Not a declared dependency. |
 | Mods adding store items or `ExtraItems` | Any store item whose class overrides `ItemActivate` joins the gear table; `ExtraItems` names are matched against `StartOfRound.allItemsList` (items registered outside it, such as UsualScrap's through DawnLib, are skipped). If two items share a name, the store's wins, then usable ones, then ones with a price or value. |
 
@@ -496,6 +497,12 @@ test. They are not proof that it works in a real game with friends. 0.1.0 and 0.
 0.1.2 only added LethalConfig support and was checked with the smoke test; 0.1.3 is the same code as 0.1.2 without the
 test code. **0.2.0** passed the full self-test (79/79) with Modpack Builder's Core essentials, and its release build passed a
 two-client LAN smoke test with them.
+
+**0.3.2** (2026-12-24) was built and checked in code only: **not run in the game**. It changes no behaviour on purpose
+(the ModelReplacementAPI lookup, the Company counter looked for at most once a second in `CrewBody.OnCounter`, no new
+lists in `RaisedLook` and `Cosmetics.WearMimic`, one settings-file write at start-up). To check: the self-test
+(`tools/selftest.sh`), with its `mrapi` profile for the model-replacer suit checks, and the counter checks (a body sold at
+the Company lies flat and is not raised).
 
 **Help test it with two players:** [how to test](https://9-7-8.github.io/LC_CrewExpendable/test-logs/HOW-TO-TEST.html)
 gives the mods to install, who does what, and where to send the logs.

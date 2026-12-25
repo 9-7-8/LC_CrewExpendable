@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+
+- No more short freeze on the first landing with ModelReplacementAPI installed: its list of suits is found without searching every type of every loaded mod.
+- Lighter while mimics are about: the Company's counter is looked for at most once a second instead of once per body per second, and a raised body's look is checked four times a second without making new lists.
+- The settings file is written once at start-up instead of once per setting.
+
 ## 0.3.1
 
 - Every shotgun a body carries now comes with 2 shells of its ammo (`ShotgunShells`), and ammo is never found on its own any more (it's useless without a gun).

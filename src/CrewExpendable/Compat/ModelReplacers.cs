@@ -36,10 +36,11 @@ namespace CrewExpendable
             if (!looked)
             {
                 looked = true;
-                // its plugin object can be gone by now (Instance is null), so its class is found by name
+                // its plugin object can be gone by now (Instance is null), so its class is found by name (TypeFinder: not
+                // AccessTools.TypeByName, whose walk over every loaded type froze the first landing for a moment)
                 bool installed = Chainloader.PluginInfos.ContainsKey(Id);
                 if (installed)
-                    registered = HarmonyLib.AccessTools.TypeByName("ModelReplacement.ModelReplacementAPI")?.GetField("RegisteredModelReplacements", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+                    registered = TypeFinder.Find("ModelReplacement.ModelReplacementAPI")?.GetField("RegisteredModelReplacements", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
                 if (registered == null && installed)
                     Plugin.Log.LogWarning("ModelReplacementAPI is installed, but its list of suits wasn't found: bodies can wear any suit");
             }
