@@ -9,7 +9,7 @@ namespace CrewExpendable
     /// the normal store, so it has to be asked for. Found by name, so it isn't needed.</summary>
     internal static class CompanyRnDMod
     {
-        const string Id = "nine78.companyrnd";
+        internal const string Id = "nine78.companyrnd";
         static bool looked;
         static Func<bool, string[]> carried;
         static Func<string, int> price;

@@ -10,7 +10,8 @@ namespace CrewExpendable
     /// mimics spawn. Nothing here patches it, and the only thing it's asked to do is stop a raised body's voice.</summary>
     internal static class Mirage
     {
-        static bool Present => Chainloader.PluginInfos.ContainsKey("qwbarch.Mirage");
+        internal const string Id = "qwbarch.Mirage";
+        static bool Present => Chainloader.PluginInfos.ContainsKey(Id);
 #if DEBUG
         /// <summary>For the self-test: act as if it's installed.</summary>
         internal static bool Pretend;

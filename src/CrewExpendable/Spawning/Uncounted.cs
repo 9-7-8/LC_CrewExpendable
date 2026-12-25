@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using HarmonyLib;
 
 namespace CrewExpendable
@@ -28,11 +29,11 @@ namespace CrewExpendable
         /// <summary>When scrap values are sent out, GeneralImprovements makes the moon's total the value of all the scrap
         /// outside the ship, which includes ours. This takes ours off again, straight after. (The game's own total never
         /// includes ours, so without it there's nothing to do.)</summary>
-        [HarmonyPatch(typeof(RoundManager), "SyncScrapValuesClientRpc")]
+        [HarmonyPatch(typeof(RoundManager), nameof(RoundManager.SyncScrapValuesClientRpc))]
         internal static class TotalPatch
         {
             [HarmonyPriority(Priority.Last), HarmonyAfter(GeneralImprovements)]
-            static void Postfix(RoundManager __instance, System.Reflection.MethodBase __originalMethod)
+            static void Postfix(RoundManager __instance, MethodBase __originalMethod)
             {
                 var patches = Harmony.GetPatchInfo(__originalMethod);
                 if (patches == null || !patches.Postfixes.Any(p => p.owner == GeneralImprovements)) return;

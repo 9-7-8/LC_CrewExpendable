@@ -1,7 +1,10 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using Newtonsoft.Json;
 using Unity.Collections;
 using Unity.Netcode;
+using UnityEngine;
 
 namespace CrewExpendable
 {
@@ -10,10 +13,14 @@ namespace CrewExpendable
     /// gets an answer, so someone who joins late sees them too.</summary>
     internal static class Net
     {
-        class Msg { public ulong Id; public BodyLook Look; public int Value; public string Text; public System.Collections.Generic.List<string> Letters; public float Seconds; public bool Outside, Keep; public System.Collections.Generic.List<LetterLog.Entry> Log; public LetterLog.Entry Entry; public float[] At; /* where the item is now, inside its parent; null while held */ }
+        class Msg { public ulong Id; public BodyLook Look; public int Value; public string Text; public List<string> Letters; public float Seconds; public bool Outside, Keep; public List<LetterLog.Entry> Log; public LetterLog.Entry Entry; public float[] At; /* where the item is now, inside its parent; null while held */ }
         const string MAsk = "CrewExpendable.Ask", MLook = "CrewExpendable.Look", MValue = "CrewExpendable.Value",
             MAskNote = "CrewExpendable.AskNote", MNote = "CrewExpendable.Note", MLetters = "CrewExpendable.Letters", MRaised = "CrewExpendable.Raised",
             MAskLog = "CrewExpendable.AskLog", MLog = "CrewExpendable.Log", MEntry = "CrewExpendable.Entry";
+
+        const int HeadroomBytes = 16;           // room for an id, or for a text's length next to the text
+        const int MaxMessageBytes = 1 << 20;    // the most one message may grow to (a letter log can be long)
+        const float ValueWaitSeconds = 10f;     // how long a player's game waits for found gear to arrive before giving up on its value
 
         static NetworkManager NM => NetworkManager.Singleton;
         public static bool IsHost => NM != null && NM.IsServer;
@@ -87,7 +94,9 @@ namespace CrewExpendable
 
         static Msg Message(CrewBody b) => new Msg
         {
-            Id = b.NetworkObjectId, Look = b.Look, Value = b.scrapValue,
+            Id = b.NetworkObjectId,
+            Look = b.Look,
+            Value = b.scrapValue,
             At = b.isHeld ? null : new[] { b.targetFloorPosition.x, b.targetFloorPosition.y, b.targetFloorPosition.z },
         };
 
@@ -98,7 +107,7 @@ namespace CrewExpendable
         }
 
         static CrewBody Find(ulong id) => Find<CrewBody>(id);
-        internal static T Find<T>(ulong id) where T : UnityEngine.Component =>
+        internal static T Find<T>(ulong id) where T : Component =>
             NM?.SpawnManager != null && NM.SpawnManager.SpawnedObjects.TryGetValue(id, out var no) && no != null ? no.GetComponent<T>() : null;
 
         public static void Ask(ulong id) => AskFor(MAsk, id);
@@ -109,7 +118,7 @@ namespace CrewExpendable
         public static void SendLetter(LetterLog.Entry e) => ToOthers(MEntry, new Msg { Entry = e });
 
         /// <summary>Host: everyone sees these after the receipt.</summary>
-        public static void SendLetters(System.Collections.Generic.List<string> letters, float seconds)
+        public static void SendLetters(List<string> letters, float seconds)
         {
             ToOthers(MLetters, new Msg { Letters = letters, Seconds = seconds });
             StartOfRound.Instance.StartCoroutine(FamilyLetters.ShowLetters(letters, seconds));
@@ -125,7 +134,7 @@ namespace CrewExpendable
         static void AskFor(string name, ulong id)
         {
             if (NM?.CustomMessagingManager == null) return;
-            using (var w = new FastBufferWriter(16, Allocator.Temp))
+            using (var w = new FastBufferWriter(HeadroomBytes, Allocator.Temp))
             {
                 w.WriteValueSafe(id);
                 NM.CustomMessagingManager.SendNamedMessage(name, NetworkManager.ServerClientId, w, NetworkDelivery.ReliableSequenced);
@@ -138,9 +147,9 @@ namespace CrewExpendable
         /// <summary>Host: what a piece of found gear that's scrap is worth (and it isn't counted). Not the game's SyncScrapValuesClientRpc: that resets the moon's totals.</summary>
         public static void SendValue(GrabbableObject g, int value) => ToOthers(MValue, new Msg { Id = g.NetworkObjectId, Value = value });
 
-        static System.Collections.IEnumerator SetValue(ulong id, int value)
+        static IEnumerator SetValue(ulong id, int value)
         {
-            for (float end = UnityEngine.Time.time + 10f; UnityEngine.Time.time < end;)
+            for (float end = Time.time + ValueWaitSeconds; Time.time < end;)
             {
                 if (NM?.SpawnManager != null && NM.SpawnManager.SpawnedObjects.TryGetValue(id, out var no) && no != null)
                 {
@@ -161,7 +170,7 @@ namespace CrewExpendable
         static void Send(string name, Msg m, ulong to)
         {
             var s = JsonConvert.SerializeObject(m);
-            using (var w = new FastBufferWriter(FastBufferWriter.GetWriteSize(s) + 16, Allocator.Temp, 1 << 20))
+            using (var w = new FastBufferWriter(FastBufferWriter.GetWriteSize(s) + HeadroomBytes, Allocator.Temp, MaxMessageBytes))
             {
                 w.WriteValueSafe(s);
                 NM.CustomMessagingManager.SendNamedMessage(name, to, w, NetworkDelivery.ReliableFragmentedSequenced);

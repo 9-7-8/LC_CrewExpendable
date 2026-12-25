@@ -14,7 +14,7 @@ namespace CrewExpendable
     /// isn't needed. Its own settings still decide how it places things; this only skips its steps, or asks it for a body.</summary>
     internal static class RemnantsMod
     {
-        const string Id = "KawaiiBone.Remnants";
+        internal const string Id = "KawaiiBone.Remnants";
         static Type bodyType;               // what every body of its has, whether it can be picked up or not
         static MethodInfo placeGear, placeBodies, suitOf;
         static FieldInfo instance, bodySpawner;

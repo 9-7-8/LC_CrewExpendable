@@ -12,7 +12,8 @@ namespace CrewExpendable
     /// numbers or its totals, and any moon with an interior works.</summary>
     internal static class Spawner
     {
-        [HarmonyPatch(typeof(RoundManager), "GeneratedFloorPostProcessing")]
+        /// <summary>The landing: the building is finished, so the bodies can be placed in it.</summary>
+        [HarmonyPatch(typeof(RoundManager), nameof(RoundManager.GeneratedFloorPostProcessing))]
         internal static class LandingPatch
         {
             // after the interior, its scrap and its traps have been made

@@ -136,7 +136,7 @@ namespace CrewExpendable
                 var bad = new[] { ("Shovel", "weapon"), ("Shotgun", "weapon"), ("Kitchen knife", "weapon"), ("Zap gun", "weapon"), ("Flashlight", "flashlight"), ("Pro-flashlight", "flashlight"), ("Walkie-talkie", "walkietalkie"), ("Jetpack", "jetpackitem") }
                     .Where(x => !Api.CategoriesOf(x.Item1).Contains(x.Item2)).Select(x => $"{x.Item1} not in {x.Item2} ({string.Join(",", Api.CategoriesOf(x.Item1))})").ToList();
                 if (Api.CategoriesOf("Flashlight").Contains("weapon")) bad.Add("Flashlight is a weapon");
-                
+
                 return bad.Count == 0 ? null : string.Join("; ", bad);
             });
             Check("API: weapons x5, Jetpack x0, then cleared", () =>

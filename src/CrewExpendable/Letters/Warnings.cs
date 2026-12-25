@@ -47,7 +47,9 @@ namespace CrewExpendable
             return Words.Text.Warning(Words.Rng, pick.enemyName);
         }
 
-        [HarmonyPatch(typeof(RoundManager), "AssignRandomEnemyToVent")]
+        /// <summary>The game is picking a monster for a vent: only during this call may the pick be changed, and once the
+        /// promised monster is in a vent the promise is kept.</summary>
+        [HarmonyPatch(typeof(RoundManager), nameof(RoundManager.AssignRandomEnemyToVent))]
         internal static class AssignPatch
         {
             static void Prefix() { picking = Promised != null; }
@@ -56,7 +58,7 @@ namespace CrewExpendable
         }
 
         /// <summary>Only changes which monster is picked: the game's limits still apply, and its random numbers stay in step.</summary>
-        [HarmonyPatch(typeof(RoundManager), "GetRandomWeightedIndex")]
+        [HarmonyPatch(typeof(RoundManager), nameof(RoundManager.GetRandomWeightedIndex))]
         internal static class PickPatch
         {
             static void Postfix(RoundManager __instance, int[] weights, ref int __result)

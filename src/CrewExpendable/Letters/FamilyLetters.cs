@@ -15,13 +15,15 @@ namespace CrewExpendable
         /// follow a real sale, whatever else shows the receipt screen.</summary>
         internal static bool Sold;
 
-        [HarmonyPatch(typeof(DepositItemsDesk), "SellItemsOnServer")]
+        /// <summary>The Company's counter is selling what's on it: the next receipt is a real sale.</summary>
+        [HarmonyPatch(typeof(DepositItemsDesk), nameof(DepositItemsDesk.SellItemsOnServer))]
         internal static class SalePatch
         {
             static void Prefix(DepositItemsDesk __instance) { if (__instance.IsServer) Sold = true; }
         }
 
-        [HarmonyPatch(typeof(HUDManager), "DisplayCreditsEarning")]
+        /// <summary>The receipt screen: it lists what was sold, and the letters wait until it has gone.</summary>
+        [HarmonyPatch(typeof(HUDManager), nameof(HUDManager.DisplayCreditsEarning))]
         internal static class ReceiptPatch
         {
             static void Prefix() { receiptAt = Time.time; }

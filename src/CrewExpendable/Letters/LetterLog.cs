@@ -99,7 +99,10 @@ namespace CrewExpendable
         [HarmonyPatch(typeof(Terminal))]
         internal static class TerminalPatch
         {
-            [HarmonyPostfix, HarmonyPatch("Start")]
+            const int MaxTypedCharacters = 35;
+
+            /// <summary>The terminal has loaded its pages: LETTERS goes on the help page.</summary>
+            [HarmonyPostfix, HarmonyPatch(nameof(Terminal.Start))]
             static void AddToHelp(Terminal __instance)
             {
                 var help = __instance.terminalNodes?.allKeywords?.FirstOrDefault(k => k != null && k.word == "help")?.specialKeywordResult;
@@ -109,7 +112,8 @@ namespace CrewExpendable
                 help.displayText = at >= 0 ? help.displayText.Insert(at, line) : help.displayText.TrimEnd('\n') + "\n\n" + line;
             }
 
-            [HarmonyPrefix, HarmonyPatch("ParsePlayerSentence")]
+            /// <summary>What the player typed: LETTERS is answered here, as the game has no such word.</summary>
+            [HarmonyPrefix, HarmonyPatch(nameof(Terminal.ParsePlayerSentence))]
             static bool Parse(Terminal __instance, ref TerminalNode __result)
             {
                 var all = __instance.screenText?.text;
@@ -121,7 +125,7 @@ namespace CrewExpendable
                 __result = ScriptableObject.CreateInstance<TerminalNode>();
                 __result.displayText = Page(typed.Length > 1 ? typed[1].Trim() : "") + "\n\n";
                 __result.clearPreviousText = true;
-                __result.maxCharactersToType = 35;
+                __result.maxCharactersToType = MaxTypedCharacters;
                 return false;
             }
         }

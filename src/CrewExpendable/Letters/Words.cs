@@ -65,7 +65,8 @@ namespace CrewExpendable
             var level = StartOfRound.Instance.currentLevel;
             return new LoreText.Place
             {
-                Moon = level.sceneName, Fresh = fresh,
+                Moon = level.sceneName,
+                Fresh = fresh,
                 Scrap = new HashSet<string>(Inside().Select(g => g.itemProperties.itemName)),
                 Monsters = new HashSet<string>(level.Enemies.Concat(level.OutsideEnemies).Where(e => e?.enemyType != null && e.rarity > 0).Select(e => e.enemyType.enemyName)),
             };

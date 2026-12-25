@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3
+
+- Code clean-up; no change in behaviour.
+
 ## 0.3.2
 
 - No more short freeze on the first landing with ModelReplacementAPI installed: its list of suits is found without searching every type of every loaded mod.

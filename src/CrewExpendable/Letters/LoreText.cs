@@ -11,9 +11,14 @@ namespace CrewExpendable
         // Filled from lore.json by Newtonsoft (properties, so the compiler knows they're set from outside).
         public class Note
         {
-            public string Id { get; set; } public string Basis { get; set; } public string Text { get; set; }
-            public string Moon { get; set; } public string Scrap { get; set; } public string Monster { get; set; }
-            public string Body { get; set; } public int Rarity { get; set; } = 1;
+            public string Id { get; set; }
+            public string Basis { get; set; }
+            public string Text { get; set; }
+            public string Moon { get; set; }
+            public string Scrap { get; set; }
+            public string Monster { get; set; }
+            public string Body { get; set; }
+            public int Rarity { get; set; } = 1;
         }
         public class Letter { public string Basis { get; set; } public string Text { get; set; } }
         public class LetterSet { public List<string> Plain = new List<string>(); public List<Letter> Lore = new List<Letter>(); }

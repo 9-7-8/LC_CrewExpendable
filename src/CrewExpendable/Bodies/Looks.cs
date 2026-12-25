@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -18,7 +19,7 @@ namespace CrewExpendable
             var banned = GearTable.Names(c.BannedSuits.Value);
             // the Tailored Suit shows each player's own design, so a body wears a design instead
             if (Tailor.Available) banned.Add(GearTable.Norm(Tailor.SuitName));
-            var suits = (StartOfRound.Instance.unlockablesList?.unlockables ?? new System.Collections.Generic.List<UnlockableItem>())
+            var suits = (StartOfRound.Instance.unlockablesList?.unlockables ?? new List<UnlockableItem>())
                 .Where(u => u != null && u.suitMaterial != null && !banned.Contains(GearTable.Norm(u.unlockableName))
                     && (c.ModelReplacerSuits.Value || !ModelReplacers.Replaces(u.unlockableName))
                     && (c.LockedSuits.Value || u.alreadyUnlocked || u.hasBeenUnlockedByPlayer))
@@ -43,10 +44,10 @@ namespace CrewExpendable
 
         /// <summary>The kinds of body that can be used besides the plain one. The rest (such as loose pieces) can't look
         /// like one of you.</summary>
-        public static System.Collections.Generic.List<int> Unusual()
+        public static List<int> Unusual()
         {
             var kinds = StartOfRound.Instance.playerRagdolls;
-            return !Plugin.C.Variants.Value ? new System.Collections.Generic.List<int>()
+            return !Plugin.C.Variants.Value ? new List<int>()
                 : Enumerable.Range(1, System.Math.Max(0, kinds.Count - 1)).Where(i => Whole(kinds[i])).ToList();
         }
 

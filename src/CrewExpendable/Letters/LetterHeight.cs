@@ -5,7 +5,7 @@ namespace CrewExpendable
 {
     /// <summary>The game adds 4 cm when a player drops an item (GetItemFloorPosition), but not when one falls after it spawns
     /// (FallToGround), so letters get it here. Otherwise they'd be under the floor.</summary>
-    [HarmonyPatch(typeof(GrabbableObject), "FallToGround")]
+    [HarmonyPatch(typeof(GrabbableObject), nameof(GrabbableObject.FallToGround))]
     internal static class LetterHeight
     {
         static void Postfix(GrabbableObject __instance, bool justSpawned)

@@ -7,16 +7,16 @@ namespace CrewExpendable
     /// <summary>Crew Expendable: the bodies of earlier crews, and what they were carrying, on the moons.
     /// The host decides everything and tells the other players.</summary>
     [BepInPlugin(Guid, Name, Version)]
-    [BepInDependency("ainavt.lc.lethalconfig", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(LethalConfigSupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("evaisa.lethallib")]
-    [BepInDependency("me.swipez.melonloader.morecompany", BepInDependency.DependencyFlags.SoftDependency)]
-    [BepInDependency("nine78.suittailor", BepInDependency.DependencyFlags.SoftDependency)]
-    [BepInDependency("KawaiiBone.Remnants", BepInDependency.DependencyFlags.SoftDependency)]
-    [BepInDependency("qwbarch.Mirage", BepInDependency.DependencyFlags.SoftDependency)]
-    [BepInDependency("nine78.companyrnd", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(Cosmetics.Id, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(Tailor.Id, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(RemnantsMod.Id, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(Mirage.Id, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(CompanyRnDMod.Id, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.crewexpendable", Name = "Crew Expendable", Version = "0.3.2";
+        public const string Guid = "nine78.crewexpendable", Name = "Crew Expendable", Version = "0.3.3";
         internal static ManualLogSource Log;
         internal static Cfg C;
 

@@ -9,7 +9,7 @@ namespace CrewExpendable
     /// it isn't needed.</summary>
     internal static class Tailor
     {
-        const string Id = "nine78.suittailor";
+        internal const string Id = "nine78.suittailor";
         static bool looked;
         static Func<bool, string[]> designs;
         static Func<Renderer, string, bool> paint;

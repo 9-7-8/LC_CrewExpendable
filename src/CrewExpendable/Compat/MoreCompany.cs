@@ -13,7 +13,8 @@ namespace CrewExpendable
     /// loads when it's there.</summary>
     internal static class Cosmetics
     {
-        public static bool Available => Chainloader.PluginInfos.ContainsKey("me.swipez.melonloader.morecompany");
+        internal const string Id = "me.swipez.melonloader.morecompany";
+        public static bool Available => Chainloader.PluginInfos.ContainsKey(Id);
 
         /// <summary>Host: cosmetics for one body, at most one for each part of it.</summary>
         public static List<string> Choose(System.Random rng, int max, bool hats = true)
