@@ -1,6 +1,6 @@
 # Testing Crew Expendable
 
-These are our own automated checks in the game (a self-test driver that only exists in Debug builds), plus hand play only where a row says so. Every run was with **one player**, the host. Multiplayer hasn't been played by people yet. How a run works is in the [README](README.md#testing).
+These are our own automated checks in the game (a self-test driver that only exists in Debug builds), plus hand play only where a row says so. Every run was with **one player**, the host. Multiplayer hasn't been played by people yet. How a run works is in [DEVELOPERS.md](DEVELOPERS.md#testing).
 
 ## Summary
 
